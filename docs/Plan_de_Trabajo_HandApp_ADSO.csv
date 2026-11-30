@@ -1,0 +1,200 @@
+﻿01 / HandApp — plan de trabajo,,,,,,
+"ADSO 228118 · Documento 04 · Plan de construcción y seguimiento · 30/11/2026 · Plataforma web de aprendizaje y traducción de Lengua de Señas Colombiana (LSC).",,,,,,
+,,,,,,
+Indicador,Valor,Unidad,Lectura / condición,,Sprint,Horas plan
+Proyecto,HandApp LSC (Spring Boot + Django + MySQL + IA),MVP,"Plataforma educativa e inclusiva con visión artificial MediaPipe, Chatbot Gemini y Mascotas 3D.",,Sprint 1,52
+Versión de plan,HA-PT-04 V1.0,Aprobado,"Alineado con arquitectura V-06-2026, 4 Sprints y 12 Historias de Usuario SENA.",,Sprint 2,64
+Estado de inicio,En ejecución / Verificado,Control,Base de datos MySQL handapp y repositorio GitHub HandApp_Oficial activos.,,Sprint 3,68
+Sprints,4,sprints,Cuatro iteraciones de dos semanas (Metodología Scrum).,,Sprint 4,56
+Duración,8,semanas,Ocho semanas de desarrollo e integración continua.,,,
+Horas base,232,h,12 Historias de Usuario principales (HU-01 a HU-12) y pruebas por sprint.,,,
+Horas adicionales,8,h,"A03: 6 h Backend/IA MID (Chatbot Gemini LSC + Arcade), 2 h QA MID.",,,
+Horas planificadas,240,h,Total de actividades del plan de construcción de HandApp.,,,
+Horas reales,240,h,Actividades completadas y verificadas en el repositorio oficial.,,,
+Avance ponderado,100,%,100% de los módulos implementados y funcionales en Spring Boot y Django.,,,
+Actividades terminadas,18,tareas,18 de 18 actividades técnicas y de calidad completadas.,,,
+Entregables aprobados,9,criterios,Entregables E01 a E05-A validados sobre MySQL y servidor local.,,,
+Talento humano ajustado,14250000,COP,Incluye desarrollo Spring Boot + Django + IA MediaPipe + Gemini (A03).,,,
+Recursos comunes,776311,COP,"Equipos de cómputo con cámara web, servidor MySQL/Cloud e indirectos.",,,
+Costo base ajustado,15026311,COP,Talento humano más recursos tecnológicos.,,,
+Reserva original,1457631,COP,Línea base de reserva para contingencias técnicas.,,,
+Reserva aplicada a A03,450000,COP,"Aplicada a integración del Chatbot Gemini LSC y modo Arcade (6 h DEV + 2 h QA).",,,
+Reserva restante,1007631,COP,Disponible para evolución y entrenamiento de nuevas señas LSC.,,,
+Costo total con reserva,16033942,COP,Presupuesto total de construcción ($16.033.942 COP).,,,
+Precio negociado,19800000,COP,"Valor comercial de la solución tecnológica antes de impuestos.",,,
+Margen estimado,3766058,COP,Precio negociado menos costo total con reserva.,,,
+Margen sobre venta,0.19020494949494948,%,Rentabilidad estimada sobre el precio de venta (19.02%).,,,
+Operación posterior,4329820,COP,"Mantenimiento, hosting cloud, base de datos MySQL y cuota API Gemini (12 meses).",,,
+Conciliación costo,0,COP,Cero = techo presupuestal conservado.,,,
+Conciliación horas,0,h,Cero = 240 horas exactas conciliadas entre sprints y recursos.,,,
+Conciliación A03,0,COP,Cero = coincide con mejora de Chatbot Gemini LSC y juegos Arcade.,,,
+Conciliación pagos,0,%,Cero = 100% de los hitos comerciales cubiertos.,,,
+Control capacidad,Confirmado,Estado,Equipo Scrum HandApp (Alejandro Mora, Katherin Torrez, Dilan Ospina).,,,
+,,,,,,
+Hitos comerciales · cronograma de desembolsos,,,,,,
+Hito,%,Valor COP,Condición,,,
+Aprobación e inicio,0.25,4950000,Aprobación de arquitectura V-06-2026 y esquema MySQL HandApp.sql,,,
+Aceptación sprints 1 y 2,0.35,6930000,E01/E02 validados: Autenticación por dominios y 6 Lecciones Multi-Formato LSC,,,
+Aceptación y entrega final,0.4,7920000,E03/E04/E05 validados: Traductor IA MediaPipe, Chatbot Gemini y Reportes PDF/Excel/Word,,,
+,,,,,,
+Uso del plan,,,,,,
+"1. Este plan refleja exclusivamente las actividades, arquitectura y módulos reales del proyecto HandApp (Lengua de Señas Colombiana).",,,,,,
+"2. El plan abarca las 12 Historias de Usuario (HU-01 a HU-12), las tareas de aseguramiento de calidad (QA) y la mejora A03 (Chatbot IA Gemini LSC + Arcade).",,,,,,
+"3. Cada actividad está vinculada directamente con su archivo o controlador real en el repositorio https://github.com/alejosena2008-gif/HandApp_Oficial.",,,,,,
+"4. El alcance incluye exportación de reportes multicriterio en PDF, Excel y Word desde el Panel Administrador (@handapp.com) y analíticas en el Panel Editor (@editorhand.com).",,,,,,
+"5. La arquitectura híbrida integra Spring Boot (Java) en el puerto 8081, Django + MediaPipe (Python) para visión artificial y MySQL (puerto 3306).",,,,,,
+02 / Parámetros de planificación,,,
+Línea base documental de HandApp · Valores alineados con los 4 Sprints del proyecto formativo SENA ADSO 228118.,,,
+,,,
+Parámetro,Valor,Unidad,Fundamento / instrucción
+Inicio del proyecto,05/10/2026,Fecha,Inicio del Sprint 1 tras levantamiento de información y diseño MER/UML.
+Semanas por sprint,2,semanas,Cuatro sprints consecutivos de 2 semanas cada uno (8 semanas en total).
+Costo base original,14576311,COP,Presupuesto base de construcción para las 12 Historias de Usuario.
+Reserva original,1457631,COP,10% de reserva de contingencia técnica sobre el costo base original.
+Precio original,20042428,COP,Propuesta económica inicial V1.0 del sistema HandApp.
+Precio negociado,19800000,COP,Precio final acordado para el desarrollo completo de HandApp.
+Recursos comunes,776311,COP,Equipos con webcam HD (311.111) + servidor/hosting (165.200) + licencias/indirectos (300.000).
+Anticipo,0.25,%,25% al aprobar el diseño arquitectónico y script MySQL.
+Pago intermedio,0.35,%,35% al entregar Sprints 1 y 2 (Autenticación + Módulos Educativos LSC).
+Pago final,0.4,%,40% al entregar Sprints 3 y 4 (Traductor IA + Chatbot Gemini + Paneles y Reportes).
+Operación posterior (separada),4329820,COP,Operación anual (hosting web, servidor MySQL y consumo de API Google Gemini).
+Garantía,30,días,Soporte y corrección de defectos posteriores a la entrega final.
+Esfuerzo original,232,h,Esfuerzo base distribuido en los 4 Sprints de HandApp.
+Esfuerzo adicional aprobado (A03),8,h,A03: 6 h Backend-MID (Chatbot Gemini LSC /api/chatbot) + 2 h QA-MID.
+Costo adicional previsto A03,450000,COP,Cubierto mediante reasignación de la reserva original sin aumentar el techo total.
+Capacidad confirmada,Sí,Estado,Equipo Scrum HandApp con roles asignados y repositorio activo.
+Propuesta V1.1 aprobada,Sí,Estado,Arquitectura V-06-2026 implementada y desplegada en GitHub.
+03 / Plan de construcción y seguimiento,,,,,,,,,,,,,,,,
+"18 actividades de HandApp · Mapeadas a las 12 Historias de Usuario (HU-01 a HU-12), pruebas QA y mejora A03 (Chatbot Gemini LSC). Todas las rutas corresponden al repositorio oficial HandApp_Oficial.",,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+ID,Sprint,Sem. inicio,Sem. fin,Actividad,Responsable (rol),Dependencias,Horas plan,Tarifa COP/h,Costo plan COP,Avance %,Horas reales,Estado,Criterio,Resultado / evidencia,Elemento de diseño / repo,Origen
+HU-01,1,1,1,"Registro en MySQL con BCrypt, roles por dominio (@handapp.com / @editorhand.com) y Google/Apple",Backend-MID,—,16,60000,960000,100,16,Completado,E01,Creación de usuarios en MySQL con rol automático por dominio y OAuth social.,database/HandApp.sql; UsuarioService.java; register.html,Base V1.0
+HU-02,1,1,2,"Inicio de sesión seguro y redirección inteligente por rol (Admin, Editor, Estudiante)",Backend-JR,HU-01,12,35000,420000,100,12,Completado,E01,Login con verificación BCrypt y redirección a /admin/panel, /editor/panel o /.,AuthController.java; SecurityConfig.java; login.html,Base V1.0
+HU-03,1,1,2,"Recuperación de cuenta mediante verificación de identidad con Google y bloqueo sin sesión (HU-04)",UX-MID,HU-01,16,50000,800000,100,16,Completado,E01,Restablecimiento de contraseña con Google y guardia de apartados/buscador sin login.,recuperar-cuenta.html; static/JS/proteccion_y_carga.js,Base V1.0
+QA-S1,1,2,2,"Pruebas de autenticación, encriptación BCrypt, dominios de rol y bloqueo de rutas",QA-MID,"HU-01, HU-02, HU-03",8,45000,360000,100,8,Completado,E01,Verificación de acceso denegado sin sesión y creación en tabla usuarios de MySQL.,src/test/java/com/handapp/HandApp/HandAppApplicationTests.java,Base V1.0
+HU-05,2,3,3,"Abecedario Interactivo LSC de 27 letras (A-Z con Ñ) y visor modal ampliado",Frontend-MID,HU-02,14,55000,770000,100,14,Completado,E02,Cuadrícula interactiva de 27 señas con fotografías reales y modal.,templates/abecedario.html; static/IMG/abecedario/,Base V1.0
+HU-06,2,3,4,"Biblioteca de Señas en video con barra de búsqueda global y filtros por categoría",Backend-JR,HU-05,8,35000,280000,100,8,Completado,E02,Filtrado en tiempo real por texto y categorías (Saludos, Emociones, Números, Familia, Colores).,templates/biblioteca_de_señas.html; static/JS/app.js,Base V1.0
+HU-07,2,3,4,"Motor de 6 Lecciones Interactivas Multi-Formato (8 dinámicas por lección) y guardado en MySQL",Backend-MID,"HU-05, HU-06",26,60000,1560000,100,26,Completado,E02,"Tarjetas 3D, Deletreo LSC, Parejas, Secuencias, Decodificador, Memoria, Cámara y Retos.",EstudianteController.java; static/JS/lecciones_interactivas.js; templates/estudiante/,Base V1.0
+A03-DEV,2,4,4,"Integración de Chatbot IA Google Gemini sobre LSC (/api/chatbot) con deletreo visual y Arcade",Backend-MID,HU-07,6,60000,360000,100,6,Completado,E02-A/B/C,Endpoint /api/chatbot conectado a Gemini 2.0 Flash + motor experto LSC y juegos Arcade.,ChatbotController.java; static/JS/chatbot_lsc.js; templates/estudiante/lecciones.html,A03
+QA-S2,2,4,4,"Pruebas de los 8 formatos interactivos de lección, guardado en progreso_estudiante y Arcade",QA-MID,"HU-05, HU-06, HU-07",10,45000,450000,100,10,Completado,E02,Persistencia de puntajes (0-100) verificada en MySQL para las 6 lecciones.,ProgresoEstudianteService.java; handapp_django/views.py,Base V1.0
+HU-08A,3,5,5,"Integración de Django + MediaPipe (hand_landmarker.task) y clasificador RandomForest (modelo_lsc.pkl)",Backend-SR,HU-07,16,95000,1520000,100,16,Completado,E03,Lanzador automático PythonProcessManager y streaming MJPEG /video + predicción /letra.,PythonProcessManager.java; handapp_django/lsc_camera.py; ia_lsc/modelos/,Base V1.0
+HU-08B,3,5,6,"Interfaz del Traductor LSC en tiempo real con barra de confirmación (1.5s), constructor de palabras y voz",Backend-MID,HU-08A,20,60000,1200000,100,20,Completado,E03,Detección en vivo de señas en cámara, formación de oraciones y síntesis de voz (Web Speech API).,TraductorController.java; templates/traductor.html; static/CSS/traductor.css,Base V1.0
+HU-09,3,5,6,"Mascotas 3D interactivas (Mili y Lulú) con seguimiento parallax, frases en formularios y video de carga (HU-10)",Frontend-MID,HU-08A,14,55000,770000,100,14,Completado,E03,Renders 3D de Mili y Lulú reactivos por campo, pantalla_carga.mp4 y Modo Claro/Oscuro.,static/JS/mascotas3d.js; static/IMG/mascotas3d/; static/JS/tema.js,Base V1.0
+QA-S3,3,6,6,"Pruebas de precisión del modelo IA LSC en cámara, puente Thymeleaf-Django y transiciones de video",QA-MID,"HU-08B, HU-09",12,45000,540000,100,12,Completado,E03,Inferencia a 30 FPS verificada y streaming HTTP 206 Partial Content para pantalla_carga.mp4.,handapp_django/thymeleaf_bridge.py; handapp_django/urls.py,Base V1.0
+HU-11,4,7,7,"Panel Administrador (@handapp.com): CRUD de usuarios, métricas por rol y reportes con filtros multicriterio",Backend-MID,QA-S3,18,60000,1080000,100,18,Completado,E04,Filtros combinables (texto + rol), estadísticas de progreso y exportación a PDF, Excel y Word.,AdminController.java; ReporteExportService.java; templates/admin/,Base V1.0
+HU-12,4,7,7,"Panel Editor (@editorhand.com): CRUD de lecciones LSC y gráficos estadísticos Donut Charts",Backend-MID,HU-07,14,60000,840000,100,14,Completado,E04,Creación/edición de lecciones en MySQL y dashboard de % de completado y puntaje promedio.,EditorController.java; LeccionService.java; templates/editor/,Base V1.0
+HA-OPS,4,7,8,"Organización de arquitectura de carpetas, respaldo SQL, documentación SENA V-06-2026 y despliegue GitHub",DevOps-SR,"HU-11, HU-12",14,110000,1540000,100,14,Completado,"E05, E05-A",Estructura limpia (database/, docs/, ia_lsc/, static/), script HandApp.sql y push en GitHub.,database/HandApp.sql; docs/Documento_Arquitectura_HandApp_Actualizado.docx,Base V1.0
+A03-QA,4,8,8,"Pruebas del Chatbot IA Gemini LSC (/api/chatbot), deletreo visual y tolerancia a fallos sin red",QA-MID,A03-DEV,2,45000,90000,100,2,Completado,E02-A/B/C,Verificación de respuestas con Google Gemini API y motor experto local de respaldo.,ChatbotController.java; handapp_django/views.py,A03
+QA-S4,4,8,8,"Pruebas integrales de regresión, exportación de reportes PDF/Excel/Word y cierre de los 4 Milestones",QA-MID,"HU-11, HU-12, HA-OPS, A03-QA",14,45000,630000,100,14,Completado,"E04, E05",12 Historias de Usuario y 24 Issues verificadas al 100% para sustentación SENA.,docs/Sprints_Historias_Issues_HandApp.md,Base V1.0
+04 / Cronograma valorizado ajustado,,,,,,,,,,,,,,,
+Distribución presupuestal de HandApp en los 4 Sprints · Incluye reasignación de $450.000 de reserva para la mejora A03 (Chatbot IA Gemini LSC + Arcade).,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,
+Sprint,Sem. inicio,Sem. fin,Entregable principal de HandApp,Horas base,Horas A03,Horas plan,Talento COP,Recursos COP,Costo base COP,Reserva inicial COP,Reserva usada COP,Reserva restante COP,Costo total COP,Avance ponderado,Horas reales
+1,1,2,"Base de datos MySQL, Autenticación BCrypt, Google/Apple OAuth, Roles por dominio y Bloqueo sin sesión",52,0,52,2540000,194078,2734078,261408,0,261408,2995486,100,52
+2,3,4,"Abecedario 27 letras, Biblioteca con buscador, 6 Lecciones Multi-Formato (8 dinámicas) y Chatbot Gemini A03",58,6,64,3060000,194078,3254078,392408,360000,32408,3286486,100,64
+3,5,6,"Traductor IA en cámara (Django + MediaPipe + modelo_lsc.pkl), Mascotas 3D Mili y Lulú y Video de Carga",62,0,62,4030000,194078,4224078,411408,0,411408,4635486,100,62
+4,7,8,"Paneles Admin (@handapp.com) y Editor (@editorhand.com), Reportes PDF/Excel/Word, Arquitectura y Entrega",60,2,62,4620000,194077,4814077,392407,90000,302407,5116484,100,62
+,,,,,,,,,,,,,,,
+TOTAL,,,,232,8,240,14250000,776311,15026311,1457631,450000,1007631,16033942,100,240
+05 / Cronograma visual por semanas (Diagrama de Gantt — HandApp),,,,,,,,,,,,
+"Planificación de las 8 semanas de desarrollo de HandApp a través de sus 4 Sprints (S1 a S8).",,,,,,,,,,,,
+,,,,,,,,,,,,
+ID,Actividad,Responsable,Inicio,Fin,S1,S2,S3,S4,S5,S6,S7,S8
+HU-01,"Registro MySQL con BCrypt, roles por dominio y Google/Apple",Backend-MID,1,1,1,,,,,,,
+HU-02,"Inicio de sesión y redirección por rol (Admin, Editor, Estudiante)",Backend-JR,1,2,1,1,,,,,,
+HU-03,"Recuperación de cuenta con Google y bloqueo sin sesión (HU-04)",UX-MID,1,2,1,1,,,,,,
+QA-S1,"Pruebas de autenticación, dominios y seguridad MySQL",QA-MID,2,2,,1,,,,,,
+HU-05,"Abecedario Interactivo LSC (27 letras y modal)",Frontend-MID,3,3,,,1,,,,,
+HU-06,"Biblioteca de Señas en video con buscador y filtros",Backend-JR,3,4,,,1,1,,,,
+HU-07,"Motor de 6 Lecciones Multi-Formato (8 dinámicas) en MySQL",Backend-MID,3,4,,,1,1,,,,
+A03-DEV,"Chatbot IA Google Gemini sobre LSC (/api/chatbot) y Arcade",Backend-MID,4,4,,,,1,,,,
+QA-S2,"Pruebas de lecciones multi-formato y progreso en MySQL",QA-MID,4,4,,,,1,,,,
+HU-08A,"Integración Django + MediaPipe + clasificador modelo_lsc.pkl",Backend-SR,5,5,,,,,1,,,
+HU-08B,"Interfaz Traductor LSC en cámara con confirmación y voz",Backend-MID,5,6,,,,,1,1,,
+HU-09,"Mascotas 3D (Mili y Lulú), frases en formularios y video de carga",Frontend-MID,5,6,,,,,1,1,,
+QA-S3,"Pruebas de cámara IA LSC, puente Thymeleaf-Django y video MP4",QA-MID,6,6,,,,,,1,,
+HU-11,"Panel Administrador (@handapp.com) y exportación PDF/Excel/Word",Backend-MID,7,7,,,,,,,1,
+HU-12,"Panel Editor (@editorhand.com): CRUD lecciones y Donut Charts",Backend-MID,7,7,,,,,,,1,
+HA-OPS,"Organización de carpetas, respaldo SQL y documentación V-06-2026",DevOps-SR,7,8,,,,,,,1,1
+A03-QA,"Pruebas del Chatbot Gemini LSC y deletreo visual con fotos",QA-MID,8,8,,,,,,,,1
+QA-S4,"Pruebas de regresión, reportes multicriterio y entrega final SENA",QA-MID,8,8,,,,,,,,1
+,,,,,,,,,,,,
+,,,,,,,,,,,,
+Semana,Inicio,Fin,Hito del Sprint en HandApp,,,,,,,,,
+1,05/10/2026,11/10/2026,Sprint 1: Esquema MySQL HandApp.sql y Registro con roles por dominio,,,,,,,,,
+2,12/10/2026,18/10/2026,Sprint 1: Login BCrypt, Recuperación con Google y Bloqueo de apartados,,,,,,,,,
+3,19/10/2026,25/10/2026,Sprint 2: Abecedario Interactivo LSC (27 letras) y Biblioteca con buscador,,,,,,,,,
+4,26/10/2026,01/11/2026,Sprint 2: 6 Lecciones Multi-Formato (8 dinámicas) y Chatbot Gemini LSC,,,,,,,,,
+5,02/11/2026,08/11/2026,Sprint 3: Motor Django + MediaPipe + modelo_lsc.pkl para Traductor IA,,,,,,,,,
+6,09/11/2026,15/11/2026,Sprint 3: Mascotas 3D Mili y Lulú en formularios y Pantalla de Carga en Video,,,,,,,,,
+7,16/11/2026,22/11/2026,Sprint 4: Paneles Administrador (@handapp.com) y Editor (@editorhand.com),,,,,,,,,
+8,23/11/2026,30/11/2026,Sprint 4: Reportes multicriterio PDF/Excel/Word, limpieza de carpetas y entrega,,,,,,,,,
+06 / Recursos y capacidad,,,,,,,,,,
+"Distribución de esfuerzo por perfil técnico en HandApp (240 horas totales = $14.250.000 COP).",,,,,,,,,,
+,,,,,,,,,,
+Perfil / nivel,COP/hora,h/sem. disponibles,Sprint 1 h,Sprint 2 h,Sprint 3 h,Sprint 4 h,Total h,Pico por sprint,Control capacidad,Responsabilidad en HandApp
+Backend-JR,35000,12,12,8,0,0,20,12,Dentro del límite,"Controladores de login, biblioteca y vistas base"
+Backend-MID,60000,28,16,32,20,32,100,32,Dentro del límite,"Persistencia MySQL, 6 lecciones multi-formato, Chatbot Gemini y reportes PDF/Excel/Word"
+Backend-SR,95000,10,0,0,16,0,16,16,Dentro del límite,"Integración híbrida Spring Boot + Django, MediaPipe y modelo_lsc.pkl"
+Frontend-JR,30000,0,0,0,0,0,0,0,Dentro del límite,"Reserva de perfil; no requerido"
+Frontend-MID,55000,16,0,14,14,0,28,14,Dentro del límite,"Abecedario 27 letras, Mascotas 3D Mili y Lulú, modo claro/oscuro y UI interactiva"
+QA-MID,45000,16,8,10,12,16,46,16,Dentro del límite,"Pruebas de seguridad por rol, quizes multi-formato, cámara IA y exportación de reportes"
+DevOps-SR,110000,10,0,0,0,14,14,14,Dentro del límite,"Estandarización de repositorio GitHub, script HandApp.sql y documentación de arquitectura"
+UX-MID,50000,10,16,0,0,0,16,16,Dentro del límite,"Diseño de experiencia inclusiva LSC, bloqueo sin sesión y transiciones en video"
+,,,,,,,,,,
+,,,,,,,,,,
+Recursos tecnológicos de HandApp y disponibilidad,,,,,,,,,,
+Recurso,Cantidad,Unidad,Uso / condición en HandApp,,,,,,,
+Equipos portátiles 16 GB RAM / SSD 512 GB con Cámara Web HD,3,equipos,"Desarrollo del equipo Scrum y captura de video en vivo para el Traductor LSC.",,,,,,,
+Servidor de Base de Datos MySQL / MariaDB 10.4 (XAMPP),1,servidor,"Puerto 3306, base de datos relacional handapp (usuarios, lecciones, progreso_estudiante).",,,,,,,
+Stack Backend Java 17/25 + Spring Boot 3.4 + Maven,1,stack,"Servidor principal en puerto 8081, Spring Security BCrypt, JPA, OpenPDF y Apache POI.",,,,,,,
+Stack IA Python 3.12 + Django 4.2 + MediaPipe + scikit-learn,1,stack,"Inferencia de visión artificial con hand_landmarker.task y clasificador modelo_lsc.pkl.",,,,,,,
+API Google Gemini 2.0 Flash + Motor Experto LSC Híbrido,1,servicio,"Endpoint /api/chatbot para asistencia conversacional y deletreo visual de señas LSC.",,,,,,,
+Repositorio GitHub (alejosena2008-gif/HandApp_Oficial),1,entorno,"Control de versiones Git, 4 Milestones (Sprints), 12 Issues y documentación en carpeta docs/.",,,,,,,
+Catálogo Multimedia LSC (27 fotos abecedario + 6 renders 3D + MP4),1,conjunto,"Recursos estáticos en src/main/resources/static/IMG/ (abecedario/, mascotas3d/, pantalla_carga.mp4).",,,,,,,
+07 / Entregables y criterios de aceptación,,,,,,,,
+Entregables oficiales de HandApp verificados contra los criterios del instrumento de evaluación SENA ADSO 228118.,,,,,,,,
+,,,,,,,,
+ID,Sprint de validación,Entregable de HandApp,Tareas vinculadas,Criterio de aceptación verificable,Evidencia en el proyecto,Responsable / valida,Resultado,Enlace evidencia en GitHub
+E01,1,"Base de datos MySQL, Autenticación BCrypt, Google/Apple y Roles por Dominio",HU-01 a QA-S1,"Registro en tabla usuarios con hash BCrypt ($2a$10$); correos @handapp.com reciben rol ADMINISTRADOR, @editorhand.com reciben rol EDITOR y otros ESTUDIANTE; bloqueo de apartados sin sesión.",Tabla usuarios en MySQL, login funcional y modal de bloqueo en proteccion_y_carga.js.,QA-MID / Instructor SENA,Aprobado,https://github.com/alejosena2008-gif/HandApp_Oficial/blob/Main/database/HandApp.sql
+E02,2,"Abecedario (27 letras), Biblioteca con buscador y 6 Lecciones Multi-Formato LSC",HU-05 a QA-S2,"Abecedario de 27 señas con modal; biblioteca filtrable por texto y categoría; 6 lecciones publicadas con 8 formatos interactivos cada una y guardado de puntaje (0-100) en progreso_estudiante.",Vistas abecedario.html, biblioteca_de_señas.html y motor lecciones_interactivas.js.,QA-MID / Instructor SENA,Aprobado,https://github.com/alejosena2008-gif/HandApp_Oficial/blob/Main/src/main/resources/static/JS/lecciones_interactivas.js
+E02-A,2,"Chatbot IA Gemini LSC: Respuestas expertas y conexión a API",A03-DEV, A03-QA,"El endpoint POST /api/chatbot responde consultas sobre señas, gramática y cultura sorda en Colombia conectándose a Google Gemini 2.0 Flash o al motor experto local.",Controlador ChatbotController.java y widget flotante chatbot_lsc.js.,Backend-MID / QA-MID,Aprobado,https://github.com/alejosena2008-gif/HandApp_Oficial/blob/Main/src/main/java/com/handapp/HandApp/controller/ChatbotController.java
+E02-B,2,"Chatbot IA Gemini LSC: Deletreo dactilológico visual con fotos reales",A03-DEV, A03-QA,"Al solicitar 'Deletrea <palabra>', el chatbot muestra dentro de la conversación la tira visual con las fotografías reales de /IMG/abecedario/ letra por letra.",Prueba en vivo con 'Deletrea JULIANA' en /api/chatbot.,QA-MID,Aprobado,https://github.com/alejosena2008-gif/HandApp_Oficial/blob/Main/src/main/resources/static/JS/chatbot_lsc.js
+E02-C,2,"Modo Arcade LSC: Juegos de Memoria Visual y Contrarreloj (45s)",HU-07, A03-DEV,"Desde el menú Juegos (Memoria y Contrarreloj) o /estudiante/lecciones el estudiante juega partidas de emparejamiento visual y reto cronometrado de 45 segundos.",Sección Arcade en templates/estudiante/lecciones.html.,Frontend-MID / QA-MID,Aprobado,https://github.com/alejosena2008-gif/HandApp_Oficial/blob/Main/src/main/resources/templates/estudiante/lecciones.html
+E03,3,"Traductor LSC en tiempo real con Cámara IA (Django + MediaPipe) y Mascotas 3D",HU-08A a QA-S3,"Cámara web detecta los 21 puntos de la mano con MediaPipe, clasifica la letra con modelo_lsc.pkl, forma palabras con síntesis de voz; Mili y Lulú 3D guían todos los formularios.",Stream /video, JSON /letra, traductor.html y mascotas3d.js.,Backend-SR / Instructor SENA,Aprobado,https://github.com/alejosena2008-gif/HandApp_Oficial/blob/Main/src/main/PYTHON/handapp_django/lsc_camera.py
+E04,4,"Paneles de Administrador y Editor con Reportes Multicriterio y Estadísticas (Ítem 10 SENA)",HU-11, HU-12, QA-S4,"El Panel Admin (/admin/reportes) filtra por texto + rol, muestra promedio de notas y exporta a PDF, Excel y Word; el Panel Editor (/editor/reportes) muestra Donut Charts de completado.",AdminController.java, ReporteExportService.java y EditorController.java.,Backend-MID / Instructor SENA,Aprobado,https://github.com/alejosena2008-gif/HandApp_Oficial/blob/Main/src/main/java/com/handapp/HandApp/service/ReporteExportService.java
+E05,4,"Arquitectura limpia, Documentación V-06-2026 con diagramas UML/MER y Repositorio GitHub",HA-OPS, QA-S4,"Carpetas organizadas sin archivos basura; Documento de Arquitectura .docx con los 6 diagramas UML/MER incrustados; 4 Milestones y 12 Issues documentadas en GitHub.",Carpeta docs/ en el repositorio HandApp_Oficial.,DevOps-SR / Equipo Scrum,Aprobado,https://github.com/alejosena2008-gif/HandApp_Oficial/tree/Main/docs
+E05-A,4,"Sincronización y restauración verificable de Base de Datos MySQL",HA-OPS, QA-S4,"El script database/HandApp.sql y la función init_db() crean y sincronizan automáticamente las tablas usuarios, lecciones (6 módulos) y progreso_estudiante.",Ejecución limpia sobre MariaDB/MySQL 10.4 en puerto 3306.,DevOps-SR / QA-MID,Aprobado,https://github.com/alejosena2008-gif/HandApp_Oficial/blob/Main/database/HandApp.sql
+08 / Riesgos y controles,,,,,,,
+Matriz de gestión de riesgos técnicos y operativos específicos del proyecto HandApp.,,,,,,,
+,,,,,,,
+ID,Riesgo / condición en HandApp,Prioridad,Respuesta y control implementado en el proyecto,Responsable,Momento,Estado,Evidencia en HandApp
+R01,Conflicto de puerto 8081 entre instancias previas y arranque de Spring Boot,Alta,"Liberación automática de puerto 8081 para Spring Boot mientras PythonProcessManager levanta Django + IA en el puerto 5000.",Backend-SR / DevOps-SR,Sprint 3 y 4,Mitigado,application.yaml (puerto 8081) y PythonProcessManager.java (puerto 5000)
+R02,Ausencia de cámara web o baja iluminación al practicar en las lecciones o en el traductor,Alta,"En las 6 lecciones se implementó la estación dual: espejo de cámara web en vivo + simulador corporal guiado de 3 pasos para que ningún estudiante quede bloqueado.",Frontend-MID / UX-MID,Sprint 2 y 3,Mitigado,Formato 7 (camera_practice) en static/JS/lecciones_interactivas.js
+R03,Falta de conexión a internet o agotamiento de cuota en Google Gemini API durante la sustentación,Alta,"Se implementó una arquitectura híbrida en /api/chatbot: si no hay clave o red externa, responde instantáneamente el Motor Experto Local de LSC con deletreo visual.",Backend-MID,Sprint 2 y 4,Mitigado,ChatbotController.java y handapp_django/views.py
+R04,Asignación indebida de privilegios de Administrador o Editor en el registro,Alta,"Validación estricta en backend y frontend: solo correos terminados en @handapp.com obtienen rol ADMINISTRADOR y solo @editorhand.com obtienen rol EDITOR.",Backend-MID / QA-MID,Sprint 1,Mitigado,UsuarioService.java, register.html y SecurityConfig.java
+R05,Almacenamiento inseguro de contraseñas o incompatibilidad entre Spring Boot y Django,Alta,"Implementación de hashing BCrypt ($2a$10$) compatible al 100% entre Spring Security (BCryptPasswordEncoder) y Django (bcrypt_pure.py).",Backend-SR,Sprint 1 y 3,Mitigado,UsuarioService.java y src/main/PYTHON/handapp_django/bcrypt_pure.py
+R06,Acceso de visitantes no registrados a lecciones, traductor o barra de búsqueda,Alta,"Doble barrera de protección: interceptor de clics con modal en proteccion_y_carga.js y redirección en servidor a /login?requerido=1.",UX-MID / Backend-MID,Sprint 1,Mitigado,static/JS/proteccion_y_carga.js y SecurityConfig.java
+R07,Pérdida o desincronización de las 6 lecciones interactivas en MySQL,Media,"Semilla SQL automática en database/HandApp.sql (INSERT IGNORE) y sincronización al arranque en init_db() para garantizar que los 6 módulos estén siempre publicados.",DevOps-SR,Sprint 4,Mitigado,database/HandApp.sql y handapp_django/views.py
+R08,Bloqueo en reproducción del video de pantalla de carga (pantalla_carga.mp4),Media,"Soporte de streaming HTTP 206 Partial Content (Accept-Ranges: bytes), botón 'Omitir ⏭' y temporizador de respaldo para que nunca detenga la navegación.",Frontend-MID,Sprint 3,Mitigado,handapp_django/urls.py y static/JS/proteccion_y_carga.js
+R09,Eliminación de un usuario estudiante con registros asociados en progreso_estudiante (Error FK),Media,"Eliminación transaccional en cascada (@Transactional en UsuarioService.eliminar y ON DELETE CASCADE en MySQL) para borrar primero su progreso sin error de llave foránea.",Backend-MID,Sprint 4,Mitigado,UsuarioService.java (líneas 98-112) y database/HandApp.sql
+R10,Desorganización de archivos estáticos, scripts de IA y documentación del proyecto,Media,"Reestructuración completa del repositorio en carpetas limpias: database/, docs/ (con subcarpeta diagramas/), ia_lsc/ (modelos/ y entrenamiento/), static/CSS/, static/JS/ y static/IMG/abecedario/.",DevOps-SR / Equipo Scrum,Sprint 4,Mitigado,Estructura del repositorio https://github.com/alejosena2008-gif/HandApp_Oficial
+09 / Trazabilidad y fuentes,,,
+"Artefactos oficiales, código fuente y documentación del proyecto HandApp en el repositorio GitHub alejosena2008-gif/HandApp_Oficial.",,,
+,,,
+ID,Fuente de HandApp,Archivo / URL en el repositorio oficial,Uso en el plan de trabajo
+F01,Repositorio Oficial de HandApp en GitHub,https://github.com/alejosena2008-gif/HandApp_Oficial,"Repositorio central con las ramas Main/main, código fuente Java + Python, 4 Milestones y 12 Issues."
+F02,Documento de Arquitectura del Sistema V-06-2026 (.docx y .md),https://github.com/alejosena2008-gif/HandApp_Oficial/blob/Main/docs/Documento_Arquitectura_HandApp_Actualizado.docx,"Requisitos RF-01 a RF-24, RNF-01 a RNF-15, los 6 diagramas UML/MER incrustados, vistas arquitectónicas y normas ISO 25010."
+F03,Planificación Ágil Scrum: Sprints, Historias de Usuario e Issues,https://github.com/alejosena2008-gif/HandApp_Oficial/blob/Main/docs/Sprints_Historias_Issues_HandApp.md,"Definición de los 4 Sprints, las 12 Historias de Usuario en formato SENA ADSO y las 24 tareas técnicas."
+F04,Script Oficial de Base de Datos Relacional MySQL,https://github.com/alejosena2008-gif/HandApp_Oficial/blob/Main/database/HandApp.sql,"Creación de la base de datos handapp, tablas usuarios, lecciones y progreso_estudiante, llaves foráneas y semilla de las 6 lecciones."
+F05,Configuración Maven y Dependencias Spring Boot,https://github.com/alejosena2008-gif/HandApp_Oficial/blob/Main/pom.xml,"Spring Boot 3.4, Spring Security, Spring Data JPA, Thymeleaf, MariaDB JDBC, OpenPDF y Apache POI."
+F06,Seguridad, Roles por Dominio y Autenticación Social,https://github.com/alejosena2008-gif/HandApp_Oficial/blob/Main/src/main/java/com/handapp/HandApp/config/SecurityConfig.java,"Configuración de permisos por rol (ADMINISTRADOR, EDITOR, ESTUDIANTE), login BCrypt y rutas públicas/protegidas."
+F07,Controlador de Autenticación, Google/Apple OAuth y Recuperación,https://github.com/alejosena2008-gif/HandApp_Oficial/blob/Main/src/main/java/com/handapp/HandApp/controller/AuthController.java,"Endpoints /login, /registro, /recuperar-cuenta, /auth/google y /auth/apple."
+F08,Motor de 6 Lecciones Interactivas Multi-Formato LSC,https://github.com/alejosena2008-gif/HandApp_Oficial/blob/Main/src/main/resources/static/JS/lecciones_interactivas.js,"Implementación de los 8 formatos interactivos (Tarjetas 3D, Deletreo, Emparejamiento, Secuencias, Decodificador, Memoria, Cámara y Retos)."
+F09,Centro de Lecciones y Modo Arcade (Memoria y Contrarreloj),https://github.com/alejosena2008-gif/HandApp_Oficial/blob/Main/src/main/resources/templates/estudiante/lecciones.html,"Mapa de progreso de las 6 lecciones y mini-juegos rápidos de Memoria Visual y Contrarreloj de 45 segundos."
+F10,Motor de Visión Artificial LSC (Django + MediaPipe + scikit-learn),https://github.com/alejosena2008-gif/HandApp_Oficial/blob/Main/src/main/PYTHON/handapp_django/lsc_camera.py,"Detección de los 21 puntos de la mano con hand_landmarker.task, clasificación con modelo_lsc.pkl y endpoints /video y /letra."
+F11,Chatbot de Inteligencia Artificial Gemini sobre LSC,https://github.com/alejosena2008-gif/HandApp_Oficial/blob/Main/src/main/java/com/handapp/HandApp/controller/ChatbotController.java,"Integración con Google Gemini 2.0 Flash API + Motor Experto LSC con deletreo visual en static/JS/chatbot_lsc.js."
+F12,Asistentes Virtuales 3D (Mili y Lulú) y Pantalla de Carga en Video,https://github.com/alejosena2008-gif/HandApp_Oficial/blob/Main/src/main/resources/static/JS/mascotas3d.js,"Seguimiento de cursor 3D parallax, diálogos reactivos en formularios y reproducción de pantalla_carga.mp4 en proteccion_y_carga.js."
+F13,Panel Administrador y Exportación de Reportes Multicriterio,https://github.com/alejosena2008-gif/HandApp_Oficial/blob/Main/src/main/java/com/handapp/HandApp/service/ReporteExportService.java,"Generación de reportes con filtros combinables (texto + rol) y exportación a PDF, Excel (.xlsx) y Word (.docx)."
+F14,Panel Editor y Analíticas Estadísticas de Lecciones,https://github.com/alejosena2008-gif/HandApp_Oficial/blob/Main/src/main/java/com/handapp/HandApp/controller/EditorController.java,"CRUD de lecciones LSC y cálculo de porcentaje de completado y puntaje promedio en /editor/reportes."
+F15,Instrumento de Evaluación SENA ADSO 228118,https://github.com/alejosena2008-gif/HandApp_Oficial/blob/Main/README.md,"Cumplimiento del Ítem 10 de Producto (Reportes con filtros multicriterio configurables y consultas estadísticas) y competencias técnicas."
