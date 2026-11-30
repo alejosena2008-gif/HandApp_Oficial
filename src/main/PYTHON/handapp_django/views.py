@@ -880,3 +880,180 @@ def completar_leccion(request, leccion_id: int):
                 )
         return JsonResponse({'ok': True, 'puntaje': puntaje})
     return HttpResponse(status=405)
+
+
+# ══════════════════════════════════════════════════════════════
+# CHATBOT IA GEMINI SOBRE LENGUA DE SEÑAS COLOMBIANA (LSC)
+# ══════════════════════════════════════════════════════════════
+
+def _call_gemini_rest(api_key: str, message: str) -> str | None:
+    import json
+    import urllib.request
+    system_prompt = (
+        "Eres el Asistente Oficial de Inteligencia Artificial de HandApp, experto en Lengua de Señas Colombiana (LSC), "
+        "inclusión social, cultura sorda en Colombia (INSOR, FENASCOL) y guía de la plataforma HandApp junto a las mascotas Mili y Lulú. "
+        "Responde siempre en español de forma clara, amable, pedagógica y estructurada, explicando paso a paso cómo colocar las manos, "
+        "los dedos, el movimiento y la expresión facial cuando te pregunten por una seña en LSC."
+    )
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={api_key}"
+    payload = {
+        "contents": [
+            {"parts": [{"text": f"{system_prompt}\n\nPregunta del usuario: {message}"}]}
+        ]
+    }
+    try:
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json; charset=UTF-8"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            candidates = data.get("candidates") or []
+            if candidates:
+                parts = candidates[0].get("content", {}).get("parts") or []
+                if parts and parts[0].get("text"):
+                    return str(parts[0]["text"]).strip()
+    except Exception:
+        return None
+    return None
+
+
+def _expert_lsc_reply(message: str) -> tuple[str, str]:
+    import re
+    import unicodedata
+    norm = ''.join(
+        c for c in unicodedata.normalize('NFD', message.lower())
+        if unicodedata.category(c) != 'Mn'
+    )
+    spell_word = ""
+    if any(k in norm for k in ("deletrea", "deletrear", "como se escribe")):
+        tokens = re.findall(r"[a-zA-ZñÑ]+", message)
+        word = tokens[-1].upper() if tokens else "HOLA"
+        if 2 <= len(word) <= 12:
+            spell_word = word
+        return (
+            f"🤟 **Deletreo Dactilológico en LSC para «{word}»:**\n\n"
+            f"En la Lengua de Señas Colombiana usamos el abecedario dactilológico para deletrear nombres propios o palabras específicas. "
+            f"Aquí abajo te muestro la secuencia exacta de señas letra por letra para **{word}**. "
+            f"Mantén tu mano dominante a la altura del hombro/pecho sin tapar tu rostro.",
+            spell_word,
+        )
+
+    if any(k in norm for k in ("hola", "saludo", "buenos dias", "buenas tardes", "buenas noches")):
+        return (
+            "👋 **Saludos en Lengua de Señas Colombiana (LSC):**\n\n"
+            "• **Hola:** Coloca tu mano abierta cerca de la sien/frente y muévela hacia afuera con una sonrisa.\n"
+            "• **Buenos días:** Toca tu barbilla con la punta de los dedos (*Bueno*) y abre los brazos hacia arriba como el sol que amanece (*Día*).\n"
+            "• **Buenas tardes:** Haz la seña de *Bueno* y desliza tu mano abierta en arco desde la frente hacia el pecho.\n"
+            "• **Buenas noches:** Haz la seña de *Bueno* y baja tu mano en arco frente al rostro simbolizando que cae la noche.\n"
+            "• **¿Cómo estás?:** Señala a la persona y gira tus manos frente al pecho con expresión interrogativa.",
+            "",
+        )
+
+    if any(k in norm for k in ("gracias", "por favor", "cortesia", "gusto")):
+        return (
+            "🙏 **Expresiones de Cortesía en LSC:**\n\n"
+            "• **Gracias:** Lleva las yemas de los dedos de tu mano dominante a la barbilla y extiende la mano hacia adelante hacia la otra persona.\n"
+            "• **Con mucho gusto:** Coloca la palma abierta sobre tu pecho y realiza un movimiento circular suave.\n"
+            "• **Por favor:** Junta las palmas frente al pecho o haz un giro suave con la palma en el pecho acompañado de una expresión amable.",
+            "",
+        )
+
+    if any(k in norm for k in ("numero", "contar", "uno", "dos", "tres", "cuatro", "cinco", "diez")):
+        return (
+            "🔢 **Los Números en LSC (1 al 10):**\n\n"
+            "• **1 al 5:** Se realizan con una sola mano extendiendo los dedos progresivamente: **1** (índice), **2** (índice y medio), **3** (tres dedos), **4** (cuatro dedos sin pulgar) y **5** (mano abierta).\n"
+            "• **6 al 9:** En LSC se siguen haciendo con **una sola mano** mediante configuraciones propias.\n"
+            "• **10:** Se configura el puño con el pulgar extendido realizando un breve giro de muñeca.",
+            "",
+        )
+
+    if any(k in norm for k in ("color", "rojo", "azul", "amarillo", "verde", "negro")):
+        return (
+            "🎨 **Los Colores en LSC:**\n\n"
+            "• **Rojo:** El dedo índice toca el centro del labio inferior y desliza suavemente hacia abajo.\n"
+            "• **Azul:** Mano configurada con la letra **A** realizando un giro corto al lado del pecho.\n"
+            "• **Verde:** Mano configurada con la letra **V** deslizándose ligeramente hacia adelante.\n"
+            "• **Negro:** El dedo índice recorre horizontalmente la ceja.\n"
+            "• **Gramática LSC:** Primero se hace la seña del objeto (ej. *CAMISA*) y después su color (*AZUL*).",
+            "",
+        )
+
+    if any(k in norm for k in ("familia", "mama", "papa", "hermano", "hijo")):
+        return (
+            "👨‍👩‍👧‍👦 **La Familia en LSC:**\n\n"
+            "• **Familia:** Ambas manos frente al pecho trazan un círculo hacia afuera hasta unirse al frente.\n"
+            "• **Mamá y Papá:** Se realizan con contacto suave cerca del rostro/mentón (Mamá) o parte superior/bigote (Papá).\n"
+            "• **Hermano / Hermana:** Ambos dedos índices extendidos se colocan paralelos y se mueven juntos hacia adelante.\n"
+            "• **Hijo / Hija:** La seña nace desde el pecho/brazos hacia adelante simbolizando descendencia.",
+            "",
+        )
+
+    if any(k in norm for k in ("emocion", "feliz", "triste", "amor", "enojado")):
+        return (
+            "😄 **Emociones y Expresión Facial en LSC:**\n\n"
+            "En LSC la expresión facial (*componente no manual*) representa más del 50% del significado emocional:\n"
+            "• **Feliz / Alegre:** Las manos suben desde el pecho con energía mientras sonríes.\n"
+            "• **Triste:** La mano desciende frente al rostro/pecho acompañada de mirada baja y hombros relajados.\n"
+            "• **Amor / Querer:** Cruza ambas manos abrazando tu pecho sobre el corazón.",
+            "",
+        )
+
+    return (
+        "🤖💜 **¡Hola! Soy el Asistente IA de HandApp (Gemini LSC).**\n\n"
+        "Puedo ayudarte en tiempo real con cualquier duda sobre **Lengua de Señas Colombiana (LSC)**:\n"
+        "• Pregúntame **«¿Cómo se dice Hola, Gracias o Buenos días en LSC?»**\n"
+        "• Pídeme **«Deletrea JULIANA»** (o cualquier palabra) y te mostraré las fotos reales de cada seña.\n"
+        "• Pregúntame por **Números, Colores, Familia, Emociones** o **Gramática de la LSC**.",
+        "",
+    )
+
+
+def chatbot_lsc_status(request):
+    import os
+    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    return JsonResponse({
+        "ok": True,
+        "engine": "Google Gemini API + LSC Expert" if key else "Gemini Hybrid LSC Expert Ready",
+        "hasServerKey": bool(key),
+    })
+
+
+@csrf_exempt
+def chatbot_lsc_api(request):
+    import json
+    import os
+    if request.method != "POST":
+        return JsonResponse({"ok": False, "error": "Método no permitido"}, status=405)
+
+    try:
+        data = json.loads(request.body.decode("utf-8"))
+    except Exception:
+        data = request.POST
+
+    message = str(data.get("message") or "").strip()
+    client_key = str(data.get("apiKey") or "").strip()
+    if not message:
+        return JsonResponse({"ok": False, "reply": "Escribe una pregunta sobre LSC."}, status=400)
+
+    active_key = client_key or os.environ.get("GEMINI_API_KEY", "").strip()
+    reply = None
+    source = "gemini-hybrid-lsc"
+
+    if active_key:
+        reply = _call_gemini_rest(active_key, message)
+        if reply:
+            source = "google-gemini-api"
+
+    fallback_reply, spell_word = _expert_lsc_reply(message)
+    if not reply:
+        reply = fallback_reply
+
+    return JsonResponse({
+        "ok": True,
+        "source": source,
+        "reply": reply,
+        "spellWord": spell_word,
+    })

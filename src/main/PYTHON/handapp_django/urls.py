@@ -100,6 +100,10 @@ urlpatterns = [
     path('editor/lecciones/<int:leccion_id>/eliminar', views.editor_leccion_eliminar, name='editor_leccion_eliminar'),
     path('editor/reportes', views.editor_reportes, name='editor_reportes'),
 
+    # API Chatbot IA Gemini sobre Lengua de Señas Colombiana (LSC)
+    path('api/chatbot', views.chatbot_lsc_api, name='chatbot_lsc_api'),
+    path('api/chatbot/status', views.chatbot_lsc_status, name='chatbot_lsc_status'),
+
     # Archivos estáticos en las mismas rutas exactas que usa Spring Boot (/styles.css, /tema.css, /CSS/*, /JS/*, /IMG/*)
     re_path(r'^(?P<rel_path>(?:CSS|JS|IMG|MODELS)/.+)$', serve_root_static),
     re_path(r'^(?P<rel_path>[^/]+\.(?:css|js|png|jpg|jpeg|svg|ico|glb|gltf|mp4|webm))$', serve_root_static),

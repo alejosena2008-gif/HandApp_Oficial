@@ -44,10 +44,10 @@ public class SecurityConfig {
             .csrf(csrf -> csrf
                 .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                 .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
-                .ignoringRequestMatchers("/login", "/registro", "/logout", "/auth/**", "/recuperar-cuenta", "/estudiante/**", "/admin/**", "/editor/**")
+                .ignoringRequestMatchers("/login", "/registro", "/logout", "/auth/**", "/recuperar-cuenta", "/api/chatbot/**", "/estudiante/**", "/admin/**", "/editor/**")
             )
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/abecedario", "/biblioteca", "/traductor", "/video", "/login", "/registro", "/recuperar-cuenta", "/auth/**", "/styles.css", "/tema.css", "/biblioteca_de_señas.css", "/IMG/**", "/HTML/**", "/JS/**", "/CSS/**").permitAll()
+                .requestMatchers("/", "/abecedario", "/biblioteca", "/traductor", "/video", "/login", "/registro", "/recuperar-cuenta", "/auth/**", "/api/chatbot/**", "/styles.css", "/tema.css", "/biblioteca_de_señas.css", "/IMG/**", "/HTML/**", "/JS/**", "/CSS/**").permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMINISTRADOR")
                 .requestMatchers("/editor/**").hasRole("EDITOR")
                 .requestMatchers("/estudiante/**").hasAnyRole("ESTUDIANTE", "EDITOR", "ADMINISTRADOR")
