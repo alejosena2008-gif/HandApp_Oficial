@@ -34,6 +34,8 @@ public class HomeController {
             usuarioRepository.findByCorreo(correo).ifPresent(usuario -> {
                 model.addAttribute("nombreUsuario", usuario.getNombre());
                 model.addAttribute("inicial", usuario.getNombre().substring(0, 1).toUpperCase());
+                model.addAttribute("esAdmin", usuario.getRol() == com.handapp.HandApp.model.Usuario.Rol.ADMINISTRADOR);
+                model.addAttribute("esEditor", usuario.getRol() == com.handapp.HandApp.model.Usuario.Rol.EDITOR);
             });
         }
 

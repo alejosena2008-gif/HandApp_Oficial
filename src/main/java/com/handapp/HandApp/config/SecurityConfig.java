@@ -44,12 +44,13 @@ public class SecurityConfig {
             .csrf(csrf -> csrf
                 .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                 .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
+                .ignoringRequestMatchers("/auth/**", "/recuperar-cuenta")
             )
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/abecedario", "/traductor", "/video", "/login", "/registro", "/styles.css", "/tema.css", "/biblioteca_de_señas.css", "/IMG/**", "/HTML/**", "/JS/**", "/CSS/**").permitAll()
+                .requestMatchers("/", "/abecedario", "/biblioteca", "/traductor", "/video", "/login", "/registro", "/recuperar-cuenta", "/auth/**", "/styles.css", "/tema.css", "/biblioteca_de_señas.css", "/IMG/**", "/HTML/**", "/JS/**", "/CSS/**").permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMINISTRADOR")
                 .requestMatchers("/editor/**").hasRole("EDITOR")
-                .requestMatchers("/estudiante/**").hasRole("ESTUDIANTE")
+                .requestMatchers("/estudiante/**").hasAnyRole("ESTUDIANTE", "EDITOR", "ADMINISTRADOR")
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form

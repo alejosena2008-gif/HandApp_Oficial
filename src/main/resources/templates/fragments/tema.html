@@ -3,6 +3,11 @@
 <body>
 <th:block th:fragment="assets">
     <link rel="stylesheet" th:href="@{/CSS/tema.css}">
+    <script th:inline="javascript">
+        if (typeof window.HANDAPP_AUTHENTICATED === 'undefined') {
+            window.HANDAPP_AUTHENTICATED = /*[[${logueado != null ? logueado : (#authentication != null && #authentication.authenticated && #authentication.name != 'anonymousUser')}]]*/ false;
+        }
+    </script>
     <script>
         (function () {
             var theme = 'light';
