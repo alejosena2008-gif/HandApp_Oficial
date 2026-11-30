@@ -227,6 +227,28 @@ En Colombia existen barreras comunicativas significativas entre la población oy
 
 ---
 
+## 3.3 DIAGRAMAS Y DOCUMENTACIÓN DE CASOS DE USO Y MODELADO UML
+
+### Diagrama 1: Modelo Entidad–Relación (MER) Conceptual
+![Modelo Entidad Relación HandApp](diagramas/01_mer.png)
+
+### Diagrama 2: Diagrama de Casos de Uso de Alto Nivel (Administrador, Editor, Estudiante y Visitante)
+![Diagrama de Casos de Uso HandApp](diagramas/02_casos_de_uso.png)
+
+### Diagrama 3: Diagrama de Paquetes UML para HandApp
+![Diagrama de Paquetes UML HandApp](diagramas/03_paquetes_uml.jpg)
+
+### Diagrama 4: Diagrama de Componentes UML
+![Diagrama de Componentes UML HandApp](diagramas/04_componentes_uml.jpg)
+
+### Diagrama 5: Diagrama de Despliegue UML — HandApp
+![Diagrama de Despliegue UML HandApp](diagramas/05_despliegue_uml.jpg)
+
+### Diagrama 6: Diagrama de Clases UML
+![Diagrama de Clases UML HandApp](diagramas/06_clases_uml.jpg)
+
+---
+
 ## 4. MACRO ARQUITECTURA DEL SISTEMA
 
 ### 4.1 Vista Lógica (Arquitectura Híbrida Multicapa)
