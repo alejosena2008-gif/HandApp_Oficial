@@ -352,8 +352,8 @@
   function fillMainFormFromSocial() {
     const nombre = document.getElementById('socialCustomNombre').value.trim();
     const correo = document.getElementById('socialCustomCorreo').value.trim();
-    const nombreInput = document.querySelector('[name=nombre]');
-    const correoInput = document.querySelector('[name=correo]');
+    const nombreInput = document.getElementById('regNombre');
+    const correoInput = document.getElementById('regCorreo');
     if (nombre && nombreInput) nombreInput.value = nombre;
     if (correo && correoInput) correoInput.value = correo;
     closeSocialPanel();
@@ -361,8 +361,8 @@
   }
 
   document.getElementById('registerForm').addEventListener('submit', function (e) {
-    const nombre = document.querySelector('[name=nombre]').value.trim();
-    const correo = document.querySelector('[name=correo]').value.trim();
+    const nombre = document.getElementById('regNombre').value.trim();
+    const correo = document.getElementById('regCorreo').value.trim();
     const contrasena = document.getElementById('contrasena').value;
     const confirmar = document.getElementById('confirmarContrasena').value;
     const terminos = document.getElementById('terminos').checked;

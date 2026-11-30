@@ -44,7 +44,7 @@ public class SecurityConfig {
             .csrf(csrf -> csrf
                 .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                 .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
-                .ignoringRequestMatchers("/auth/**", "/recuperar-cuenta")
+                .ignoringRequestMatchers("/login", "/registro", "/logout", "/auth/**", "/recuperar-cuenta", "/estudiante/**", "/admin/**", "/editor/**")
             )
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/abecedario", "/biblioteca", "/traductor", "/video", "/login", "/registro", "/recuperar-cuenta", "/auth/**", "/styles.css", "/tema.css", "/biblioteca_de_señas.css", "/IMG/**", "/HTML/**", "/JS/**", "/CSS/**").permitAll()
