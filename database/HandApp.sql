@@ -55,3 +55,14 @@ CREATE TABLE IF NOT EXISTS `progreso_estudiante` (
     CONSTRAINT `fk_progreso_estudiante` FOREIGN KEY (`estudiante_id`) REFERENCES `usuarios` (`id`) ON DELETE CASCADE,
     CONSTRAINT `fk_progreso_leccion` FOREIGN KEY (`leccion_id`) REFERENCES `lecciones` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- ----------------------------------------------------------------------------
+-- 4. Semilla Oficial de las 6 Lecciones Multi-Formato Interactivas LSC
+-- ----------------------------------------------------------------------------
+INSERT IGNORE INTO `lecciones` (`id`, `titulo`, `descripcion`, `contenido_url`, `orden`, `publicada`, `vista`) VALUES
+(1, 'Saludos y Cortesía', 'Saluda, preséntate y despídete en LSC con tarjetas 3D, deletreo, memoria y cámara.', '', 1, b'1', 'leccion-saludos'),
+(2, 'Números del 1 al 10', 'Domina el conteo en LSC con retos de cálculo en señas, memoria numérica y secuencias.', '', 2, b'1', 'leccion-numeros'),
+(3, 'Colores en LSC', 'Identifica y combina los colores en LSC con laboratorio cromático, parejas y deletreo.', '', 3, b'1', 'leccion-colores'),
+(4, 'Mi Familia', 'Aprende las señas de los integrantes de la familia con árbol interactivo, parejas y retos.', '', 4, b'1', 'leccion-familia'),
+(6, 'Emociones y Expresiones', 'Expresa sentimientos en LSC combinando configuración manual y expresión facial.', '', 5, b'1', 'leccion-emociones'),
+(7, 'Frases y Vida Cotidiana', 'Construye diálogos reales, días de la semana y preguntas frecuentes en LSC.', '', 6, b'1', 'leccion-cotidiana');

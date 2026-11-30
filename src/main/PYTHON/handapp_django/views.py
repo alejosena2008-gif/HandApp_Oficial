@@ -78,9 +78,26 @@ def init_db():
     """
     try:
         with get_db() as conn:
-            conn.execute(
-                "UPDATE lecciones SET vista = 'leccion-saludos' WHERE orden = 1 AND (vista IS NULL OR vista = '')"
-            )
+            lecciones_oficiales = [
+                (1, 'Saludos y Cortesía', 'Saluda, preséntate y despídete en LSC con tarjetas 3D, deletreo, memoria y cámara.', 'leccion-saludos'),
+                (2, 'Números del 1 al 10', 'Domina el conteo en LSC con retos de cálculo en señas, memoria numérica y secuencias.', 'leccion-numeros'),
+                (3, 'Colores en LSC', 'Identifica y combina los colores en LSC con laboratorio cromático, parejas y deletreo.', 'leccion-colores'),
+                (4, 'Mi Familia', 'Aprende las señas de los integrantes de la familia con árbol interactivo, parejas y retos.', 'leccion-familia'),
+                (5, 'Emociones y Expresiones', 'Expresa sentimientos en LSC combinando configuración manual y expresión facial.', 'leccion-emociones'),
+                (6, 'Frases y Vida Cotidiana', 'Construye diálogos reales, días de la semana y preguntas frecuentes en LSC.', 'leccion-cotidiana'),
+            ]
+            for orden, titulo, desc, vista in lecciones_oficiales:
+                existente = conn.execute("SELECT id FROM lecciones WHERE orden = ?", (orden,)).fetchone()
+                if existente:
+                    conn.execute(
+                        "UPDATE lecciones SET titulo = ?, descripcion = ?, publicada = 1, vista = ? WHERE id = ?",
+                        (titulo, desc, vista, existente['id']),
+                    )
+                else:
+                    conn.execute(
+                        "INSERT INTO lecciones (titulo, descripcion, contenido_url, orden, publicada, vista) VALUES (?, ?, '', ?, 1, ?)",
+                        (titulo, desc, orden, vista),
+                    )
 
             # Normalizar correos y roles en MySQL según las reglas de @handapp.com y @editorhand.com
             usuarios = conn.execute("SELECT id, nombre, correo, rol FROM usuarios").fetchall()
@@ -804,7 +821,7 @@ def editor_reportes(request):
 def estudiante_lecciones(request):
     if not _usuario_actual(request):
         return HttpResponseRedirect('/login?requerido=1')
-    return HttpResponseRedirect('/estudiante/lecciones/1')
+    return render_thymeleaf(request, 'estudiante/lecciones.html', _base_context(request))
 
 
 def estudiante_leccion_detalle(request, leccion_id: int):
@@ -812,17 +829,20 @@ def estudiante_leccion_detalle(request, leccion_id: int):
         return HttpResponseRedirect('/login?requerido=1')
     with get_db() as conn:
         row = conn.execute("SELECT * FROM lecciones WHERE id = ?", (leccion_id,)).fetchone()
+        if not row:
+            row = conn.execute("SELECT * FROM lecciones WHERE orden = ?", (leccion_id,)).fetchone()
     if not row:
-        return HttpResponseRedirect('/')
+        return HttpResponseRedirect('/estudiante/lecciones')
 
     leccion = dict(row)
     ctx = _base_context(request)
     ctx['leccion'] = leccion
 
     vista = (leccion.get('vista') or '').strip()
-    if not vista:
-        return render_thymeleaf(request, 'estudiante/leccion-pendiente.html', ctx)
-    return render_thymeleaf(request, f'estudiante/{vista}.html', ctx)
+    tpl_rel = f'estudiante/{vista}.html' if vista else 'estudiante/leccion-saludos.html'
+    if not (Path(__file__).resolve().parent.parent.parent / 'resources' / 'templates' / tpl_rel).exists():
+        tpl_rel = 'estudiante/leccion-saludos.html'
+    return render_thymeleaf(request, tpl_rel, ctx)
 
 
 @csrf_exempt

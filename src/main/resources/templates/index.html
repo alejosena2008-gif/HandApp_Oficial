@@ -115,7 +115,7 @@
                             </span>
                         </button>
                         <div class="dropdown-menu games-dropdown">
-                            <a href="#" class="game-card">
+                            <a th:href="@{/estudiante/lecciones(modo='memoria')}" href="/estudiante/lecciones?modo=memoria" class="game-card">
                                 <div class="game-icon">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <circle cx="12" cy="12" r="10"/>
@@ -129,7 +129,7 @@
                                     <span class="game-desc">Encuentra los pares de señas</span>
                                 </div>
                             </a>
-                            <a href="#" class="game-card">
+                            <a th:href="@{/estudiante/lecciones(modo='contrarreloj')}" href="/estudiante/lecciones?modo=contrarreloj" class="game-card">
                                 <div class="game-icon">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <circle cx="12" cy="12" r="10"/>
@@ -240,8 +240,8 @@
                             </svg>
                         </button>
                         <div class="mobile-accordion-content">
-                            <a href="#">Memoria</a>
-                            <a href="#">Contrarreloj</a>
+                            <a th:href="@{/estudiante/lecciones(modo='memoria')}" href="/estudiante/lecciones?modo=memoria">Memoria</a>
+                            <a th:href="@{/estudiante/lecciones(modo='contrarreloj')}" href="/estudiante/lecciones?modo=contrarreloj">Contrarreloj</a>
                         </div>
                     </div>
                     <a href="#traductor" class="mobile-nav-link">Traductor</a>

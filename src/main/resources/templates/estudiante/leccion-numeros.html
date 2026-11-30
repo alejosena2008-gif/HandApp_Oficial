@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title th:text="${leccion.titulo} + ' - HandApp'">Lección Interactiva LSC - HandApp</title>
+  <meta name="_csrf" th:content="${_csrf.token}">
+  <meta name="_csrf_header" th:content="${_csrf.headerName}">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" th:href="@{/IMG/manos.png}">
+  <link rel="stylesheet" th:href="@{/CSS/lecciones_interactivas.css}">
+  <th:block th:replace="~{fragments/tema :: assets}"></th:block>
+</head>
+<body class="li-body">
+
+<canvas id="particles-canvas"></canvas>
+
+<main class="li-shell" role="main">
+  <!-- Barra Superior Gamificada -->
+  <header class="li-topbar">
+    <div style="display:flex;align-items:center;gap:0.85rem;flex-wrap:wrap;">
+      <a th:href="@{/estudiante/lecciones}" href="/estudiante/lecciones" class="li-back-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Lecciones
+      </a>
+      <a th:href="@{/}" href="/" class="li-back-btn">🏠 Inicio</a>
+      <div class="li-title-wrap">
+        <span class="li-eyebrow">Laboratorio Multi-Formato LSC</span>
+        <h1 class="li-main-title" id="li-lesson-heading" th:text="${leccion.titulo}">Lección Interactiva LSC</h1>
+      </div>
+    </div>
+
+    <div class="li-hud">
+      <span class="li-stat-pill streak" title="Racha de aciertos seguidos">🔥 Racha: <strong id="li-streak-val">0</strong></span>
+      <span class="li-stat-pill xp" title="Puntos de experiencia ganados">⚡ <strong id="li-xp-val">0 XP</strong></span>
+      <button type="button" class="li-sound-btn" id="li-sound-btn" title="Sonido activado">🔊</button>
+    </div>
+  </header>
+
+  <!-- Barra de Progreso y Formato Activo -->
+  <section class="li-progress-box" aria-label="Progreso de la lección">
+    <div class="li-progress-head">
+      <span class="li-format-badge" id="li-format-badge">🃏 Formato 1 · Tarjetas 3D</span>
+      <span id="li-progress-pct" style="color:var(--li-muted);">Actividad 1 de 8 · 0%</span>
+    </div>
+    <div class="li-progress-track">
+      <div class="li-progress-fill" id="li-progress-fill"></div>
+    </div>
+    <div class="li-step-dots" id="li-step-dots"></div>
+  </section>
+
+  <!-- Contenedor Dinámico Multi-Formato -->
+  <section class="li-stage-card" id="li-stage-host">
+    <!-- Renderizado dinámicamente por /JS/lecciones_interactivas.js -->
+  </section>
+</main>
+
+<script th:src="@{/JS/lecciones_interactivas.js}" src="/JS/lecciones_interactivas.js"></script>
+<script>
+  // Partículas de fondo suaves
+  (function () {
+    const canvas = document.getElementById('particles-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+    const pts = Array.from({ length: 38 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 3 + 1.2,
+      vx: (Math.random() - 0.5) * 0.4,
+      vy: -(Math.random() * 0.45 + 0.15),
+      a: Math.random() * 0.35 + 0.1
+    }));
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pts.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(99, 102, 241, ' + p.a + ')';
+        ctx.fill();
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y < -10) { p.y = canvas.height + 10; p.x = Math.random() * canvas.width; }
+      });
+      requestAnimationFrame(loop);
+    }
+    loop();
+  })();
+
+  // Inicializar motor multi-formato según el ID y título de la lección actual
+  document.addEventListener('DOMContentLoaded', function () {
+    const m = window.location.pathname.match(/\/lecciones\/(\d+)/);
+    const leccionId = m ? parseInt(m[1], 10) : 1;
+    const headingEl = document.getElementById('li-lesson-heading');
+    const titulo = headingEl ? headingEl.textContent.trim() : '';
+    if (window.initHandAppInteractiveLesson) {
+      window.initHandAppInteractiveLesson({
+        leccionId: leccionId,
+        titulo: titulo
+      });
+    }
+  });
+</script>
+</body>
+</html>

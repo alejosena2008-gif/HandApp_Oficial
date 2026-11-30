@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ruta de Lecciones y Juegos LSC — HandApp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" th:href="@{/IMG/manos.png}">
+  <link rel="stylesheet" th:href="@{/CSS/lecciones_interactivas.css}">
+  <th:block th:replace="~{fragments/tema :: assets}"></th:block>
+  <style>
+    .hub-hero {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(20, 184, 166, 0.12));
+      border: 1px solid var(--li-border);
+      border-radius: 24px;
+      padding: 1.75rem 2rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .hub-hero-text { flex: 1; min-width: 260px; }
+    .hub-hero-title { font-size: 1.75rem; font-weight: 900; margin-bottom: 0.45rem; line-height: 1.25; }
+    .hub-hero-sub { font-size: 0.94rem; color: var(--li-muted); line-height: 1.55; }
+    .hub-formats-strip {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin-top: 0.9rem;
+    }
+    .hub-fmt-chip {
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 0.28rem 0.65rem;
+      border-radius: 999px;
+      background: var(--li-card);
+      border: 1px solid var(--li-border);
+      color: var(--li-text);
+    }
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 1.15rem;
+      margin-bottom: 2rem;
+    }
+    .hub-lesson-card {
+      background: var(--li-card);
+      border: 2px solid var(--li-border);
+      border-radius: 20px;
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+      transition: all 0.22s ease;
+      text-decoration: none;
+      color: var(--li-text);
+      box-shadow: var(--li-shadow);
+    }
+    .hub-lesson-card:hover {
+      border-color: var(--li-accent);
+      transform: translateY(-4px);
+    }
+    .hub-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .hub-num-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--li-accent), var(--li-accent-2));
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.92rem;
+      display: grid;
+      place-items: center;
+    }
+    .hub-status-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.12);
+      color: var(--li-accent);
+    }
+    .hub-status-pill.done {
+      background: var(--li-good-bg);
+      color: var(--li-good);
+    }
+    .hub-card-title { font-size: 1.15rem; font-weight: 800; margin: 0.5rem 0 0.3rem; }
+    .hub-card-desc { font-size: 0.84rem; color: var(--li-muted); line-height: 1.45; }
+    .hub-mini-formats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 0.65rem;
+    }
+    .hub-mini-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: var(--li-surface);
+      border: 1px solid var(--li-border);
+      padding: 0.18rem 0.5rem;
+      border-radius: 6px;
+      color: var(--li-muted);
+    }
+
+    /* Arcade de Juegos Rápidos (Memoria y Contrarreloj) */
+    .arcade-section {
+      background: var(--li-card);
+      border: 1px solid var(--li-border);
+      border-radius: 22px;
+      padding: 1.5rem;
+      box-shadow: var(--li-shadow);
+    }
+    .arcade-tabs {
+      display: flex;
+      gap: 0.65rem;
+      margin-bottom: 1.2rem;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body class="li-body">
+
+<canvas id="particles-canvas"></canvas>
+
+<main class="li-shell">
+  <header class="li-topbar">
+    <div style="display:flex;align-items:center;gap:0.85rem;">
+      <a th:href="@{/}" href="/" class="li-back-btn">← Volver al Inicio</a>
+      <div class="li-title-wrap">
+        <span class="li-eyebrow">Academia Interactiva LSC</span>
+        <h1 class="li-main-title">Ruta de Aprendizaje y Mini-Juegos</h1>
+      </div>
+    </div>
+    <div class="li-hud">
+      <a href="/abecedario" class="li-back-btn">🔤 Abecedario</a>
+      <a href="/traductor" class="li-back-btn">📷 Traductor IA</a>
+    </div>
+  </header>
+
+  <section class="hub-hero">
+    <div class="hub-hero-text">
+      <span class="li-eyebrow">8 Formatos Interactivos por Lección</span>
+      <h2 class="hub-hero-title">Aprende Lengua de Señas Colombiana jugando y practicando</h2>
+      <p class="hub-hero-sub">
+        Cada lección combina tarjetas 3D con voz, deletreo con señas reales, emparejamiento, secuencias de movimiento, decodificador visual, memoria, espejo de cámara y retos situacionales.
+      </p>
+      <div class="hub-formats-strip">
+        <span class="hub-fmt-chip">🃏 Tarjetas 3D</span>
+        <span class="hub-fmt-chip">🤟 Deletreo LSC</span>
+        <span class="hub-fmt-chip">🔗 Emparejar</span>
+        <span class="hub-fmt-chip">🧩 Secuencias</span>
+        <span class="hub-fmt-chip">🔍 Decodificador</span>
+        <span class="hub-fmt-chip">🧠 Memoria Visual</span>
+        <span class="hub-fmt-chip">📷 Práctica en Cámara</span>
+        <span class="hub-fmt-chip">🎯 Reto Situacional</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:0.6rem;align-items:center;">
+      <img src="/IMG/mascotas3d/mili_front.png" alt="Mili" style="width:82px;height:82px;object-fit:contain;">
+      <img src="/IMG/mascotas3d/lulu_front.png" alt="Lulú" style="width:82px;height:82px;object-fit:contain;">
+    </div>
+  </section>
+
+  <!-- Catálogo de las 6 Lecciones Multi-Formato -->
+  <section class="hub-grid" id="hub-lessons-grid">
+    <a th:each="lec : ${lecciones}" th:href="@{/estudiante/lecciones/{id}(id=${lec.id})}" class="hub-lesson-card">
+      <div>
+        <div class="hub-card-top">
+          <span class="hub-num-badge" th:text="${lec.orden}">1</span>
+          <span class="hub-status-pill">8 actividades interactivas</span>
+        </div>
+        <h3 class="hub-card-title" th:text="${lec.titulo}">Título de Lección</h3>
+        <p class="hub-card-desc" th:text="${lec.descripcion}">Descripción de la lección</p>
+        <div class="hub-mini-formats">
+          <span class="hub-mini-tag">🃏 3D</span>
+          <span class="hub-mini-tag">🤟 Deletreo</span>
+          <span class="hub-mini-tag">🔗 Parejas</span>
+          <span class="hub-mini-tag">🧩 Pasos</span>
+          <span class="hub-mini-tag">🧠 Memoria</span>
+          <span class="hub-mini-tag">📷 Cámara</span>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding-top:0.65rem;border-top:1px solid var(--li-border);font-size:0.84rem;font-weight:800;color:var(--li-accent);">
+        <span>Iniciar laboratorio interactivo</span>
+        <span>→</span>
+      </div>
+    </a>
+  </section>
+
+  <!-- Arcade Interactivo: Memoria y Contrarreloj -->
+  <section class="arcade-section" id="arcade-section">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem;">
+      <div>
+        <span class="li-eyebrow">Modo Arcade LSC</span>
+        <h2 style="font-size:1.3rem;font-weight:900;">🎮 Juegos Rápidos: Memoria y Contrarreloj</h2>
+      </div>
+      <div class="arcade-tabs">
+        <button type="button" class="li-btn li-btn-primary" id="btn-arcade-memoria" style="padding:0.55rem 1.1rem;font-size:0.84rem;">🧠 Juego de Memoria LSC</button>
+        <button type="button" class="li-btn li-btn-secondary" id="btn-arcade-reloj" style="padding:0.55rem 1.1rem;font-size:0.84rem;">⏱️ Reto Contrarreloj (45s)</button>
+      </div>
+    </div>
+    <div id="arcade-host"></div>
+  </section>
+</main>
+
+<script>
+  (function () {
+    const host = document.getElementById('arcade-host');
+    const btnMem = document.getElementById('btn-arcade-memoria');
+    const btnReloj = document.getElementById('btn-arcade-reloj');
+    let timerId = null;
+
+    function clearTimer() {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+    }
+
+    // 1. MODO MEMORIA CON FOTOS REALES DEL ABECEDARIO LSC
+    function loadMemoriaArcade() {
+      clearTimer();
+      btnMem.className = 'li-btn li-btn-primary';
+      btnReloj.className = 'li-btn li-btn-secondary';
+      const letters = ['A', 'B', 'C', 'E', 'H', 'L', 'M', 'S'].sort(() => Math.random() - 0.5).slice(0, 4);
+      const deck = [];
+      letters.forEach((l, idx) => {
+        deck.push({ pairId: idx, type: 'img', letter: l });
+        deck.push({ pairId: idx, type: 'txt', letter: l });
+      });
+      deck.sort(() => Math.random() - 0.5);
+
+      let flipped = [];
+      let matched = new Set();
+      let lock = false;
+
+      host.innerHTML = `
+        <p style="font-size:0.86rem;color:var(--li-muted);margin-bottom:0.9rem;">
+          Empareja cada <strong>fotografía de seña LSC</strong> con su <strong>letra correspondiente</strong>:
+        </p>
+        <div class="mem-grid">
+          ${deck.map((c, i) => `
+            <div class="mem-card" data-idx="${i}">
+              <div class="mem-inner">
+                <div class="mem-front">🤟</div>
+                <div class="mem-back">
+                  ${c.type === 'img'
+                    ? `<img src="/IMG/abecedario/${c.letter.toLowerCase()}.jpg" alt="Seña ${c.letter}" style="width:100%;height:92px;object-fit:cover;border-radius:10px;">`
+                    : `<span style="font-size:2rem;font-weight:900;color:var(--li-accent);">Letra ${c.letter}</span>`
+                  }
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <div id="arcade-mem-msg" style="text-align:center;font-weight:800;color:var(--li-good);margin-top:0.5rem;"></div>
+      `;
+
+      const cards = host.querySelectorAll('.mem-card');
+      cards.forEach(el => {
+        el.addEventListener('click', () => {
+          if (lock) return;
+          const idx = Number(el.dataset.idx);
+          const item = deck[idx];
+          if (matched.has(item.pairId) || flipped.includes(idx)) return;
+          el.classList.add('flipped');
+          flipped.push(idx);
+          if (flipped.length === 2) {
+            lock = true;
+            const [i1, i2] = flipped;
+            if (deck[i1].pairId === deck[i2].pairId) {
+              matched.add(deck[i1].pairId);
+              cards[i1].classList.add('matched');
+              cards[i2].classList.add('matched');
+              flipped = [];
+              lock = false;
+              if (matched.size === letters.length) {
+                document.getElementById('arcade-mem-msg').innerHTML = '🎉 ¡Excelente memoria visual! <button type="button" class="li-btn li-btn-secondary" id="mem-again" style="margin-left:10px;padding:0.35rem 0.85rem;font-size:0.78rem;">Jugar otra partida</button>';
+                document.getElementById('mem-again').addEventListener('click', loadMemoriaArcade);
+              }
+            } else {
+              setTimeout(() => {
+                cards[i1].classList.remove('flipped');
+                cards[i2].classList.remove('flipped');
+                flipped = [];
+                lock = false;
+              }, 700);
+            }
+          }
+        });
+      });
+    }
+
+    // 2. MODO CONTRARRELOJ (IDENTIFICA LA SEÑA EN 45 SEGUNDOS)
+    function loadContrarrelojArcade() {
+      clearTimer();
+      btnReloj.className = 'li-btn li-btn-primary';
+      btnMem.className = 'li-btn li-btn-secondary';
+
+      const alphabet = 'ABCDEFGHIJKLMNÑOPQRSTUVWUV'.split('');
+      let timeLeft = 45;
+      let score = 0;
+      let active = true;
+
+      function nextRound() {
+        if (!active) return;
+        const target = alphabet[Math.floor(Math.random() * 20)];
+        const opts = new Set([target]);
+        while (opts.size < 4) {
+          opts.add(alphabet[Math.floor(Math.random() * 20)]);
+        }
+        const shuffled = Array.from(opts).sort(() => Math.random() - 0.5);
+
+        host.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.9rem;font-weight:800;">
+            <span>⏱️ Tiempo restante: <strong id="cr-time" style="color:var(--li-accent);">${timeLeft}s</strong></span>
+            <span>🏆 Aciertos: <strong style="color:var(--li-good);">${score}</strong></span>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:1rem;">
+            <div style="width:130px;height:130px;border-radius:18px;overflow:hidden;border:3px solid var(--li-accent);box-shadow:0 10px 25px rgba(0,0,0,0.15);">
+              <img src="/IMG/abecedario/${target.toLowerCase()}.jpg" alt="Seña LSC" style="width:100%;height:100%;object-fit:cover;">
+            </div>
+            <p style="font-size:0.9rem;font-weight:700;">¿A qué letra corresponde esta seña en LSC?</p>
+            <div style="display:flex;gap:0.75rem;flex-wrap:wrap;justify-content:center;">
+              ${shuffled.map(l => `
+                <button type="button" class="li-btn li-btn-secondary cr-opt" data-l="${l}" style="min-width:72px;font-size:1.1rem;">${l}</button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+        host.querySelectorAll('.cr-opt').forEach(b => {
+          b.addEventListener('click', () => {
+            if (!active) return;
+            if (b.dataset.l === target) {
+              score++;
+              nextRound();
+            } else {
+              b.style.borderColor = 'var(--li-bad)';
+              b.style.color = 'var(--li-bad)';
+            }
+          });
+        });
+      }
+
+      nextRound();
+      timerId = setInterval(() => {
+        timeLeft--;
+        const tEl = document.getElementById('cr-time');
+        if (tEl) tEl.textContent = timeLeft + 's';
+        if (timeLeft <= 0) {
+          active = false;
+          clearTimer();
+          host.innerHTML = `
+            <div style="text-align:center;padding:1.25rem;">
+              <h3 style="font-size:1.4rem;font-weight:900;margin-bottom:0.4rem;">⏱️ ¡Tiempo terminado!</h3>
+              <p style="font-size:1rem;margin-bottom:1rem;">Identificaste <strong>${score} señas correctamente</strong> en 45 segundos.</p>
+              <button type="button" class="li-btn li-btn-primary" id="cr-retry">🔄 Jugar de nuevo</button>
+            </div>
+          `;
+          document.getElementById('cr-retry').addEventListener('click', loadContrarrelojArcade);
+        }
+      }, 1000);
+    }
+
+    btnMem.addEventListener('click', loadMemoriaArcade);
+    btnReloj.addEventListener('click', loadContrarrelojArcade);
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('modo') === 'contrarreloj') {
+      loadContrarrelojArcade();
+      document.getElementById('arcade-section').scrollIntoView({ behavior: 'smooth' });
+    } else if (params.get('modo') === 'memoria') {
+      loadMemoriaArcade();
+      document.getElementById('arcade-section').scrollIntoView({ behavior: 'smooth' });
+    } else {
+      loadMemoriaArcade();
+    }
+  })();
+</script>
+</body>
+</html>

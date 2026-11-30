@@ -489,6 +489,45 @@ def render_thymeleaf(request, template_rel_path: str, context: dict | None = Non
                 """)
             doc = grid_re.sub(lambda m: f'{m.group(1)}\n{"".join(c_html)}\n{m.group(3)}', doc)
 
+    elif template_rel_path == 'estudiante/lecciones.html':
+        hub_grid_re = re.compile(r'(<section class="hub-grid"[^>]*>)(.*?)(</section>)', re.DOTALL)
+        if hub_grid_re.search(doc):
+            cards_html = []
+            for lec in lecciones:
+                lid = lec['id']
+                lorden = lec['orden']
+                ltit = html.escape(str(lec['titulo']))
+                ldesc = html.escape(str(lec.get('descripcion') or ''))
+                pct = int(lec.get('progreso_pct', 0))
+                status_cls = 'hub-status-pill done' if pct >= 100 else 'hub-status-pill'
+                status_txt = '✅ Completada (100%)' if pct >= 100 else '8 actividades interactivas'
+                cards_html.append(f"""
+                <a href="/estudiante/lecciones/{lid}" class="hub-lesson-card">
+                  <div>
+                    <div class="hub-card-top">
+                      <span class="hub-num-badge">{lorden:02d}</span>
+                      <span class="{status_cls}">{status_txt}</span>
+                    </div>
+                    <h3 class="hub-card-title">{ltit}</h3>
+                    <p class="hub-card-desc">{ldesc}</p>
+                    <div class="hub-mini-formats">
+                      <span class="hub-mini-tag">🃏 Tarjetas 3D</span>
+                      <span class="hub-mini-tag">🤟 Deletreo</span>
+                      <span class="hub-mini-tag">🔗 Parejas</span>
+                      <span class="hub-mini-tag">🧩 Secuencia</span>
+                      <span class="hub-mini-tag">🔍 Decodificador</span>
+                      <span class="hub-mini-tag">🧠 Memoria</span>
+                      <span class="hub-mini-tag">📷 Cámara</span>
+                    </div>
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;padding-top:0.65rem;border-top:1px solid var(--li-border);font-size:0.84rem;font-weight:800;color:var(--li-accent);">
+                    <span>Iniciar laboratorio interactivo</span>
+                    <span>→</span>
+                  </div>
+                </a>
+                """)
+            doc = hub_grid_re.sub(lambda m: f'{m.group(1)}\n{"".join(cards_html)}\n{m.group(3)}', doc)
+
     # 5. Bucles de lecciones en index.html (menú desktop y móvil)
     desktop_loop_re = re.compile(
         r'<a\s+[^>]*th:each="leccion\s*:\s*\$\{lecciones\}"[^>]*class="dropdown-item"[^>]*>.*?</a>',
