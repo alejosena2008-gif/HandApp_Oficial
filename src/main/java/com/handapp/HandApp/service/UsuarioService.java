@@ -111,6 +111,91 @@ public class UsuarioService implements UserDetailsService {
         usuarioRepository.deleteById(id);
     }
 
+    // ── Carga Masiva de Usuarios (CSV y Excel .xlsx) directo a MySQL ──
+
+    @Transactional
+    public String cargaMasivaUsuarios(org.springframework.web.multipart.MultipartFile archivo) throws Exception {
+        if (archivo == null || archivo.isEmpty()) {
+            throw new IllegalArgumentException("Debes seleccionar un archivo CSV o Excel (.xlsx).");
+        }
+        String nombreArchivo = archivo.getOriginalFilename() != null ? archivo.getOriginalFilename().toLowerCase() : "";
+        java.util.List<String[]> filas = new java.util.ArrayList<>();
+
+        if (nombreArchivo.endsWith(".xlsx")) {
+            try (org.apache.poi.ss.usermodel.Workbook wb = new org.apache.poi.xssf.usermodel.XSSFWorkbook(archivo.getInputStream())) {
+                org.apache.poi.ss.usermodel.Sheet sheet = wb.getSheetAt(0);
+                org.apache.poi.ss.usermodel.DataFormatter fmt = new org.apache.poi.ss.usermodel.DataFormatter();
+                for (org.apache.poi.ss.usermodel.Row row : sheet) {
+                    if (row == null) continue;
+                    String c0 = fmt.formatCellValue(row.getCell(0)).trim();
+                    String c1 = fmt.formatCellValue(row.getCell(1)).trim();
+                    String c2 = fmt.formatCellValue(row.getCell(2)).trim();
+                    String c3 = fmt.formatCellValue(row.getCell(3)).trim();
+                    if (!c0.isEmpty() || !c1.isEmpty()) {
+                        filas.add(new String[]{c0, c1, c2, c3});
+                    }
+                }
+            }
+        } else {
+            try (java.io.BufferedReader br = new java.io.BufferedReader(
+                    new java.io.InputStreamReader(archivo.getInputStream(), java.nio.charset.StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = br.readLine()) != null) {
+                    line = line.replace("\uFEFF", "").trim();
+                    if (line.isEmpty()) continue;
+                    String sep = line.contains(";") && !line.contains(",") ? ";" : ",";
+                    String[] parts = line.split(sep);
+                    filas.add(parts);
+                }
+            }
+        }
+
+        int insertados = 0;
+        int omitidos = 0;
+
+        for (int i = 0; i < filas.size(); i++) {
+            String[] cols = filas.get(i);
+            if (cols.length < 2) continue;
+            String nombre = cols[0].replace("\"", "").trim();
+            String correo = cols[1].replace("\"", "").trim();
+            String pass = cols.length >= 3 && !cols[2].replace("\"", "").trim().isEmpty()
+                    ? cols[2].replace("\"", "").trim()
+                    : "HandApp1234";
+
+            // Omitir fila de encabezado si contiene la palabra "correo" o "email"
+            if (i == 0 && (correo.equalsIgnoreCase("correo") || correo.equalsIgnoreCase("email") || !correo.contains("@"))) {
+                continue;
+            }
+            if (nombre.isEmpty() || !correo.contains("@")) {
+                omitidos++;
+                continue;
+            }
+            if (usuarioRepository.findByCorreo(correo).isPresent()) {
+                omitidos++;
+                continue;
+            }
+
+            Usuario nuevo = new Usuario();
+            nuevo.setNombre(nombre);
+            nuevo.setCorreo(correo);
+            nuevo.setContrasena(passwordEncoder.encode(pass));
+
+            String correoLower = correo.toLowerCase();
+            if (correoLower.endsWith(DOMINIO_ADMIN)) {
+                nuevo.setRol(Usuario.Rol.ADMINISTRADOR);
+            } else if (correoLower.endsWith(DOMINIO_EDITOR)) {
+                nuevo.setRol(Usuario.Rol.EDITOR);
+            } else {
+                nuevo.setRol(Usuario.Rol.ESTUDIANTE);
+            }
+
+            usuarioRepository.save(nuevo);
+            insertados++;
+        }
+
+        return "Carga masiva guardada en MySQL: " + insertados + " usuarios nuevos registrados, " + omitidos + " omitidos (duplicados o inválidos).";
+    }
+
     // ── Validación de dominio según rol ──
 
     private void validarDominioPorRol(String correo, Usuario.Rol rol) {

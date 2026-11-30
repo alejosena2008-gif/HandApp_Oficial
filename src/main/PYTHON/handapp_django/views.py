@@ -1057,3 +1057,156 @@ def chatbot_lsc_api(request):
         "reply": reply,
         "spellWord": spell_word,
     })
+
+
+# ══════════════════════════════════════════════════════════════
+# CARGAS MASIVAS (CSV Y EXCEL .XLSX) DIRECTO A MYSQL
+# ══════════════════════════════════════════════════════════════
+
+def _parse_uploaded_rows(uploaded_file) -> list[list[str]]:
+    import zipfile
+    import xml.etree.ElementTree as ET
+    name = (uploaded_file.name or "").lower()
+    raw = uploaded_file.read()
+    rows = []
+
+    if name.endswith(".xlsx"):
+        with zipfile.ZipFile(io.BytesIO(raw)) as zf:
+            shared = []
+            if "xl/sharedStrings.xml" in zf.namelist():
+                root_ss = ET.fromstring(zf.read("xl/sharedStrings.xml"))
+                for si in root_ss.findall(".//{http://schemas.openxmlformats.org/spreadsheetml/2006/main}si"):
+                    texts = [t.text or "" for t in si.findall(".//{http://schemas.openxmlformats.org/spreadsheetml/2006/main}t")]
+                    shared.append("".join(texts))
+            sheet_xml = zf.read("xl/worksheets/sheet1.xml")
+            root_sh = ET.fromstring(sheet_xml)
+            ns = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+            for row_el in root_sh.findall(f".//{ns}row"):
+                vals = []
+                for c_el in row_el.findall(f"{ns}c"):
+                    c_type = c_el.attrib.get("t", "")
+                    v_el = c_el.find(f"{ns}v")
+                    is_el = c_el.find(f".//{ns}t")
+                    if c_type == "s" and v_el is not None and v_el.text is not None:
+                        idx = int(v_el.text)
+                        vals.append(shared[idx] if idx < len(shared) else "")
+                    elif is_el is not None and is_el.text is not None:
+                        vals.append(is_el.text)
+                    elif v_el is not None and v_el.text is not None:
+                        vals.append(v_el.text)
+                    else:
+                        vals.append("")
+                if any(v.strip() for v in vals):
+                    rows.append([v.strip() for v in vals])
+    else:
+        text = raw.decode("utf-8-sig", errors="replace")
+        for line in text.splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            sep = ";" if (";" in line and "," not in line) else ","
+            rows.append([col.strip().strip('"') for col in line.split(sep)])
+    return rows
+
+
+def admin_plantilla_usuarios_csv(request):
+    content = (
+        "\uFEFFnombre,correo,contrasena,rol\n"
+        "Laura Sofia Gomez,laura.gomez@gmail.com,Laura12345,ESTUDIANTE\n"
+        "Andres Felipe Ruiz,andres.ruiz@gmail.com,Andres12345,ESTUDIANTE\n"
+        "Camila Editor LSC,camila.editor@editorhand.com,Editor12345,EDITOR\n"
+        "Mateo Admin LSC,mateo.admin@handapp.com,Admin12345,ADMINISTRADOR\n"
+    )
+    resp = HttpResponse(content.encode("utf-8"), content_type="text/csv; charset=utf-8")
+    resp["Content-Disposition"] = 'attachment; filename="plantilla_carga_masiva_usuarios.csv"'
+    return resp
+
+
+@csrf_exempt
+def admin_carga_masiva_usuarios(request):
+    user = _usuario_actual(request)
+    if not _es_admin(user):
+        return HttpResponseRedirect("/login?requerido=1")
+
+    if request.method == "POST" and request.FILES.get("archivo"):
+        try:
+            filas = _parse_uploaded_rows(request.FILES["archivo"])
+            insertados = 0
+            omitidos = 0
+            with get_db() as conn:
+                for i, cols in enumerate(filas):
+                    if len(cols) < 2:
+                        continue
+                    nombre = cols[0].strip()
+                    correo = cols[1].strip()
+                    contrasena = cols[2].strip() if len(cols) >= 3 and cols[2].strip() else "HandApp1234"
+                    if i == 0 and (correo.lower() in ("correo", "email") or "@" not in correo):
+                        continue
+                    if not nombre or "@" not in correo:
+                        omitidos += 1
+                        continue
+                    existe = conn.execute("SELECT id FROM usuarios WHERE lower(correo) = lower(?)", (correo,)).fetchone()
+                    if existe:
+                        omitidos += 1
+                        continue
+                    rol = determinar_rol_por_correo(correo)
+                    hashed = hash_password(contrasena, cost=6)
+                    conn.execute(
+                        "INSERT INTO usuarios (nombre, correo, contrasena, rol) VALUES (?, ?, ?, ?)",
+                        (nombre, correo, hashed, rol),
+                    )
+                    insertados += 1
+            request.session["flash_mensaje"] = f"✅ Carga masiva guardada en MySQL: {insertados} usuarios nuevos registrados, {omitidos} omitidos."
+        except Exception as exc:
+            request.session["flash_error"] = f"⚠️ Error en carga masiva: {exc}"
+    return HttpResponseRedirect("/admin/panel")
+
+
+def editor_plantilla_lecciones_csv(request):
+    content = (
+        "\uFEFForden,titulo,descripcion,vista,publicada\n"
+        "7,Alimentos y Bebidas,Aprende las señas de comidas típicas y bebidas en LSC,leccion-cotidiana,true\n"
+        "8,Profesiones y Oficios,Vocabulario en LSC sobre carreras y entorno laboral,leccion-saludos,true\n"
+        "9,Lugares de la Ciudad,Señas de hospital universidad parque y transporte en LSC,leccion-cotidiana,true\n"
+    )
+    resp = HttpResponse(content.encode("utf-8"), content_type="text/csv; charset=utf-8")
+    resp["Content-Disposition"] = 'attachment; filename="plantilla_carga_masiva_lecciones.csv"'
+    return resp
+
+
+@csrf_exempt
+def editor_carga_masiva_lecciones(request):
+    user = _usuario_actual(request)
+    if not _es_editor(user):
+        return HttpResponseRedirect("/login?requerido=1")
+
+    if request.method == "POST" and request.FILES.get("archivo"):
+        try:
+            filas = _parse_uploaded_rows(request.FILES["archivo"])
+            guardadas = 0
+            with get_db() as conn:
+                for i, cols in enumerate(filas):
+                    if len(cols) < 2:
+                        continue
+                    orden_str = cols[0].strip()
+                    titulo = cols[1].strip()
+                    if i == 0 and (orden_str.lower() == "orden" or titulo.lower() == "titulo"):
+                        continue
+                    if not titulo:
+                        continue
+                    try:
+                        orden = int(orden_str)
+                    except ValueError:
+                        orden = 7 + guardadas
+                    desc = cols[2].strip() if len(cols) >= 3 and cols[2].strip() else f"Lección interactiva LSC: {titulo}"
+                    vista = cols[3].strip() if len(cols) >= 4 and cols[3].strip() else "leccion-saludos"
+                    pub = 0 if (len(cols) >= 5 and cols[4].strip().lower() in ("false", "0", "no")) else 1
+                    conn.execute(
+                        "INSERT INTO lecciones (titulo, descripcion, contenido_url, orden, publicada, vista, creado_por_id) VALUES (?, ?, '', ?, ?, ?, ?)",
+                        (titulo, desc, orden, pub, vista, user["id"]),
+                    )
+                    guardadas += 1
+            request.session["flash_mensaje"] = f"✅ Carga masiva guardada en MySQL: {guardadas} lecciones registradas correctamente."
+        except Exception as exc:
+            request.session["flash_error"] = f"⚠️ Error en carga masiva: {exc}"
+    return HttpResponseRedirect("/editor/panel")

@@ -187,9 +187,15 @@
         </div>
 
         <div class="card">
-            <div class="card-head">
+            <div class="card-head" style="flex-wrap:wrap;gap:10px;">
                 <div class="card-head-title">Mis lecciones</div>
-                <div class="card-head-actions">
+                <div class="card-head-actions" style="flex-wrap:wrap;">
+                    <a th:href="@{/editor/lecciones/plantilla-csv}" href="/editor/lecciones/plantilla-csv" class="btn btn-secondary btn-sm" title="Descargar plantilla CSV de lecciones">
+                        📥 Plantilla CSV
+                    </a>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('bulkLessonsBox').hidden = !document.getElementById('bulkLessonsBox').hidden" style="border-color:var(--accent);color:var(--accent2);">
+                        📤 Carga Masiva (CSV / Excel)
+                    </button>
                     <a th:href="@{/editor/reportes}" class="btn btn-secondary btn-sm">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M3 3v18h18"/><path d="M7 16l4-5 3 3 5-7"/>
@@ -203,6 +209,20 @@
                         Nueva lección
                     </a>
                 </div>
+            </div>
+
+            <!-- Panel desplegable de Carga Masiva de Lecciones directo a MySQL -->
+            <div id="bulkLessonsBox" hidden style="padding:14px 20px;background:rgba(124,108,252,0.08);border-bottom:1px solid var(--border);">
+                <form th:action="@{/editor/lecciones/carga-masiva}" action="/editor/lecciones/carga-masiva" method="post" enctype="multipart/form-data" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+                    <div style="font-size:0.82rem;line-height:1.45;">
+                        <strong style="color:var(--accent2);">📤 Carga Masiva de Lecciones LSC a MySQL:</strong>
+                        Sube un archivo <code>.csv</code> o <code>.xlsx</code> con las columnas <code>orden, titulo, descripcion, vista, publicada</code>.
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <input type="file" name="archivo" accept=".csv,.xlsx" required style="font-size:0.8rem;color:var(--text);background:var(--bg3);border:1px solid var(--border);padding:6px 10px;border-radius:8px;">
+                        <button type="submit" class="btn btn-primary btn-sm">Subir y Guardar en BD</button>
+                    </div>
+                </form>
             </div>
 
             <table>

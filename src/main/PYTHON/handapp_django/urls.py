@@ -88,6 +88,8 @@ urlpatterns = [
     # Panel Administrador (@handapp.com)
     path('admin/panel', views.admin_panel, name='admin_panel'),
     path('admin/usuarios/nuevo', views.admin_usuario_nuevo, name='admin_usuario_nuevo'),
+    path('admin/usuarios/carga-masiva', views.admin_carga_masiva_usuarios, name='admin_carga_masiva_usuarios'),
+    path('admin/usuarios/plantilla-csv', views.admin_plantilla_usuarios_csv, name='admin_plantilla_usuarios_csv'),
     path('admin/usuarios/<int:usuario_id>/editar', views.admin_usuario_editar, name='admin_usuario_editar'),
     path('admin/usuarios/<int:usuario_id>/eliminar', views.admin_usuario_eliminar, name='admin_usuario_eliminar'),
     path('admin/reportes', views.admin_reportes, name='admin_reportes'),
@@ -96,6 +98,8 @@ urlpatterns = [
     # Panel Editor (@editorhand.com)
     path('editor/panel', views.editor_panel, name='editor_panel'),
     path('editor/lecciones/nueva', views.editor_leccion_nueva, name='editor_leccion_nueva'),
+    path('editor/lecciones/carga-masiva', views.editor_carga_masiva_lecciones, name='editor_carga_masiva_lecciones'),
+    path('editor/lecciones/plantilla-csv', views.editor_plantilla_lecciones_csv, name='editor_plantilla_lecciones_csv'),
     path('editor/lecciones/<int:leccion_id>/editar', views.editor_leccion_editar, name='editor_leccion_editar'),
     path('editor/lecciones/<int:leccion_id>/eliminar', views.editor_leccion_eliminar, name='editor_leccion_eliminar'),
     path('editor/reportes', views.editor_reportes, name='editor_reportes'),

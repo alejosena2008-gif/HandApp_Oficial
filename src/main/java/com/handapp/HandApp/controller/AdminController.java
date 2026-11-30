@@ -149,6 +149,34 @@ public class AdminController {
         return "redirect:/admin/panel";
     }
 
+    // ── Carga Masiva de Usuarios (CSV / Excel .xlsx) ──
+
+    @PostMapping("/usuarios/carga-masiva")
+    public String cargaMasivaUsuarios(@RequestParam("archivo") org.springframework.web.multipart.MultipartFile archivo,
+                                      RedirectAttributes redirectAttributes) {
+        try {
+            String resultado = usuarioService.cargaMasivaUsuarios(archivo);
+            redirectAttributes.addFlashAttribute("mensaje", "✅ " + resultado);
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", "⚠️ Error en carga masiva: " + e.getMessage());
+        }
+        return "redirect:/admin/panel";
+    }
+
+    @GetMapping("/usuarios/plantilla-csv")
+    public ResponseEntity<byte[]> descargarPlantillaUsuariosCsv() {
+        String csv = "\uFEFFnombre,correo,contrasena,rol\n" +
+                     "Laura Sofia Gomez,laura.gomez@gmail.com,Laura12345,ESTUDIANTE\n" +
+                     "Andres Felipe Ruiz,andres.ruiz@gmail.com,Andres12345,ESTUDIANTE\n" +
+                     "Camila Editor LSC,camila.editor@editorhand.com,Editor12345,EDITOR\n" +
+                     "Mateo Admin LSC,mateo.admin@handapp.com,Admin12345,ADMINISTRADOR\n";
+        byte[] bytes = csv.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=plantilla_carga_masiva_usuarios.csv")
+                .contentType(MediaType.parseMediaType("text/csv; charset=UTF-8"))
+                .body(bytes);
+    }
+
     // ── Reportes ──
 
     @GetMapping("/reportes")

@@ -107,6 +107,33 @@ public class EditorController {
         return "redirect:/editor/panel";
     }
 
+    // ── Carga Masiva de Lecciones (CSV / Excel .xlsx) ──
+
+    @PostMapping("/lecciones/carga-masiva")
+    public String cargaMasivaLecciones(@RequestParam("archivo") org.springframework.web.multipart.MultipartFile archivo,
+                                       RedirectAttributes redirectAttributes) {
+        try {
+            String resultado = leccionService.cargaMasivaLecciones(archivo, usuarioLogueado());
+            redirectAttributes.addFlashAttribute("mensaje", "✅ " + resultado);
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", "⚠️ Error en carga masiva: " + e.getMessage());
+        }
+        return "redirect:/editor/panel";
+    }
+
+    @GetMapping("/lecciones/plantilla-csv")
+    public org.springframework.http.ResponseEntity<byte[]> descargarPlantillaLeccionesCsv() {
+        String csv = "\uFEFForden,titulo,descripcion,vista,publicada\n" +
+                     "7,Alimentos y Bebidas,Aprende las señas de comidas típicas y bebidas en LSC,leccion-cotidiana,true\n" +
+                     "8,Profesiones y Oficios,Vocabulario en LSC sobre carreras y entorno laboral,leccion-saludos,true\n" +
+                     "9,Lugares de la Ciudad,Señas de hospital, universidad, parque y transporte en LSC,leccion-cotidiana,true\n";
+        byte[] bytes = csv.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        return org.springframework.http.ResponseEntity.ok()
+                .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=plantilla_carga_masiva_lecciones.csv")
+                .contentType(org.springframework.http.MediaType.parseMediaType("text/csv; charset=UTF-8"))
+                .body(bytes);
+    }
+
     // ── Reportes (agregado, sin datos personales) ──
 
     @GetMapping("/reportes")

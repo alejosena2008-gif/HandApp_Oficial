@@ -673,16 +673,39 @@
         <div class="two-col">
 
             <div class="card">
-                <div class="card-head">
+                <div class="card-head" style="flex-wrap:wrap;gap:10px;">
                     <div>
                         <div class="card-head-title">Gestión de usuarios</div>
                     </div>
-                    <a th:href="@{/admin/usuarios/nuevo}" class="btn btn-primary btn-sm">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-                        </svg>
-                        Nuevo
-                    </a>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <a th:href="@{/admin/usuarios/plantilla-csv}" href="/admin/usuarios/plantilla-csv" class="btn btn-secondary btn-sm" title="Descargar plantilla CSV de ejemplo">
+                            📥 Plantilla CSV
+                        </a>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('bulkUsersBox').hidden = !document.getElementById('bulkUsersBox').hidden" style="border-color:var(--accent);color:var(--accent2);">
+                            📤 Carga Masiva (CSV / Excel)
+                        </button>
+                        <a th:href="@{/admin/usuarios/nuevo}" class="btn btn-primary btn-sm">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                            </svg>
+                            Nuevo
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Panel desplegable de Carga Masiva de Usuarios directo a MySQL -->
+                <div id="bulkUsersBox" hidden style="padding:14px 20px;background:rgba(124,108,252,0.08);border-bottom:1px solid var(--border);">
+                    <form th:action="@{/admin/usuarios/carga-masiva}" action="/admin/usuarios/carga-masiva" method="post" enctype="multipart/form-data" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+                        <div style="font-size:0.82rem;line-height:1.45;">
+                            <strong style="color:var(--accent2);">📤 Carga Masiva de Usuarios a MySQL:</strong>
+                            Sube un archivo <code>.csv</code> o <code>.xlsx</code> con las columnas <code>nombre, correo, contrasena, rol</code>.<br>
+                            <span style="color:var(--text-muted);font-size:0.76rem;">Se asigna automáticamente <code>@handapp.com</code> → Admin, <code>@editorhand.com</code> → Editor, otros → Estudiante y se encripta con BCrypt.</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <input type="file" name="archivo" accept=".csv,.xlsx" required style="font-size:0.8rem;color:var(--text);background:var(--bg3);border:1px solid var(--border);padding:6px 10px;border-radius:8px;">
+                            <button type="submit" class="btn btn-primary btn-sm">Subir y Guardar en BD</button>
+                        </div>
+                    </form>
                 </div>
 
                 <table>
