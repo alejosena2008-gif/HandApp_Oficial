@@ -12,7 +12,15 @@ from pathlib import Path
 from django.http import JsonResponse, StreamingHttpResponse, HttpResponseRedirect, HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 from .thymeleaf_bridge import render_thymeleaf
-from .lsc_camera import generar_frames_mjpeg, letra_actual
+from .lsc_camera import (
+    generar_frames_mjpeg,
+    letra_actual,
+    establecer_modo,
+    iniciar_grabacion_palabra,
+    cancelar_grabacion_palabra,
+    eliminar_palabra_entrenada,
+    obtener_palabras_entrenadas,
+)
 from .mysql_db import MySQLConnection, MySQLIntegrityError, MySQLError
 from .bcrypt_pure import check_password, hash_password
 
@@ -222,10 +230,71 @@ def video_page_or_stream(request):
     return render_thymeleaf(request, 'Video_introductorio.html', _base_context(request))
 
 
-def letra_api(request):
-    resp = JsonResponse(letra_actual)
+def _cors_json(payload: dict, status: int = 200) -> JsonResponse:
+    resp = JsonResponse(payload, status=status)
     resp['Access-Control-Allow-Origin'] = '*'
+    resp['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS'
+    resp['Access-Control-Allow-Headers'] = 'Content-Type'
     return resp
+
+
+def letra_api(request):
+    data = dict(letra_actual)
+    data['palabras_entrenadas'] = obtener_palabras_entrenadas()
+    return _cors_json(data)
+
+
+@csrf_exempt
+def ia_modo_api(request):
+    if request.method == 'OPTIONS':
+        return _cors_json({'ok': True})
+    import json
+    try:
+        body = json.loads(request.body.decode('utf-8')) if request.body else {}
+    except Exception:
+        body = request.POST
+    modo = establecer_modo(body.get('modo', 'auto'))
+    return _cors_json({'ok': True, 'modo': modo})
+
+
+@csrf_exempt
+def ia_entrenar_iniciar_api(request):
+    if request.method == 'OPTIONS':
+        return _cors_json({'ok': True})
+    import json
+    try:
+        body = json.loads(request.body.decode('utf-8')) if request.body else {}
+    except Exception:
+        body = request.POST
+    palabra = body.get('palabra', '')
+    muestras = body.get('muestras', 35)
+    res = iniciar_grabacion_palabra(palabra, muestras)
+    return _cors_json(res, status=200 if res.get('ok') else 400)
+
+
+@csrf_exempt
+def ia_entrenar_cancelar_api(request):
+    if request.method == 'OPTIONS':
+        return _cors_json({'ok': True})
+    cancelar_grabacion_palabra()
+    return _cors_json({'ok': True})
+
+
+def ia_palabras_api(request):
+    return _cors_json({'ok': True, 'palabras': obtener_palabras_entrenadas()})
+
+
+@csrf_exempt
+def ia_palabras_eliminar_api(request):
+    if request.method == 'OPTIONS':
+        return _cors_json({'ok': True})
+    import json
+    try:
+        body = json.loads(request.body.decode('utf-8')) if request.body else {}
+    except Exception:
+        body = request.POST
+    ok = eliminar_palabra_entrenada(body.get('palabra', ''))
+    return _cors_json({'ok': ok, 'palabras': obtener_palabras_entrenadas()})
 
 
 @csrf_exempt
@@ -632,6 +701,141 @@ def admin_exportar_reporte(request, formato: str):
     busqueda = request.GET.get('busqueda', '')
     rol = request.GET.get('rol', '')
     filas = _construir_filas_reporte(busqueda, rol)
+    fmt = (formato or 'csv').lower()
+    logo_path = Path(__file__).resolve().parent.parent / 'resources' / 'static' / 'IMG' / 'logo_handapp.png'
+    if not logo_path.exists():
+        logo_path = Path(__file__).resolve().parent.parent / 'resources' / 'static' / 'IMG' / 'manos.png'
+
+    if fmt == 'excel':
+        try:
+            import openpyxl
+            from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+            from openpyxl.drawing.image import Image as XLImage
+
+            wb = openpyxl.Workbook()
+            ws = wb.active
+            ws.title = "Reporte Usuarios HandApp"
+
+            purple_dark = PatternFill("solid", fgColor="4F46E5")
+            purple_main = PatternFill("solid", fgColor="6366F1")
+            aqua_fill = PatternFill("solid", fgColor="2EDDCF")
+            zebra_purple = PatternFill("solid", fgColor="F5F3FF")
+            zebra_aqua = PatternFill("solid", fgColor="F0FDFA")
+            thin_border = Border(
+                left=Side(style='thin', color='CBD5E1'),
+                right=Side(style='thin', color='CBD5E1'),
+                top=Side(style='thin', color='CBD5E1'),
+                bottom=Side(style='thin', color='CBD5E1'),
+            )
+
+            ws.merge_cells("A1:G1")
+            ws["A1"] = "      HANDAPP OFICIAL — REPORTE DE USUARIOS Y PROGRESO LSC"
+            ws["A1"].fill = purple_dark
+            ws["A1"].font = Font(name="Calibri", size=14, bold=True, color="FFFFFF")
+            ws["A1"].alignment = Alignment(horizontal="center", vertical="center")
+            ws.row_dimensions[1].height = 42
+
+            if logo_path.exists():
+                img = XLImage(str(logo_path))
+                img.width = 165
+                img.height = 46
+                ws.add_image(img, "A1")
+
+            ws.merge_cells("A2:G2")
+            ws["A2"] = f"Generado: {datetime.now().strftime('%d/%m/%Y %H:%M')}  |  Filtro: '{busqueda or 'Todos'}'  |  Rol: {rol or 'Todos'}  |  Total: {len(filas)} registros"
+            ws["A2"].fill = aqua_fill
+            ws["A2"].font = Font(name="Calibri", size=10, bold=True, color="0F172A")
+            ws["A2"].alignment = Alignment(horizontal="center", vertical="center")
+            ws.row_dimensions[2].height = 22
+
+            headers = ['ID', 'Nombre', 'Correo', 'Rol', 'Lecciones Completadas', 'Promedio (%)', 'Detalle de Lecciones']
+            ws.append([])
+            ws.append(headers)
+            for col_idx in range(1, 8):
+                c = ws.cell(row=4, column=col_idx)
+                c.fill = purple_main
+                c.font = Font(name="Calibri", size=11, bold=True, color="FFFFFF")
+                c.alignment = Alignment(horizontal="center", vertical="center")
+            ws.row_dimensions[4].height = 26
+
+            for idx, f in enumerate(filas, start=5):
+                prom = f"{f['promedioPuntaje']:.1f}%" if f['promedioPuntaje'] is not None else 'N/A'
+                det = "; ".join(f"{p['tituloLeccion']} ({p.get('puntaje') or 0}%)" for p in f.get('progresos', [])) or "Sin actividad"
+                vals = [f['id'], f['nombre'], f['correo'], f['rol'], f['leccionesCompletadas'], prom, det]
+                fill = zebra_purple if idx % 2 == 1 else zebra_aqua
+                for col_idx, val in enumerate(vals, start=1):
+                    cell = ws.cell(row=idx, column=col_idx, value=val)
+                    cell.fill = fill
+                    cell.border = thin_border
+                    cell.font = Font(name="Calibri", size=10)
+
+            for col_letter, width in zip(["A", "B", "C", "D", "E", "F", "G"], [8, 26, 30, 16, 22, 16, 45]):
+                ws.column_dimensions[col_letter].width = width
+
+            out = io.BytesIO()
+            wb.save(out)
+            resp = HttpResponse(out.getvalue(), content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+            resp['Content-Disposition'] = 'attachment; filename="reporte-usuarios-handapp.xlsx"'
+            return resp
+        except Exception:
+            pass
+
+    if fmt == 'word':
+        try:
+            from docx import Document
+            from docx.shared import Inches, Pt, RGBColor
+            from docx.enum.text import WD_ALIGN_PARAGRAPH
+            from docx.oxml import parse_xml
+            from docx.oxml.ns import nsdecls
+
+            doc = Document()
+            if logo_path.exists():
+                p_logo = doc.add_paragraph()
+                p_logo.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                p_logo.add_run().add_picture(str(logo_path), width=Inches(2.3))
+
+            p_title = doc.add_paragraph()
+            p_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            r_t = p_title.add_run("HANDAPP OFICIAL — REPORTE DE USUARIOS Y PROGRESO LSC\n")
+            r_t.bold = True
+            r_t.font.size = Pt(15)
+            r_t.font.color.rgb = RGBColor(0x4F, 0x46, 0xE5)
+
+            r_sub = p_title.add_run(
+                f"Identidad Visual: Morado (#6366F1) & Aguamarina (#2EDDCF) | Fecha: {datetime.now().strftime('%d/%m/%Y %H:%M')} | Registros: {len(filas)}"
+            )
+            r_sub.bold = True
+            r_sub.font.size = Pt(9.5)
+            r_sub.font.color.rgb = RGBColor(0x0D, 0x94, 0x88)
+
+            headers = ['ID', 'Nombre', 'Correo', 'Rol', 'Completadas', 'Promedio']
+            table = doc.add_table(rows=1, cols=len(headers))
+            hdr_cells = table.rows[0].cells
+            for i, h in enumerate(headers):
+                hdr_cells[i].text = h
+                shd = parse_xml(f'<w:shd {nsdecls("w")} w:fill="6366F1"/>')
+                hdr_cells[i]._tc.get_or_add_tcPr().append(shd)
+                for run in hdr_cells[i].paragraphs[0].runs:
+                    run.bold = True
+                    run.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
+
+            for idx, f in enumerate(filas):
+                row_cells = table.add_row().cells
+                prom = f"{f['promedioPuntaje']:.1f}%" if f['promedioPuntaje'] is not None else 'N/A'
+                vals = [str(f['id']), f['nombre'], f['correo'], f['rol'], str(f['leccionesCompletadas']), prom]
+                bg = "F5F3FF" if idx % 2 == 0 else "F0FDFA"
+                for i, v in enumerate(vals):
+                    row_cells[i].text = v
+                    shd = parse_xml(f'<w:shd {nsdecls("w")} w:fill="{bg}"/>')
+                    row_cells[i]._tc.get_or_add_tcPr().append(shd)
+
+            out = io.BytesIO()
+            doc.save(out)
+            resp = HttpResponse(out.getvalue(), content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
+            resp['Content-Disposition'] = 'attachment; filename="reporte-usuarios-handapp.docx"'
+            return resp
+        except Exception:
+            pass
 
     buf = io.StringIO()
     writer = csv.writer(buf)
@@ -1210,3 +1414,99 @@ def editor_carga_masiva_lecciones(request):
         except Exception as exc:
             request.session["flash_error"] = f"⚠️ Error en carga masiva: {exc}"
     return HttpResponseRedirect("/editor/panel")
+
+
+# ══════════════════════════════════════════════════════════════
+# ARCADE DE JUEGOS LSC + API DE VIDEOS DE LA BIBLIOTECA DE SEÑAS
+# ══════════════════════════════════════════════════════════════
+
+def juegos_arcade(request):
+    return render_thymeleaf(request, 'juegos.html', _base_context(request))
+
+
+def _normalize_video_slug(raw: str) -> str:
+    import re
+    import unicodedata
+    base = re.sub(r'\.[^.]+$', '', (raw or '').strip().lower())
+    nfd = ''.join(c for c in unicodedata.normalize('NFD', base) if unicodedata.category(c) != 'Mn')
+    return re.sub(r'[^a-z0-9]+', '_', nfd).strip('_')
+
+
+def api_biblioteca_videos(request):
+    videos_dir = Path(__file__).resolve().parent.parent.parent / 'resources' / 'static' / 'VIDEOS'
+    videos_dir.mkdir(parents=True, exist_ok=True)
+    allowed = {'.mp4', '.webm', '.ogg', '.mov'}
+    mapa = {}
+    archivos = []
+    for p in sorted(videos_dir.iterdir()):
+        if p.is_file() and p.suffix.lower() in allowed:
+            slug = _normalize_video_slug(p.name)
+            url = f'/VIDEOS/{p.name}'
+            mapa[slug] = url
+            archivos.append({'slug': slug, 'filename': p.name, 'url': url})
+    return JsonResponse({
+        'ok': True,
+        'carpeta': 'src/main/resources/static/VIDEOS/',
+        'total': len(mapa),
+        'mapa': mapa,
+        'archivos': archivos,
+    })
+
+
+@csrf_exempt
+def api_biblioteca_subir_video(request):
+    if request.method != 'POST':
+        return JsonResponse({'ok': False, 'error': 'Método no permitido'}, status=405)
+    f = request.FILES.get('video')
+    if not f:
+        return JsonResponse({'ok': False, 'error': 'Selecciona un archivo de video (.mp4 o .webm).'}, status=400)
+    ext = Path(f.name).suffix.lower() or '.mp4'
+    if ext not in {'.mp4', '.webm', '.ogg', '.mov'}:
+        return JsonResponse({'ok': False, 'error': 'Formato no soportado. Usa .mp4, .webm, .ogg o .mov.'}, status=400)
+
+    slug = _normalize_video_slug(request.POST.get('slug') or f.name) or 'sena_lsc'
+    final_name = slug + ext
+    videos_dir = Path(__file__).resolve().parent.parent.parent / 'resources' / 'static' / 'VIDEOS'
+    videos_dir.mkdir(parents=True, exist_ok=True)
+    dest = videos_dir / final_name
+    with open(dest, 'wb') as out_f:
+        for chunk in f.chunks():
+            out_f.write(chunk)
+    return JsonResponse({
+        'ok': True,
+        'slug': slug,
+        'filename': final_name,
+        'url': f'/VIDEOS/{final_name}',
+        'mensaje': 'Video guardado en la Biblioteca de Señas. ¡Disponible en Biblioteca, Lecciones y Juegos!',
+    })
+
+
+def secreto_09(request):
+    return render_thymeleaf(request, 'secreto09.html', _base_context(request))
+
+
+@csrf_exempt
+def api_secreto09_foto_final(request):
+    folder = Path(__file__).resolve().parent.parent.parent / 'resources' / 'static' / 'IMG' / 'secreto09'
+    folder.mkdir(parents=True, exist_ok=True)
+    exts = ('.jpg', '.jpeg', '.png', '.webp')
+    if request.method == 'POST' and request.FILES.get('foto'):
+        f = request.FILES['foto']
+        ext = Path(f.name).suffix.lower()
+        if ext not in exts:
+            ext = '.jpg'
+        for old_ext in exts:
+            old_p = folder / ('foto_siguiente' + old_ext)
+            if old_p.exists():
+                old_p.unlink()
+        dest = folder / ('foto_siguiente' + ext)
+        with open(dest, 'wb') as out_f:
+            for chunk in f.chunks():
+                out_f.write(chunk)
+        return JsonResponse({'ok': True, 'exists': True, 'url': f'/IMG/secreto09/foto_siguiente{ext}'})
+
+    for ext in exts:
+        p = folder / ('foto_siguiente' + ext)
+        if p.exists():
+            return JsonResponse({'ok': True, 'exists': True, 'url': f'/IMG/secreto09/foto_siguiente{ext}'})
+    return JsonResponse({'ok': True, 'exists': False})

@@ -22,7 +22,26 @@ CREATE TABLE IF NOT EXISTS `usuarios` (
     `correo` VARCHAR(150) NOT NULL UNIQUE,
     `contrasena` VARCHAR(255) NOT NULL,
     `rol` ENUM('ADMINISTRADOR', 'EDITOR', 'ESTUDIANTE') NOT NULL DEFAULT 'ESTUDIANTE',
+    `foto_url` VARCHAR(255) DEFAULT NULL,
+    `racha_actual` INT NOT NULL DEFAULT 0,
+    `racha_maxima` INT NOT NULL DEFAULT 0,
+    `ultima_fecha_racha` DATE DEFAULT NULL,
+    `xp_total` INT NOT NULL DEFAULT 0,
     PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- ----------------------------------------------------------------------------
+-- 1.1 Tabla de Actividad Diaria para Rachas de Estudio
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `actividad_racha` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT,
+    `usuario_id` BIGINT NOT NULL,
+    `fecha` DATE NOT NULL,
+    `lecciones_dia` INT NOT NULL DEFAULT 1,
+    `xp_dia` INT NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_usuario_fecha` (`usuario_id`, `fecha`),
+    CONSTRAINT `fk_actividad_racha_usuario` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- ----------------------------------------------------------------------------
@@ -36,6 +55,7 @@ CREATE TABLE IF NOT EXISTS `lecciones` (
     `orden` INT NOT NULL,
     `publicada` BIT(1) NOT NULL DEFAULT b'1',
     `vista` VARCHAR(100) DEFAULT NULL,
+    `config_json` LONGTEXT DEFAULT NULL,
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 

@@ -44,10 +44,10 @@ public class SecurityConfig {
             .csrf(csrf -> csrf
                 .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                 .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
-                .ignoringRequestMatchers("/login", "/registro", "/logout", "/auth/**", "/recuperar-cuenta", "/api/chatbot/**", "/estudiante/**", "/admin/**", "/editor/**")
+                .ignoringRequestMatchers("/login", "/registro", "/logout", "/auth/**", "/recuperar-cuenta", "/api/chatbot/**", "/api/biblioteca/**", "/api/09/**", "/estudiante/**", "/admin/**", "/editor/**")
             )
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/abecedario", "/biblioteca", "/traductor", "/video", "/login", "/registro", "/recuperar-cuenta", "/auth/**", "/api/chatbot/**", "/styles.css", "/tema.css", "/biblioteca_de_señas.css", "/IMG/**", "/HTML/**", "/JS/**", "/CSS/**").permitAll()
+                .requestMatchers("/", "/09", "/abecedario", "/biblioteca", "/juegos", "/traductor", "/video", "/login", "/registro", "/recuperar-cuenta", "/auth/**", "/api/chatbot/**", "/api/biblioteca/**", "/api/09/**", "/VIDEOS/**", "/videos/**", "/MODELS/**", "/styles.css", "/tema.css", "/biblioteca_de_señas.css", "/IMG/**", "/HTML/**", "/JS/**", "/CSS/**").permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMINISTRADOR")
                 .requestMatchers("/editor/**").hasRole("EDITOR")
                 .requestMatchers("/estudiante/**").hasAnyRole("ESTUDIANTE", "EDITOR", "ADMINISTRADOR")

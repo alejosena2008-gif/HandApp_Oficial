@@ -20,7 +20,12 @@ public class LeccionService {
         leccion.setContenidoUrl(dto.getContenidoUrl());
         leccion.setOrden(dto.getOrden());
         leccion.setPublicada(dto.isPublicada());
-        leccion.setVista(dto.getVista());
+        String vista = dto.getVista();
+        if ((vista == null || vista.isBlank()) && dto.getConfigJson() != null && !dto.getConfigJson().isBlank()) {
+            vista = "leccion-dinamica";
+        }
+        leccion.setVista(vista);
+        leccion.setConfigJson(dto.getConfigJson());
         leccion.setCreadoPor(autor);
         leccionRepository.save(leccion);
     }
@@ -34,7 +39,12 @@ public class LeccionService {
         leccion.setContenidoUrl(dto.getContenidoUrl());
         leccion.setOrden(dto.getOrden());
         leccion.setPublicada(dto.isPublicada());
-        leccion.setVista(dto.getVista());
+        String vista = dto.getVista();
+        if ((vista == null || vista.isBlank()) && dto.getConfigJson() != null && !dto.getConfigJson().isBlank()) {
+            vista = "leccion-dinamica";
+        }
+        leccion.setVista(vista);
+        leccion.setConfigJson(dto.getConfigJson());
 
         leccionRepository.save(leccion);
     }

@@ -159,7 +159,10 @@
             font-size: .8rem;
             color: #fff;
             flex-shrink: 0;
+            overflow: hidden;
+            cursor: pointer;
         }
+        .avatar img, .mini-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .user-info { flex: 1; min-width: 0; }
         .user-name { font-size: .8rem; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .user-role { font-size: .7rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -367,13 +370,14 @@
 
         .user-cell { display: flex; align-items: center; gap: 10px; }
         .mini-avatar {
-            width: 30px; height: 30px;
+            width: 32px; height: 32px;
             border-radius: 50%;
             display: grid; place-items: center;
-            font-size: .7rem;
+            font-size: .72rem;
             font-weight: 700;
             flex-shrink: 0;
             color: #fff;
+            overflow: hidden;
         }
         .mini-avatar.rol-estudiante     { background: linear-gradient(135deg,#60a5fa,#93c5fd); }
         .mini-avatar.rol-editor         { background: linear-gradient(135deg,#34d399,#6ee7b7); }
@@ -565,12 +569,21 @@
 
     <div class="sidebar-footer">
         <div class="user-card">
-            <div class="avatar" th:text="${inicialAdmin}">A</div>
+            <div class="avatar" title="Clic para cambiar tu foto" onclick="document.getElementById('adminSelfPhotoInput').click()">
+                <img th:if="${fotoAdmin != null and !#strings.isEmpty(fotoAdmin)}" th:src="${fotoAdmin}" alt="Admin">
+                <span th:unless="${fotoAdmin != null and !#strings.isEmpty(fotoAdmin)}" th:text="${inicialAdmin}">A</span>
+            </div>
             <div class="user-info">
                 <div class="user-name" th:text="${nombreAdmin}">Administrador</div>
                 <div class="user-role" th:text="${correoAdmin}">admin@handapp.com</div>
             </div>
         </div>
+        <form th:action="@{/admin/perfil/foto}" method="post" enctype="multipart/form-data" style="padding:0 12px;">
+            <input type="file" id="adminSelfPhotoInput" name="foto" accept="image/png,image/jpeg,image/webp,image/gif" hidden onchange="this.form.submit()">
+            <button type="button" class="logout-btn" style="font-size:0.78rem;padding:6px 10px;color:var(--accent2);" onclick="document.getElementById('adminSelfPhotoInput').click()">
+                📷 Cambiar mi foto
+            </button>
+        </form>
         <form th:action="@{/logout}" method="post">
             <button type="submit" class="logout-btn">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -721,8 +734,10 @@
                             <td>
                                 <div class="user-cell">
                                     <div class="mini-avatar"
-                                         th:classappend="'rol-' + ${#strings.toLowerCase(usuario.rol.name())}"
-                                         th:text="${#strings.substring(usuario.nombre, 0, 1)}">A</div>
+                                         th:classappend="'rol-' + ${#strings.toLowerCase(usuario.rol.name())}">
+                                        <img th:if="${usuario.fotoUrl != null and !#strings.isEmpty(usuario.fotoUrl)}" th:src="${usuario.fotoUrl}" alt="Avatar">
+                                        <span th:unless="${usuario.fotoUrl != null and !#strings.isEmpty(usuario.fotoUrl)}" th:text="${#strings.substring(usuario.nombre, 0, 1)}">A</span>
+                                    </div>
                                     <div>
                                         <div class="cell-name" th:text="${usuario.nombre}">Nombre</div>
                                         <div class="cell-email" th:text="${usuario.correo}">correo@ejemplo.com</div>
@@ -736,7 +751,7 @@
                             </td>
                             <td>
                                 <div class="action-btns">
-                                    <a th:href="@{/admin/usuarios/{id}/editar(id=${usuario.id})}" class="action-btn" title="Editar">
+                                    <a th:href="@{/admin/usuarios/{id}/editar(id=${usuario.id})}" class="action-btn" title="Editar rol y foto">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                                     </a>
                                     <form th:action="@{/admin/usuarios/{id}/eliminar(id=${usuario.id})}" method="post"

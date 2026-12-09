@@ -10,6 +10,21 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="icon" type="image/png" th:href="@{/IMG/manos.png}">
     <th:block th:replace="~{fragments/tema :: assets}"></th:block>
+    <style>
+        .nav-streak-pill {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 6px 12px; border-radius: 999px; text-decoration: none;
+            font-size: 0.82rem; font-weight: 800;
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.16), rgba(99, 102, 241, 0.16));
+            border: 1px solid rgba(249, 115, 22, 0.42);
+            color: #ea580c; transition: transform 0.2s, box-shadow 0.2s;
+            white-space: nowrap;
+        }
+        html[data-theme="dark"] .nav-streak-pill { color: #fb923c; background: rgba(249, 115, 22, 0.2); }
+        .nav-streak-pill:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(249, 115, 22, 0.25); }
+        .user-avatar { overflow: hidden; padding: 0; }
+        .user-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
+    </style>
 </head>
 <body>
     <!-- Cursor personalizado -->
@@ -60,8 +75,8 @@
                         </a>
                     </li>
 
-                    <li class="nav-item has-dropdown">
-                        <button class="nav-link dropdown-trigger" data-text="Lecciones">
+                    <li class="nav-item">
+                        <a th:href="@{/estudiante/lecciones}" href="/estudiante/lecciones" class="nav-link" data-text="Lecciones">
                             <span class="nav-icon">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <path d="M4 19.5A2.5 2.5 0 016.5 17H20"/>
@@ -69,32 +84,7 @@
                                 </svg>
                             </span>
                             <span class="nav-text">Lecciones</span>
-                            <span class="dropdown-arrow">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <polyline points="6,9 12,15 18,9"/>
-                                </svg>
-                            </span>
-                        </button>
-                        <div class="dropdown-menu lessons-dropdown">
-                            <div class="dropdown-grid">
-                                        <a th:if="${logueado}" th:each="leccion : ${lecciones}"
-                                th:href="@{/estudiante/lecciones/{id}(id=${leccion.id})}"
-                                class="dropdown-item">
-                                    <span class="lesson-number" th:text="${#numbers.formatInteger(leccion.orden, 2)}">01</span>
-                                    <span class="lesson-title" th:text="${leccion.titulo}">Título</span>
-                                    <span class="lesson-progress">
-                                        <span class="progress-bar" style="--progress: 0%"></span>
-                                    </span>
-                                </a>
-                                <div th:if="${!logueado}" class="dropdown-item locked" aria-label="Lecciones bloqueadas">
-                                    <span class="lesson-number">🔒</span>
-                                    <span class="lesson-title">Inicia sesión para acceder a las lecciones</span>
-                                </div>
-                                <div th:if="${#lists.isEmpty(lecciones)}" style="padding:16px; font-size:.85rem; color:var(--text-secondary,#666);">
-                                    Todavía no hay lecciones publicadas.
-                                </div>
-                            </div>
-                        </div>
+                        </a>
                     </li>
                     <li class="nav-item has-dropdown">
                         <button class="nav-link dropdown-trigger" data-text="Juegos">
@@ -115,30 +105,39 @@
                             </span>
                         </button>
                         <div class="dropdown-menu games-dropdown">
-                            <a th:href="@{/estudiante/lecciones(modo='memoria')}" href="/estudiante/lecciones?modo=memoria" class="game-card">
-                                <div class="game-icon">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <circle cx="12" cy="12" r="10"/>
-                                        <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
-                                        <line x1="9" y1="9" x2="9.01" y2="9"/>
-                                        <line x1="15" y1="9" x2="15.01" y2="9"/>
-                                    </svg>
-                                </div>
+                            <a th:href="@{/juegos(juego='cine')}" href="/juegos?juego=cine" class="game-card">
+                                <div class="game-icon">🎬</div>
                                 <div class="game-info">
-                                    <span class="game-title">Memoria</span>
-                                    <span class="game-desc">Encuentra los pares de señas</span>
+                                    <span class="game-title">Cine Señas LSC</span>
+                                    <span class="game-desc">Adivina señas en video con cámara lenta</span>
                                 </div>
                             </a>
-                            <a th:href="@{/estudiante/lecciones(modo='contrarreloj')}" href="/estudiante/lecciones?modo=contrarreloj" class="game-card">
-                                <div class="game-icon">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <circle cx="12" cy="12" r="10"/>
-                                        <polyline points="12,6 12,12 16,14"/>
-                                    </svg>
-                                </div>
+                            <a th:href="@{/juegos(juego='relampago')}" href="/juegos?juego=relampago" class="game-card">
+                                <div class="game-icon">⚡</div>
                                 <div class="game-info">
-                                    <span class="game-title">Contrarreloj</span>
-                                    <span class="game-desc">Identifica señas rápidamente</span>
+                                    <span class="game-title">Seña Relámpago</span>
+                                    <span class="game-desc">Verdadero o Falso frenético (45s)</span>
+                                </div>
+                            </a>
+                            <a th:href="@{/juegos(juego='lluvia')}" href="/juegos?juego=lluvia" class="game-card">
+                                <div class="game-icon">🌧️</div>
+                                <div class="game-info">
+                                    <span class="game-title">Lluvia de Señas</span>
+                                    <span class="game-desc">Atrapa burbujas según el video LSC</span>
+                                </div>
+                            </a>
+                            <a th:href="@{/juegos(juego='memorama')}" href="/juegos?juego=memorama" class="game-card">
+                                <div class="game-icon">🃏</div>
+                                <div class="game-info">
+                                    <span class="game-title">Memorama LSC</span>
+                                    <span class="game-desc">Parejas de videos y señas en 3 niveles</span>
+                                </div>
+                            </a>
+                            <a th:href="@{/juegos(juego='frases')}" href="/juegos?juego=frases" class="game-card">
+                                <div class="game-icon">💬</div>
+                                <div class="game-info">
+                                    <span class="game-title">Arma la Frase LSC</span>
+                                    <span class="game-desc">Construye conversaciones reales</span>
                                 </div>
                             </a>
                         </div>
@@ -167,8 +166,8 @@
                         </svg>
                     </button>
                     <div class="search-input-wrapper">
-                        <input type="text" class="search-input" id="searchInput" placeholder="Buscar señas, lecciones..." th:disabled="${!logueado}">
-                        <button class="search-close" id="searchClose">
+                        <input type="search" class="search-input" id="searchInput" name="handapp_lsc_buscador" placeholder="Buscar señas, lecciones..." autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" role="searchbox" readonly th:disabled="${!logueado}">
+                        <button class="search-close" id="searchClose" type="button">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <line x1="18" y1="6" x2="6" y2="18"/>
                                 <line x1="6" y1="6" x2="18" y2="18"/>
@@ -189,15 +188,26 @@
                     </a>
                 </div>
 
-                <div th:if="${logueado}" class="user-menu">
-                    <button class="user-avatar" id="userMenuToggle" th:text="${inicial}">A</button>
-                    <div class="user-dropdown" id="userDropdown">
-                        <span class="user-dropdown-name" th:text="${nombreUsuario}">Nombre</span>
-                        <a th:if="${esAdmin}" href="/admin/panel" class="user-dropdown-item" style="display:block; text-decoration:none; color:var(--accent2, #8b84ff); font-weight:700;">🛡️ Panel Administrador</a>
-                        <a th:if="${esEditor}" href="/editor/panel" class="user-dropdown-item" style="display:block; text-decoration:none; color:#34d399; font-weight:700;">✏️ Panel Editor</a>
-                        <form th:action="@{/logout}" method="post" style="display:contents">
-                            <button type="submit" class="user-dropdown-item" style="width:100%; text-align:left; background:none; border:none; cursor:pointer; font:inherit;">Cerrar sesión</button>
-                        </form>
+                <div th:if="${logueado}" style="display:flex;align-items:center;gap:10px;">
+                    <a th:href="@{/estudiante/progreso}" href="/estudiante/progreso" class="nav-streak-pill" title="Ver tu progreso en forma de rachas">
+                        🔥 <span th:text="${rachaUsuario != null ? rachaUsuario : 0}">0</span>
+                    </a>
+                    <div class="user-menu">
+                        <button class="user-avatar" id="userMenuToggle" title="Mi cuenta HandApp">
+                            <img th:if="${fotoUsuario != null and !#strings.isEmpty(fotoUsuario)}" th:src="${fotoUsuario}" alt="Avatar">
+                            <span th:unless="${fotoUsuario != null and !#strings.isEmpty(fotoUsuario)}" th:text="${inicial}">A</span>
+                        </button>
+                        <div class="user-dropdown" id="userDropdown">
+                            <span class="user-dropdown-name" th:text="${nombreUsuario}">Nombre</span>
+                            <a th:href="@{/estudiante/panel}" href="/estudiante/panel" class="user-dropdown-item" style="display:block; text-decoration:none; color:#6366f1; font-weight:700;"> Mi Panel y Foto</a>
+                            <a th:href="@{/estudiante/progreso}" href="/estudiante/progreso" class="user-dropdown-item" style="display:block; text-decoration:none; color:#f97316; font-weight:700;">🔥 Progreso en Rachas</a>
+                            <a th:href="@{/estudiante/lecciones}" href="/estudiante/lecciones" class="user-dropdown-item" style="display:block; text-decoration:none; color:#0d9488; font-weight:700;"> Caminito de Lecciones</a>
+                            <a th:if="${esAdmin}" href="/admin/panel" class="user-dropdown-item" style="display:block; text-decoration:none; color:var(--accent2, #8b84ff); font-weight:700;">🛡️ Panel Administrador</a>
+                            <a th:if="${esEditor}" href="/editor/panel" class="user-dropdown-item" style="display:block; text-decoration:none; color:#34d399; font-weight:700;">✏️ Panel Editor</a>
+                            <form th:action="@{/logout}" method="post" style="display:contents">
+                                <button type="submit" class="user-dropdown-item" style="width:100%; text-align:left; background:none; border:none; cursor:pointer; font:inherit;">Cerrar sesión</button>
+                            </form>
+                        </div>
                     </div>
                 </div>
 
@@ -218,20 +228,9 @@
                 <nav class="mobile-nav">
                     <a href="#inicio" class="mobile-nav-link">Inicio</a>
                     <a th:href="@{/abecedario}" class="mobile-nav-link">Abecedario</a>
-                    <div class="mobile-accordion">
-                        <button class="mobile-accordion-trigger">
-                            Lecciones
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <polyline points="6,9 12,15 18,9"/>
-                            </svg>
-                        </button>
-                        <div class="mobile-accordion-content">
-                            <a th:if="${logueado}" th:each="leccion : ${lecciones}"
-                            th:href="@{/estudiante/lecciones/{id}(id=${leccion.id})}"
-                            th:text="'Lección ' + ${leccion.orden} + ': ' + ${leccion.titulo}">Lección</a>
-                            <span th:if="${!logueado}" class="mobile-locked-item">🔒 Inicia sesión para acceder a las lecciones</span>
-                        </div>
-                    </div>
+                    <a th:href="@{/estudiante/lecciones}" href="/estudiante/lecciones" class="mobile-nav-link">🗺️ Lecciones (Caminito)</a>
+                    <a th:if="${logueado}" th:href="@{/estudiante/panel}" href="/estudiante/panel" class="mobile-nav-link">👤 Mi Panel y Foto</a>
+                    <a th:if="${logueado}" th:href="@{/estudiante/progreso}" href="/estudiante/progreso" class="mobile-nav-link">🔥 Progreso en Rachas</a>
                     <div class="mobile-accordion">
                         <button class="mobile-accordion-trigger">
                             Juegos
@@ -240,8 +239,11 @@
                             </svg>
                         </button>
                         <div class="mobile-accordion-content">
-                            <a th:href="@{/estudiante/lecciones(modo='memoria')}" href="/estudiante/lecciones?modo=memoria">Memoria</a>
-                            <a th:href="@{/estudiante/lecciones(modo='contrarreloj')}" href="/estudiante/lecciones?modo=contrarreloj">Contrarreloj</a>
+                            <a th:href="@{/juegos(juego='cine')}" href="/juegos?juego=cine">🎬 Cine Señas LSC</a>
+                            <a th:href="@{/juegos(juego='relampago')}" href="/juegos?juego=relampago">⚡ Seña Relámpago</a>
+                            <a th:href="@{/juegos(juego='lluvia')}" href="/juegos?juego=lluvia">🌧️ Lluvia de Señas</a>
+                            <a th:href="@{/juegos(juego='memorama')}" href="/juegos?juego=memorama">🃏 Memorama LSC</a>
+                            <a th:href="@{/juegos(juego='frases')}" href="/juegos?juego=frases">💬 Arma la Frase LSC</a>
                         </div>
                     </div>
                     <a href="#traductor" class="mobile-nav-link">Traductor</a>
@@ -299,19 +301,29 @@
 
                 <div class="hero-actions">
                     <a th:if="${!logueado}" th:href="@{/registro}" class="btn btn-primary btn-large">
-                    <span>Empezar Ahora</span>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="5" y1="12" x2="19" y2="12"/>
-                        <polyline points="12,5 19,12 12,19"/>
-                    </svg>
-                </a>
-                <a th:href="@{/video}" class="btn btn-outline btn-large">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polygon points="5,3 19,12 5,21"/>
-                    </svg>
-                    <span>Ver video </span>
-                </a>
-            </div>
+                        <span>Empezar Ahora</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                            <polyline points="12,5 19,12 12,19"/>
+                        </svg>
+                    </a>
+                    <a th:if="${logueado}" th:href="@{/estudiante/lecciones}" href="/estudiante/lecciones" class="btn btn-primary btn-large">
+                        <span>🗺️ Ir al Caminito Hand/span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                            <polyline points="12,5 19,12 12,19"/>
+                        </svg>
+                    </a>
+                    <a th:if="${logueado}" th:href="@{/estudiante/panel}" href="/estudiante/panel" class="btn btn-outline btn-large">
+                        <span> Mi Panel y Racha</span>
+                    </a>
+                    <a th:href="@{/video}" class="btn btn-outline btn-large">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="5,3 19,12 5,21"/>
+                        </svg>
+                        <span>Ver video </span>
+                    </a>
+                </div>
 
             <div class="hero-stats">
                 <div class="stat-divider"></div>
@@ -412,7 +424,7 @@
                     <p class="feature-description">
                         Progresa a tu ritmo con lecciones organizadas por temas y nivel de dificultad.
                     </p>
-                    <a href="#lecciones" class="feature-link">
+                    <a th:href="@{/estudiante/lecciones}" href="/estudiante/lecciones" class="feature-link">
                         Ver Lecciones
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <line x1="5" y1="12" x2="19" y2="12"/>
@@ -433,9 +445,9 @@
                     </div>
                     <h3 class="feature-title">Juegos Interactivos</h3>
                     <p class="feature-description">
-                        Practica lo aprendido con juegos divertidos que refuerzan tu memoria.
+                        Practica con 5 juegos divertidos (Cine Señas, Lluvia, Relámpago, Memorama y Frases LSC) con videos reales.
                     </p>
-                    <a href="#juegos" class="feature-link">
+                    <a th:href="@{/juegos}" href="/juegos" class="feature-link">
                         Jugar Ahora
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <line x1="5" y1="12" x2="19" y2="12"/>
@@ -509,10 +521,11 @@
                 <nav class="footer-nav">
                     <div class="footer-nav-column">
                         <h4>Aprender</h4>
-                        <a th:href="@{/abecedario}">Abecedario</a>
-                        <a href="#">Lecciones</a>
-                        <a href="#">Juegos</a>
-                        <a href="#">Traductor</a>
+                        <a th:href="@{/abecedario}" href="/abecedario">Abecedario</a>
+                        <a th:href="@{/biblioteca}" href="/biblioteca">Biblioteca de Señas</a>
+                        <a th:href="@{/estudiante/lecciones}" href="/estudiante/lecciones">Lecciones</a>
+                        <a th:href="@{/juegos}" href="/juegos">Juegos Arcade</a>
+                        <a th:href="@{/traductor}" href="/traductor">Traductor IA</a>
                     </div>
                     <div class="footer-nav-column">
                         <h4>Recursos</h4>

@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi Panel de Estudiante — HandApp LSC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" th:href="@{/IMG/manos.png}" />
+  <th:block th:replace="~{fragments/tema :: assets}"></th:block>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --st-bg: #eef7f6;
+      --st-card: #ffffff;
+      --st-surface: #f5f3ff;
+      --st-border: rgba(99, 102, 241, 0.22);
+      --st-text: #1e293b;
+      --st-heading: #1e1b4b;
+      --st-muted: #475569;
+      --st-purple: #6366f1;
+      --st-purple-dark: #4f46e5;
+      --st-aqua: #2eddcf;
+      --st-aqua-dark: #0d9488;
+      --st-orange: #f97316;
+      --st-shadow: 0 14px 36px rgba(79, 70, 229, 0.10);
+    }
+    html[data-theme="dark"] {
+      --st-bg: #0f111c;
+      --st-card: #171a2b;
+      --st-surface: #1f2338;
+      --st-border: rgba(139, 132, 255, 0.28);
+      --st-text: #e2e8f0;
+      --st-heading: #f8fafc;
+      --st-muted: #94a3b8;
+      --st-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(99, 102, 241, 0.14), transparent 40%),
+        radial-gradient(circle at 88% 12%, rgba(46, 221, 207, 0.16), transparent 42%),
+        var(--st-bg);
+      color: var(--st-text);
+      min-height: 100vh;
+      padding: 24px 18px 64px;
+    }
+    .st-shell { max-width: 1120px; margin: 0 auto; }
+
+    /* Topbar */
+    .st-topbar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;
+      background: var(--st-card); border: 1px solid var(--st-border);
+      border-radius: 20px; padding: 14px 22px; margin-bottom: 24px;
+      box-shadow: var(--st-shadow);
+    }
+    .st-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--st-heading); }
+    .st-brand img { height: 38px; width: auto; object-fit: contain; }
+    .st-nav-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .st-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 9px 15px;
+      border-radius: 12px; text-decoration: none; font-size: 0.85rem; font-weight: 700;
+      color: var(--st-text); background: var(--st-surface); border: 1px solid var(--st-border);
+      transition: all 0.2s ease;
+    }
+    .st-pill:hover, .st-pill.active {
+      background: linear-gradient(135deg, var(--st-purple), var(--st-aqua-dark));
+      color: #fff; border-color: transparent; transform: translateY(-2px);
+    }
+
+    /* Alertas flash */
+    .st-alert {
+      padding: 14px 18px; border-radius: 14px; margin-bottom: 18px; font-weight: 700; font-size: 0.9rem;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .st-alert-ok { background: rgba(13, 148, 136, 0.14); border: 1px solid rgba(46, 221, 207, 0.5); color: var(--st-aqua-dark); }
+    html[data-theme="dark"] .st-alert-ok { color: #5eead4; }
+    .st-alert-err { background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.45); color: #dc2626; }
+    html[data-theme="dark"] .st-alert-err { color: #fca5a5; }
+
+    /* Grid principal */
+    .st-grid { display: grid; grid-template-columns: 1.05fr 1.25fr; gap: 22px; align-items: start; }
+    @media (max-width: 860px) { .st-grid { grid-template-columns: 1fr; } }
+
+    .st-card {
+      background: var(--st-card); border: 1px solid var(--st-border);
+      border-radius: 24px; padding: 26px; box-shadow: var(--st-shadow);
+    }
+
+    /* Perfil y Cambio de Foto */
+    .profile-header { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
+    .avatar-ring {
+      position: relative; width: 136px; height: 136px; border-radius: 50%;
+      padding: 4px; background: linear-gradient(135deg, var(--st-purple), var(--st-aqua));
+      box-shadow: 0 12px 30px rgba(99, 102, 241, 0.28);
+    }
+    .avatar-inner {
+      width: 100%; height: 100%; border-radius: 50%; overflow: hidden;
+      background: var(--st-surface); display: grid; place-items: center;
+      font-size: 3rem; font-weight: 900; color: var(--st-purple);
+    }
+    .avatar-inner img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .avatar-cam-badge {
+      position: absolute; right: 2px; bottom: 2px; width: 40px; height: 40px;
+      border-radius: 50%; border: 3px solid var(--st-card);
+      background: linear-gradient(135deg, var(--st-purple), var(--st-aqua-dark));
+      color: #fff; font-size: 1.1rem; cursor: pointer;
+      display: grid; place-items: center; transition: transform 0.2s;
+    }
+    .avatar-cam-badge:hover { transform: scale(1.1); }
+    .profile-name { font-size: 1.45rem; font-weight: 900; color: var(--st-heading); }
+    .profile-email { font-size: 0.88rem; color: var(--st-muted); margin-top: -8px; }
+    .profile-role-badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px;
+      border-radius: 999px; font-size: 0.76rem; font-weight: 800; text-transform: uppercase;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.16), rgba(46, 221, 207, 0.2));
+      border: 1px solid rgba(46, 221, 207, 0.45); color: var(--st-purple-dark);
+    }
+    html[data-theme="dark"] .profile-role-badge { color: #a5f3fc; }
+
+    .upload-box {
+      margin-top: 20px; padding: 16px; border-radius: 16px;
+      background: var(--st-surface); border: 1.5px dashed var(--st-border);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .upload-box label { font-size: 0.82rem; font-weight: 800; color: var(--st-heading); }
+    .file-input-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .file-input-custom {
+      flex: 1; min-width: 180px; font-size: 0.82rem; color: var(--st-muted);
+      background: var(--st-card); border: 1px solid var(--st-border);
+      border-radius: 10px; padding: 8px 10px;
+    }
+    .st-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: 12px; border: none; cursor: pointer;
+      font-weight: 800; font-size: 0.86rem; text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .st-btn-primary {
+      background: linear-gradient(135deg, var(--st-purple), var(--st-aqua-dark));
+      color: #fff; box-shadow: 0 8px 20px rgba(99, 102, 241, 0.28);
+    }
+    .st-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(46, 221, 207, 0.32); }
+    .st-btn-secondary {
+      background: var(--st-surface); color: var(--st-heading);
+      border: 1px solid var(--st-border);
+    }
+    .st-btn-secondary:hover { border-color: var(--st-aqua); transform: translateY(-2px); }
+
+    .name-form {
+      margin-top: 16px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+    }
+    .name-form input {
+      flex: 1; min-width: 180px; padding: 10px 14px; border-radius: 12px;
+      border: 1px solid var(--st-border); background: var(--st-surface);
+      color: var(--st-text); font: inherit; font-size: 0.88rem; outline: none;
+    }
+    .name-form input:focus { border-color: var(--st-aqua); }
+
+    /* Tarjeta Hero de Racha */
+    .streak-hero {
+      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 55%, #0d9488 100%);
+      color: #fff; border-radius: 24px; padding: 26px; position: relative; overflow: hidden;
+      box-shadow: 0 16px 40px rgba(79, 70, 229, 0.28); margin-bottom: 20px;
+    }
+    .streak-hero::after {
+      content: ''; position: absolute; right: -40px; top: -40px; width: 180px; height: 180px;
+      border-radius: 50%; background: rgba(46, 221, 207, 0.22); pointer-events: none;
+    }
+    .streak-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .streak-flame-wrap { display: flex; align-items: center; gap: 14px; }
+    .streak-flame {
+      width: 68px; height: 68px; border-radius: 20px;
+      background: rgba(255, 255, 255, 0.16); backdrop-filter: blur(8px);
+      display: grid; place-items: center; font-size: 2.3rem;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.28);
+      animation: flamePulse 2.2s infinite ease-in-out;
+    }
+    @keyframes flamePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+    .streak-big-num { font-size: 2.35rem; font-weight: 900; line-height: 1; }
+    .streak-sub { font-size: 0.88rem; opacity: 0.92; margin-top: 4px; font-weight: 600; }
+
+    /* Mini semana */
+    .week-strip {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px;
+      margin-top: 20px; background: rgba(15, 23, 42, 0.22);
+      padding: 12px; border-radius: 16px;
+    }
+    .week-day {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      padding: 8px 4px; border-radius: 12px; font-size: 0.74rem; font-weight: 700;
+    }
+    .week-day.hoy { background: rgba(255,255,255,0.16); box-shadow: inset 0 0 0 1.5px #2eddcf; }
+    .week-dot {
+      width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+      font-size: 0.92rem; background: rgba(255,255,255,0.12);
+    }
+    .week-dot.activo { background: linear-gradient(135deg, #fb923c, #f97316); box-shadow: 0 0 12px rgba(249,115,22,0.55); }
+
+    /* KPIs */
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+    @media (max-width: 540px) { .kpi-grid { grid-template-columns: 1fr; } }
+    .kpi-box {
+      background: var(--st-card); border: 1px solid var(--st-border); border-radius: 18px;
+      padding: 16px; text-align: center; box-shadow: var(--st-shadow);
+    }
+    .kpi-val { font-size: 1.45rem; font-weight: 900; color: var(--st-heading); }
+    .kpi-val.aqua { color: var(--st-aqua-dark); }
+    html[data-theme="dark"] .kpi-val.aqua { color: var(--st-aqua); }
+    .kpi-lbl { font-size: 0.76rem; color: var(--st-muted); font-weight: 700; margin-top: 4px; }
+
+    /* Barra de progreso global */
+    .global-progress-card {
+      background: var(--st-card); border: 1px solid var(--st-border);
+      border-radius: 20px; padding: 20px; margin-bottom: 20px; box-shadow: var(--st-shadow);
+    }
+    .prog-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: 800; font-size: 0.9rem; color: var(--st-heading); }
+    .prog-track { height: 12px; background: var(--st-surface); border-radius: 999px; overflow: hidden; border: 1px solid var(--st-border); }
+    .prog-fill { height: 100%; background: linear-gradient(90deg, var(--st-purple), var(--st-aqua)); border-radius: 999px; transition: width 0.5s ease; }
+
+    /* Accesos rápidos */
+    .quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (max-width: 520px) { .quick-grid { grid-template-columns: 1fr; } }
+    .quick-card {
+      display: flex; align-items: center; gap: 12px; padding: 15px 16px;
+      border-radius: 16px; text-decoration: none; color: var(--st-heading);
+      background: var(--st-card); border: 1px solid var(--st-border);
+      transition: all 0.2s ease; box-shadow: var(--st-shadow);
+    }
+    .quick-card:hover { border-color: var(--st-aqua); transform: translateY(-3px); }
+    .quick-ico {
+      width: 44px; height: 44px; border-radius: 14px; flex-shrink: 0;
+      background: linear-gradient(135deg, rgba(99,102,241,0.16), rgba(46,221,207,0.22));
+      display: grid; place-items: center; font-size: 1.35rem;
+    }
+    .quick-title { font-weight: 800; font-size: 0.9rem; }
+    .quick-sub { font-size: 0.76rem; color: var(--st-muted); margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <div class="st-shell">
+    <header class="st-topbar">
+      <a th:href="@{/}" href="/" class="st-brand">
+        <img th:src="@{/IMG/logo_handapp.png}" src="/IMG/logo_handapp.png" alt="HandApp">
+      </a>
+      <nav class="st-nav-pills">
+        <a th:href="@{/}" href="/" class="st-pill">🏠 Inicio</a>
+        <a th:href="@{/estudiante/panel}" href="/estudiante/panel" class="st-pill active">👤 Mi Panel</a>
+        <a th:href="@{/estudiante/progreso}" href="/estudiante/progreso" class="st-pill">🔥 Mis Rachas</a>
+        <a th:href="@{/estudiante/lecciones}" href="/estudiante/lecciones" class="st-pill">🗺️ Caminito de Lecciones</a>
+        <a th:href="@{/juegos}" href="/juegos" class="st-pill">🎮 Juegos</a>
+        <a th:href="@{/traductor}" href="/traductor" class="st-pill">📷 Traductor IA</a>
+      </nav>
+    </header>
+
+    <div th:if="${mensaje}" class="st-alert st-alert-ok" th:text="${mensaje}"></div>
+    <div th:if="${error}" class="st-alert st-alert-err" th:text="${error}"></div>
+
+    <div class="st-grid">
+      <!-- Columna izquierda: Perfil y Cambio de Foto -->
+      <section class="st-card">
+        <div class="profile-header">
+          <div class="avatar-ring">
+            <div class="avatar-inner" id="avatarPreviewBox">
+              <img id="avatarPreviewImg"
+                   th:if="${fotoEstudiante != null and !#strings.isEmpty(fotoEstudiante)}"
+                   th:src="${fotoEstudiante}" alt="Foto de perfil" />
+              <span id="avatarPreviewInitial"
+                    th:unless="${fotoEstudiante != null and !#strings.isEmpty(fotoEstudiante)}"
+                    th:text="${inicialEstudiante}">E</span>
+            </div>
+            <button type="button" class="avatar-cam-badge" title="Elegir nueva foto"
+                    onclick="document.getElementById('inputFotoPerfil').click()">📷</button>
+          </div>
+          <h1 class="profile-name" th:text="${nombreEstudiante}">Estudiante</h1>
+          <p class="profile-email" th:text="${correoEstudiante}">correo@handapp.com</p>
+          <span class="profile-role-badge">🤟 Estudiante HandApp LSC</span>
+        </div>
+
+        <!-- Formulario para subir y guardar foto de perfil en BD -->
+        <form class="upload-box" th:action="@{/estudiante/perfil/foto}" method="post" enctype="multipart/form-data">
+          <label for="inputFotoPerfil">📸 Cambiar foto de perfil (se guarda en tu cuenta)</label>
+          <div class="file-input-row">
+            <input type="file" id="inputFotoPerfil" name="foto" accept="image/png,image/jpeg,image/webp,image/gif"
+                   class="file-input-custom" required />
+            <button type="submit" class="st-btn st-btn-primary">Guardar Foto</button>
+          </div>
+          <small style="font-size:0.75rem;color:var(--st-muted);">Formatos admitidos: JPG, PNG, WEBP o GIF. También se reflejará en tu menú y en los reportes.</small>
+        </form>
+
+        <!-- Editar nombre -->
+        <form class="name-form" th:action="@{/estudiante/perfil/nombre}" method="post">
+          <input type="text" name="nombre" th:value="${nombreEstudiante}" placeholder="Tu nombre completo" minlength="2" required />
+          <button type="submit" class="st-btn st-btn-secondary">✏️ Actualizar Nombre</button>
+        </form>
+
+        <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-top:20px;padding-top:16px;border-top:1px solid var(--st-border);">
+          <img src="/IMG/mascotas3d/mili_front.png" alt="Mili" style="width:62px;height:62px;object-fit:contain;">
+          <div style="font-size:0.82rem;color:var(--st-muted);line-height:1.45;">
+            <strong style="color:var(--st-heading);">¡Hola, <span th:text="${nombreEstudiante}">Estudiante</span>!</strong><br>
+            Practicar 1 lección al día mantiene encendida tu llama LSC y desbloquea todo el caminito.
+          </div>
+        </div>
+      </section>
+
+      <!-- Columna derecha: Racha de Estudio, Progreso y Accesos -->
+      <div>
+        <section class="streak-hero">
+          <div class="streak-top">
+            <div class="streak-flame-wrap">
+              <div class="streak-flame">🔥</div>
+              <div>
+                <div class="streak-big-num">
+                  <span th:text="${rachaActual}">0</span>
+                  <span style="font-size:1.1rem;font-weight:700;">días de racha</span>
+                </div>
+                <div class="streak-sub" th:if="${rachaActual > 0}">
+                  ¡Increíble constancia! Tu récord personal es de <strong th:text="${rachaMaxima}">0</strong> días.
+                </div>
+                <div class="streak-sub" th:if="${rachaActual == 0}">
+                  Completa una lección hoy para encender tu racha de estudio 🔥
+                </div>
+              </div>
+            </div>
+            <a th:href="@{/estudiante/progreso}" href="/estudiante/progreso" class="st-btn" style="background:#fff;color:#4f46e5;">
+              Ver Progreso en Rachas →
+            </a>
+          </div>
+
+          <div class="week-strip">
+            <div th:each="d : ${semanaRacha}" class="week-day" th:classappend="${d['hoy']} ? ' hoy' : ''">
+              <span th:text="${d['dia']}">Lun</span>
+              <div class="week-dot" th:classappend="${d['activo']} ? ' activo' : ''"
+                   th:title="${d['activo']} ? ('Activo: ' + ${d['xp']} + ' XP') : 'Sin actividad'">
+                <span th:if="${d['activo']}">🔥</span>
+                <span th:unless="${d['activo']}" th:text="${d['numero']}">1</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-val aqua" th:text="${rachaMaxima} + ' días'">0 días</div>
+            <div class="kpi-lbl">🏆 Racha Máxima</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-val" th:text="${xpTotal} + ' XP'">0 XP</div>
+            <div class="kpi-lbl">⭐ Experiencia Total</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-val aqua" th:text="${completadas} + ' / ' + ${totalLecciones}">0 / 6</div>
+            <div class="kpi-lbl">🎓 Lecciones Completadas</div>
+          </div>
+        </div>
+
+        <section class="global-progress-card">
+          <div class="prog-head">
+            <span>🗺️ Avance en el Caminito de Lecciones</span>
+            <span th:text="${porcentajeGlobal} + '%'">0%</span>
+          </div>
+          <div class="prog-track">
+            <div class="prog-fill" th:style="'width:' + ${porcentajeGlobal} + '%;'"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;flex-wrap:wrap;gap:10px;">
+            <span style="font-size:0.82rem;color:var(--st-muted);">
+              Promedio de evaluación: <strong style="color:var(--st-heading);" th:text="${promedioPuntaje} + ' pts'">0 pts</strong>
+            </span>
+            <a th:href="@{/estudiante/lecciones}" href="/estudiante/lecciones" class="st-btn st-btn-primary">
+              ▶ Continuar mi Caminito
+            </a>
+          </div>
+        </section>
+
+        <section class="quick-grid">
+          <a th:href="@{/estudiante/lecciones}" href="/estudiante/lecciones" class="quick-card">
+            <div class="quick-ico">🗺️</div>
+            <div>
+              <div class="quick-title">Caminito de Lecciones</div>
+              <div class="quick-sub">Desbloquea niveles paso a paso</div>
+            </div>
+          </a>
+          <a th:href="@{/estudiante/progreso}" href="/estudiante/progreso" class="quick-card">
+            <div class="quick-ico">🔥</div>
+            <div>
+              <div class="quick-title">Progreso en Rachas</div>
+              <div class="quick-sub">Calendario semanal, medallas e historial</div>
+            </div>
+          </a>
+          <a th:href="@{/juegos}" href="/juegos" class="quick-card">
+            <div class="quick-ico">🎮</div>
+            <div>
+              <div class="quick-title">Arcade 5 Juegos LSC</div>
+              <div class="quick-sub">Practica señas reales jugando</div>
+            </div>
+          </a>
+          <a th:href="@{/traductor}" href="/traductor" class="quick-card">
+            <div class="quick-ico">📷</div>
+            <div>
+              <div class="quick-title">Traductor IA en Vivo</div>
+              <div class="quick-sub">Reconocimiento de palabras y letras</div>
+            </div>
+          </a>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Vista previa instantánea de la foto seleccionada antes de pulsar Guardar
+    document.getElementById('inputFotoPerfil')?.addEventListener('change', function (e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const box = document.getElementById('avatarPreviewBox');
+        if (box) {
+          box.innerHTML = '<img id="avatarPreviewImg" src="' + ev.target.result + '" alt="Vista previa" style="width:100%;height:100%;object-fit:cover;">';
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+  </script>
+</body>
+</html>

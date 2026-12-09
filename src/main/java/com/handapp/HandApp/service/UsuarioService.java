@@ -61,7 +61,37 @@ public class UsuarioService implements UserDetailsService {
 
     // ── Gestión desde el panel de administrador ──
 
+    private static final java.nio.file.Path SRC_AVATARES = java.nio.file.Paths.get("src", "main", "resources", "static", "IMG", "avatares");
+    private static final java.nio.file.Path TARGET_AVATARES = java.nio.file.Paths.get("target", "classes", "static", "IMG", "avatares");
+    private static final java.util.Set<String> EXT_IMG = java.util.Set.of(".jpg", ".jpeg", ".png", ".webp", ".gif");
+
+    public String guardarFotoAvatar(Long usuarioId, org.springframework.web.multipart.MultipartFile archivo) throws java.io.IOException {
+        if (archivo == null || archivo.isEmpty()) return null;
+        String orig = archivo.getOriginalFilename() != null ? archivo.getOriginalFilename().toLowerCase(java.util.Locale.ROOT) : "avatar.jpg";
+        String ext = ".jpg";
+        int dot = orig.lastIndexOf('.');
+        if (dot >= 0) {
+            String candidate = orig.substring(dot);
+            if (EXT_IMG.contains(candidate)) ext = candidate;
+        }
+        String fileName = "user_" + usuarioId + "_" + System.currentTimeMillis() + ext;
+        java.nio.file.Files.createDirectories(SRC_AVATARES);
+        java.nio.file.Path dest = SRC_AVATARES.resolve(fileName);
+        java.nio.file.Files.copy(archivo.getInputStream(), dest, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        try {
+            if (java.nio.file.Files.exists(java.nio.file.Paths.get("target", "classes", "static"))) {
+                java.nio.file.Files.createDirectories(TARGET_AVATARES);
+                java.nio.file.Files.copy(dest, TARGET_AVATARES.resolve(fileName), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+        } catch (java.io.IOException ignored) {}
+        return "/IMG/avatares/" + fileName;
+    }
+
     public void crearDesdeAdmin(UsuarioFormDTO dto) {
+        crearDesdeAdmin(dto, null);
+    }
+
+    public void crearDesdeAdmin(UsuarioFormDTO dto, org.springframework.web.multipart.MultipartFile foto) {
         if (usuarioRepository.findByCorreo(dto.getCorreo()).isPresent()) {
             throw new IllegalStateException("Ese correo ya está registrado.");
         }
@@ -72,6 +102,44 @@ public class UsuarioService implements UserDetailsService {
         usuario.setCorreo(dto.getCorreo());
         usuario.setContrasena(passwordEncoder.encode(dto.getContrasena()));
         usuario.setRol(dto.getRol());
+        Usuario guardado = usuarioRepository.save(usuario);
+        if (foto != null && !foto.isEmpty()) {
+            try {
+                String url = guardarFotoAvatar(guardado.getId(), foto);
+                if (url != null) {
+                    guardado.setFotoUrl(url);
+                    usuarioRepository.save(guardado);
+                }
+            } catch (java.io.IOException ignored) {}
+        }
+    }
+
+    public void actualizarRolYFoto(Long id, Usuario.Rol nuevoRol, org.springframework.web.multipart.MultipartFile foto) {
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado"));
+
+        if (nuevoRol != null) {
+            usuario.setRol(nuevoRol);
+        }
+        if (foto != null && !foto.isEmpty()) {
+            try {
+                String url = guardarFotoAvatar(usuario.getId(), foto);
+                if (url != null) {
+                    usuario.setFotoUrl(url);
+                }
+            } catch (java.io.IOException e) {
+                throw new IllegalStateException("No se pudo guardar la foto de perfil: " + e.getMessage());
+            }
+        }
+        usuarioRepository.save(usuario);
+    }
+
+    public void actualizarFotoPropia(Usuario usuario, org.springframework.web.multipart.MultipartFile foto) throws java.io.IOException {
+        if (usuario == null || foto == null || foto.isEmpty()) {
+            throw new IllegalArgumentException("Selecciona una imagen válida (.jpg, .png o .webp).");
+        }
+        String url = guardarFotoAvatar(usuario.getId(), foto);
+        usuario.setFotoUrl(url);
         usuarioRepository.save(usuario);
     }
 

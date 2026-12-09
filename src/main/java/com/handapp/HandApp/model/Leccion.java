@@ -29,6 +29,10 @@ public class Leccion {
     // que contiene el quiz escrito a mano para esta lección. Ej: "leccion-saludos"
     private String vista;
 
+    // Configuración estructurada en JSON del Estudio de Lecciones (videos, señas, frases, juegos y quiz)
+    @Column(name = "config_json", columnDefinition = "LONGTEXT")
+    private String configJson;
+
     @ManyToOne
     @JoinColumn(name = "creado_por_id")
     private Usuario creadoPor;
@@ -53,6 +57,9 @@ public class Leccion {
 
     public String getVista() { return vista; }
     public void setVista(String vista) { this.vista = vista; }
+
+    public String getConfigJson() { return configJson; }
+    public void setConfigJson(String configJson) { this.configJson = configJson; }
 
     public Usuario getCreadoPor() { return creadoPor; }
     public void setCreadoPor(Usuario creadoPor) { this.creadoPor = creadoPor; }

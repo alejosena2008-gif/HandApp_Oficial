@@ -3,133 +3,200 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="${esNuevo} ? 'Nuevo usuario - HandApp' : 'Editar usuario - HandApp'">Usuario - HandApp</title>
-    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+    <title th:text="${esNuevo} ? 'Nuevo usuario - HandApp' : 'Editar rol y foto - HandApp'">Usuario - HandApp</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
     <link rel="icon" type="image/png" th:href="@{/IMG/manos.png}">
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
         :root {
-            --bg:        #0a0a0f;
-            --bg2:       #12121a;
-            --bg3:       #1a1a26;
-            --border:    rgba(255,255,255,0.07);
-            --accent:    #7c6cfc;
-            --accent2:   #a78bfa;
-            --accent-glow: rgba(124,108,252,0.25);
-            --text:      #f0eeff;
-            --text-muted:#8b87a8;
-            --success:   #34d399;
-            --error:     #f87171;
-            --radius:    12px;
-            --radius-sm: 8px;
+            --bg: #eef7f6;
+            --bg2: #ffffff;
+            --bg3: #f5f3ff;
+            --border: rgba(99, 102, 241, 0.22);
+            --accent: #6366f1;
+            --accent2: #4f46e5;
+            --aqua: #2eddcf;
+            --aqua-dark: #0d9488;
+            --text: #1e293b;
+            --heading: #1e1b4b;
+            --text-muted: #475569;
+            --error: #dc2626;
+            --radius: 20px;
+            --radius-sm: 12px;
+            --shadow: 0 18px 46px rgba(79, 70, 229, 0.12);
         }
-
+        html[data-theme="dark"] {
+            --bg: #0a0b14;
+            --bg2: #141626;
+            --bg3: #1d2036;
+            --border: rgba(139, 132, 255, 0.26);
+            --accent: #7c6cfc;
+            --accent2: #a78bfa;
+            --text: #f0eeff;
+            --heading: #ffffff;
+            --text-muted: #94a3b8;
+            --error: #f87171;
+            --shadow: 0 22px 54px rgba(0, 0, 0, 0.52);
+        }
         body {
             font-family: 'DM Sans', sans-serif;
-            background: var(--bg);
+            background:
+                radial-gradient(circle at 12% 10%, rgba(99, 102, 241, 0.14), transparent 40%),
+                radial-gradient(circle at 88% 12%, rgba(46, 221, 207, 0.16), transparent 42%),
+                var(--bg);
             color: var(--text);
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 40px 20px;
+            padding: 36px 18px;
         }
-
         .form-card {
             background: var(--bg2);
             border: 1px solid var(--border);
             width: 100%;
-            max-width: 460px;
+            max-width: 480px;
             border-radius: var(--radius);
             overflow: hidden;
+            box-shadow: var(--shadow);
         }
-
         .form-header {
-            padding: 22px 28px;
+            padding: 20px 26px;
             border-bottom: 1px solid var(--border);
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(46, 221, 207, 0.14));
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
         }
         .brand-icon {
-            width: 32px; height: 32px;
-            background: linear-gradient(135deg, var(--accent), var(--accent2));
-            border-radius: 9px;
+            width: 38px; height: 38px;
+            background: linear-gradient(135deg, var(--accent), var(--aqua-dark));
+            border-radius: 12px;
             display: grid; place-items: center;
             flex-shrink: 0;
         }
-        .brand-icon svg { width: 16px; height: 16px; color: #fff; }
+        .brand-icon svg { width: 18px; height: 18px; color: #fff; }
         .form-header h1 {
             font-family: 'Syne', sans-serif;
-            font-size: 1rem;
-            font-weight: 700;
+            font-size: 1.12rem;
+            font-weight: 800;
+            color: var(--heading);
         }
-
-        .form-body { padding: 24px 28px 28px; }
-
-        .mascot-note { display:flex; align-items:center; gap:12px; padding:14px 28px; background:rgba(108,99,255,.1); border-bottom:1px solid rgba(139,132,255,.2); }
-        .mascot-pair { display:flex; flex-shrink:0; }
-        .mascot { width:30px; height:30px; display:grid; place-items:center; border:2px solid var(--bg2); border-radius:50%; color:#fff; font-size:.72rem; font-weight:800; }
-        .mascot + .mascot { margin-left:-7px; }
-        .mascot-mili { background:#60a5fa; }
-        .mascot-lulu { background:#fbbf24; color:#422006; }
-        .mascot-note strong { display:block; color:var(--text); font-size:.78rem; margin-bottom:2px; }
-        .mascot-note span { color:var(--text-muted); font-size:.72rem; line-height:1.35; }
-
+        .form-header p {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+        .form-body { padding: 24px 26px 28px; }
         .error-box {
-            background: rgba(248,113,113,.1);
-            border: 1px solid rgba(248,113,113,.3);
+            background: rgba(248, 113, 113, 0.12);
+            border: 1px solid rgba(248, 113, 113, 0.35);
             color: var(--error);
-            padding: 10px 14px;
+            padding: 11px 14px;
             border-radius: var(--radius-sm);
-            font-size: .82rem;
+            font-size: 0.84rem;
+            font-weight: 600;
             margin-bottom: 18px;
         }
+
+        /* Tarjeta de identidad solo lectura + editor de foto */
+        .avatar-editor-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 10px;
+            padding: 18px;
+            border-radius: 16px;
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+        .avatar-ring {
+            position: relative;
+            width: 106px; height: 106px;
+            border-radius: 50%;
+            padding: 4px;
+            background: linear-gradient(135deg, var(--accent), var(--aqua));
+            box-shadow: 0 10px 26px rgba(99, 102, 241, 0.25);
+        }
+        .avatar-preview {
+            width: 100%; height: 100%;
+            border-radius: 50%;
+            overflow: hidden;
+            background: var(--bg2);
+            display: grid; place-items: center;
+            font-family: 'Syne', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+        .avatar-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .avatar-pick-btn {
+            position: absolute; right: 0; bottom: 0;
+            width: 34px; height: 34px; border-radius: 50%;
+            border: 3px solid var(--bg2);
+            background: linear-gradient(135deg, var(--accent), var(--aqua-dark));
+            color: #fff; font-size: 0.95rem; cursor: pointer;
+            display: grid; place-items: center;
+        }
+        .user-readonly-name { font-weight: 800; font-size: 1rem; color: var(--heading); }
+        .user-readonly-mail { font-size: 0.82rem; color: var(--text-muted); margin-top: -6px; }
 
         .campo { margin-bottom: 18px; }
         .campo label {
             display: block;
-            font-size: .78rem;
-            font-weight: 600;
+            font-size: 0.76rem;
+            font-weight: 800;
             color: var(--text-muted);
-            margin-bottom: 6px;
+            margin-bottom: 7px;
             text-transform: uppercase;
-            letter-spacing: .04em;
+            letter-spacing: 0.05em;
         }
         .campo input, .campo select {
             width: 100%;
-            padding: 10px 12px;
+            padding: 11px 13px;
             background: var(--bg3);
             border: 1px solid var(--border);
             border-radius: var(--radius-sm);
             color: var(--text);
             font-family: 'DM Sans', sans-serif;
-            font-size: .88rem;
+            font-size: 0.9rem;
             outline: none;
-            transition: border-color .15s;
+            transition: border-color 0.15s, box-shadow 0.15s;
         }
-        .campo input:focus, .campo select:focus { border-color: var(--accent); }
-        .campo select option { background: var(--bg3); color: var(--text); }
-        .campo small { display: block; margin-top: 6px; font-size: .72rem; color: var(--text-muted); line-height: 1.4; }
+        .campo input:focus, .campo select:focus {
+            border-color: var(--aqua-dark);
+            box-shadow: 0 0 0 3px rgba(46, 221, 207, 0.18);
+        }
+        .campo select option { background: var(--bg2); color: var(--text); }
+        .campo small { display: block; margin-top: 6px; font-size: 0.74rem; color: var(--text-muted); line-height: 1.4; }
 
-        .acciones { display: flex; gap: 10px; margin-top: 26px; }
+        .acciones { display: flex; gap: 10px; margin-top: 24px; }
         .btn {
             flex: 1;
-            padding: 11px;
+            padding: 12px;
             border-radius: var(--radius-sm);
             font-family: 'DM Sans', sans-serif;
-            font-size: .85rem;
-            font-weight: 600;
+            font-size: 0.88rem;
+            font-weight: 700;
             text-align: center;
             cursor: pointer;
             border: none;
             text-decoration: none;
-            transition: all .2s;
+            transition: all 0.2s;
         }
-        .btn-primary { background: var(--accent); color: #fff; }
-        .btn-primary:hover { background: var(--accent2); }
-        .btn-secondary { background: var(--bg3); color: var(--text-muted); border: 1px solid var(--border); }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--aqua-dark));
+            color: #fff;
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.28);
+        }
+        .btn-primary:hover { transform: translateY(-2px); }
+        .btn-secondary {
+            background: var(--bg3);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+        }
         .btn-secondary:hover { color: var(--text); border-color: var(--accent); }
     </style>
     <th:block th:replace="~{fragments/tema :: assets}"></th:block>
@@ -144,16 +211,63 @@
                     <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
                 </svg>
             </div>
-            <h1 th:text="${esNuevo} ? 'Crear nuevo usuario' : 'Editar usuario'">Usuario</h1>
+            <div>
+                <h1 th:text="${esNuevo} ? 'Crear nuevo usuario' : 'Panel de edición de rol y foto'">Usuario</h1>
+                <p th:text="${esNuevo} ? 'Registra una nueva cuenta en HandApp.' : 'Modifica únicamente el rol asignado y la foto de perfil.'">Subtítulo</p>
+            </div>
         </div>
 
         <div class="form-body">
-
             <div class="error-box" th:if="${error}" th:text="${error}"></div>
 
-            <form th:action="${esNuevo} ? @{/admin/usuarios/nuevo} : @{/admin/usuarios/{id}/editar(id=${usuarioForm.id})}"
+            <!-- MODO EDICIÓN DE ROLES: SOLO ROL Y FOTO -->
+            <form th:if="${!esNuevo}"
+                  th:action="@{/admin/usuarios/{id}/editar(id=${usuarioForm.id})}"
+                  method="post"
+                  enctype="multipart/form-data">
+
+                <div class="avatar-editor-box">
+                    <div class="avatar-ring">
+                        <div class="avatar-preview" id="editAvatarPreview">
+                            <img th:if="${usuarioForm.fotoUrl != null and !#strings.isEmpty(usuarioForm.fotoUrl)}"
+                                 th:src="${usuarioForm.fotoUrl}" alt="Foto actual">
+                            <span th:unless="${usuarioForm.fotoUrl != null and !#strings.isEmpty(usuarioForm.fotoUrl)}"
+                                  th:text="${usuarioForm.nombre != null and !#strings.isEmpty(usuarioForm.nombre) ? #strings.substring(usuarioForm.nombre, 0, 1).toUpperCase() : 'U'}">U</span>
+                        </div>
+                        <button type="button" class="avatar-pick-btn" title="Cambiar foto"
+                                onclick="document.getElementById('fotoEditInput').click()">📷</button>
+                    </div>
+                    <div class="user-readonly-name" th:text="${usuarioForm.nombre}">Nombre del Usuario</div>
+                    <div class="user-readonly-mail" th:text="${usuarioForm.correo}">correo@ejemplo.com</div>
+                </div>
+
+                <div class="campo">
+                    <label for="fotoEditInput">📸 Editar foto de perfil (opcional)</label>
+                    <input type="file" id="fotoEditInput" name="foto" accept="image/png,image/jpeg,image/webp,image/gif">
+                    <small>Sube una imagen (.jpg, .png, .webp) para actualizar la foto en MySQL y en los reportes.</small>
+                </div>
+
+                <div class="campo">
+                    <label for="rol">🏷️ Rol del usuario</label>
+                    <select id="rol" name="rol" required>
+                        <option th:each="r : ${roles}" th:value="${r}" th:text="${r}"
+                                th:selected="${usuarioForm.rol == r}"></option>
+                    </select>
+                    <small>Selecciona el rol que tendrá este usuario dentro de HandApp (ESTUDIANTE, EDITOR o ADMINISTRADOR).</small>
+                </div>
+
+                <div class="acciones">
+                    <a class="btn btn-secondary" th:href="@{/admin/panel}">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">Guardar rol y foto</button>
+                </div>
+            </form>
+
+            <!-- MODO CREACIÓN DE NUEVO USUARIO -->
+            <form th:if="${esNuevo}"
+                  th:action="@{/admin/usuarios/nuevo}"
                   th:object="${usuarioForm}"
-                  method="post">
+                  method="post"
+                  enctype="multipart/form-data">
 
                 <div class="campo">
                     <label for="nombre">Nombre completo</label>
@@ -168,27 +282,40 @@
 
                 <div class="campo">
                     <label for="contrasena">Contraseña</label>
-                    <input type="password" id="contrasena" th:field="*{contrasena}"
-                           th:required="${esNuevo}"
-                           placeholder="Dejar en blanco para no cambiarla">
-                    <small th:unless="${esNuevo}">Solo se actualiza si escribes algo aquí.</small>
+                    <input type="password" id="contrasena" th:field="*{contrasena}" required placeholder="Mínimo 6 caracteres">
                 </div>
 
                 <div class="campo">
-                    <label for="rol">Rol</label>
-                    <select id="rol" th:field="*{rol}" required>
+                    <label for="rolNuevo">Rol</label>
+                    <select id="rolNuevo" th:field="*{rol}" required>
                         <option th:each="r : ${roles}" th:value="${r}" th:text="${r}"></option>
                     </select>
                 </div>
 
-                <div class="acciones">
-                    <a class="btn btn-secondary" th:href="@{/admin/panel}">Cancelar</a>
-                    <button type="submit" class="btn btn-primary"
-                            th:text="${esNuevo} ? 'Crear usuario' : 'Guardar cambios'">Guardar</button>
+                <div class="campo">
+                    <label for="fotoNuevoInput">📸 Foto de perfil (opcional)</label>
+                    <input type="file" id="fotoNuevoInput" name="foto" accept="image/png,image/jpeg,image/webp,image/gif">
                 </div>
 
+                <div class="acciones">
+                    <a class="btn btn-secondary" th:href="@{/admin/panel}">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">Crear usuario</button>
+                </div>
             </form>
         </div>
     </div>
+
+    <script>
+        document.getElementById('fotoEditInput')?.addEventListener('change', function (e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+                const box = document.getElementById('editAvatarPreview');
+                if (box) box.innerHTML = '<img src="' + ev.target.result + '" alt="Vista previa">';
+            };
+            reader.readAsDataURL(file);
+        });
+    </script>
 </body>
 </html>

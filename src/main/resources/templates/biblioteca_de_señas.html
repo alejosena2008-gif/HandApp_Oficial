@@ -3,21 +3,83 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Biblioteca de Señas — HandApp</title>
+    <title>Biblioteca de Señas LSC — HandApp</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/CSS/biblioteca_de_señas.css}">
-     <link rel="icon" type="image/png" th:href="@{/IMG/manos.png}">
-     <th:block th:replace="~{fragments/tema :: assets}"></th:block>
+    <link rel="icon" type="image/png" th:href="@{/IMG/manos.png}">
+    <th:block th:replace="~{fragments/tema :: assets}"></th:block>
+    <style>
+        .bib-upload-box {
+            margin: 18px auto 0;
+            max-width: 960px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(46, 221, 207, 0.16));
+            border: 1.5px dashed rgba(99, 102, 241, 0.45);
+            border-radius: 18px;
+            padding: 16px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .bib-upload-form {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            justify-content: flex-end;
+        }
+        .bib-upload-form input[type="text"],
+        .bib-upload-form input[type="file"] {
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(99, 102, 241, 0.35);
+            background: var(--theme-surface, #fff);
+            color: var(--theme-text, #1e293b);
+            font-size: 0.84rem;
+        }
+        .bib-upload-btn {
+            background: linear-gradient(135deg, #6366f1, #0d9488);
+            color: #fff;
+            border: none;
+            border-radius: 999px;
+            padding: 9px 18px;
+            font-weight: 700;
+            font-size: 0.84rem;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(99, 102, 241, 0.25);
+        }
+        .bib-upload-btn:hover { transform: translateY(-1px); }
+        .bib-upload-msg {
+            width: 100%;
+            font-size: 0.82rem;
+            font-weight: 700;
+            display: none;
+            padding: 8px 12px;
+            border-radius: 10px;
+        }
+        .bib-upload-msg.ok { display: block; background: rgba(16, 185, 129, 0.16); color: #059669; }
+        .bib-upload-msg.err { display: block; background: rgba(239, 68, 68, 0.15); color: #dc2626; }
+        .bib-card-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 8px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(99, 102, 241, 0.14);
+        }
+    </style>
 </head>
 <body>
 
     <!-- ========== HEADER ========== -->
     <header class="header" id="header">
         <div class="header-inner">
-            <!-- Logo -->
-            <a th:href="@{/}" class="logo">
+            <a th:href="@{/}" href="/" class="logo">
                 <div class="logo-hands">
                     <svg class="hand-left" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M32 4C28.686 4 26 6.686 26 10V30H22V16C22 12.686 19.314 10 16 10C12.686 10 10 12.686 10 16V38C10 50.15 19.85 60 32 60C44.15 60 54 50.15 54 38V22C54 18.686 51.314 16 48 16C44.686 16 42 18.686 42 22V30H38V10C38 6.686 35.314 4 32 4Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -29,21 +91,19 @@
                 <span class="logo-text">Hand<span class="logo-accent">App</span></span>
             </a>
 
-            <!-- Navegación principal -->
             <nav class="main-nav">
                 <ul class="nav-list">
-                    <li><a th:href="@{/}" class="nav-link">Inicio</a></li>
-                    <li><a href="#" class="nav-link active">Biblioteca</a></li>
-                    <li><a href="#" class="nav-link">Lecciones</a></li>
-                    <li><a href="#" class="nav-link">Juegos</a></li>
-                    <li><a href="#" class="nav-link">Comunidad</a></li>
+                    <li><a th:href="@{/}" href="/" class="nav-link">Inicio</a></li>
+                    <li><a th:href="@{/biblioteca}" href="/biblioteca" class="nav-link active">Biblioteca</a></li>
+                    <li><a th:href="@{/estudiante/lecciones}" href="/estudiante/lecciones" class="nav-link">Lecciones</a></li>
+                    <li><a th:href="@{/juegos}" href="/juegos" class="nav-link">🎮 Juegos</a></li>
+                    <li><a th:href="@{/abecedario}" href="/abecedario" class="nav-link">Abecedario</a></li>
+                    <li><a th:href="@{/traductor}" href="/traductor" class="nav-link">Traductor IA</a></li>
                 </ul>
             </nav>
 
-            <!-- Acciones -->
             <div style="display:flex;align-items:center;gap:.75rem;">
-                <a href="#" class="btn btn-primary" style="display:none;" id="btnLogin">Iniciar sesión</a>
-                <a href="#" class="btn btn-primary">Empezar gratis</a>
+                <a th:href="@{/juegos}" href="/juegos" class="btn btn-primary">🎮 Jugar con Videos</a>
             </div>
         </div>
     </header>
@@ -51,17 +111,17 @@
     <!-- ========== PAGE HERO ========== -->
     <section class="page-hero">
         <div class="container">
-            <span class="section-tag">Lengua de Señas</span>
+            <span class="section-tag">🎬 Lengua de Señas Colombiana (LSC)</span>
             <h1 class="page-title">
-                Biblioteca de <span class="highlight">Señas</span>
+                Biblioteca de <span class="highlight">Señas en Video</span>
             </h1>
             <p class="page-subtitle">
-                Explora nuestra colección de señas en video. Busca, practica y aprende a tu ritmo.
+                Sube o agrega tus videos reales de señas aquí (o en <code>static/VIDEOS/</code>) y se conectarán <strong>automáticamente</strong> con todas las Lecciones y los 5 Juegos de HandApp.
             </p>
         </div>
     </section>
 
-    <!-- ========== BUSCADOR ========== -->
+    <!-- ========== BUSCADOR + SUBIDA RÁPIDA DE VIDEOS ========== -->
     <section class="buscador-section">
         <div class="container">
             <div class="buscador-wrapper">
@@ -70,7 +130,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/>
                     </svg>
                 </span>
-                <input type="text" id="searchLocal" placeholder="Buscar seña (ej: hola, gracias)..." autocomplete="off">
+                <input type="search" id="searchLocal" name="handapp_biblioteca_buscar" placeholder="Buscar seña (ej: hola, buenos días, gracias, mamá, feliz)..." autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true">
                 <button class="buscador-clear" id="clearBtn" title="Limpiar búsqueda">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
@@ -81,99 +141,44 @@
             <!-- Filtros de categoría -->
             <div class="filtros" id="filtros">
                 <button class="filtro-btn active" data-categoria="todos">Todos</button>
-                <button class="filtro-btn" data-categoria="saludos">Saludos</button>
-                <button class="filtro-btn" data-categoria="emociones">Emociones</button>
-                <button class="filtro-btn" data-categoria="numeros">Números</button>
-                <button class="filtro-btn" data-categoria="familia">Familia</button>
-                <button class="filtro-btn" data-categoria="colores">Colores</button>
+                <button class="filtro-btn" data-categoria="con_video">🎬 Con Video Subido</button>
+                <button class="filtro-btn" data-categoria="saludos">👋 Saludos</button>
+                <button class="filtro-btn" data-categoria="numeros">🔢 Números</button>
+                <button class="filtro-btn" data-categoria="colores">🎨 Colores</button>
+                <button class="filtro-btn" data-categoria="familia">👨‍👩‍👧‍👦 Familia</button>
+                <button class="filtro-btn" data-categoria="emociones">😄 Emociones</button>
+                <button class="filtro-btn" data-categoria="cotidiana">🏡 Cotidiana</button>
+            </div>
+
+            <!-- Subir video nuevo para cualquier seña -->
+            <div class="bib-upload-box">
+                <div>
+                    <strong style="font-size:0.94rem;">📹 Agregar video de nueva seña a la Biblioteca</strong>
+                    <div style="font-size:0.78rem;opacity:0.82;">Aparecerá al instante en Biblioteca, Lecciones y Juegos (<code>.mp4</code> / <code>.webm</code>)</div>
+                </div>
+                <form class="bib-upload-form" id="bibNewVideoForm">
+                    <input type="text" id="bibNewSlug" placeholder="Nombre de la seña (ej: hola, buenos_dias, agua)" required>
+                    <input type="file" id="bibNewFile" accept="video/mp4,video/webm,video/ogg,video/quicktime" required>
+                    <button type="submit" class="bib-upload-btn" id="bibUploadBtn">⬆️ Subir Video LSC</button>
+                </form>
+                <div class="bib-upload-msg" id="bibUploadMsg"></div>
             </div>
         </div>
     </section>
 
-    <!-- ========== BIBLIOTECA ========== -->
+    <!-- ========== BIBLIOTECA DINÁMICA ========== -->
     <main class="biblioteca-section">
         <div class="container">
-
             <p class="resultados-info" id="resultadosInfo">
-                Mostrando <span id="cantidadVisible">3</span> señas
+                Mostrando <span id="cantidadVisible">0</span> señas (<span id="cantidadConVideo">0</span> con video listo)
             </p>
 
-            <div class="tarjetas-container" id="tarjetasContainer">
+            <div class="tarjetas-container" id="tarjetasContainer"></div>
 
-                <!-- Tarjeta: Hola -->
-                <div class="tarjeta-video" data-name="hola saludo" data-categoria="saludos">
-                    <div class="tarjeta-video-wrapper">
-                        <video controls preload="metadata">
-                            <source src="videos/hola.mp4" type="video/mp4">
-                            Tu navegador no admite video HTML5.
-                        </video>
-                        <span class="tarjeta-badge">Saludos</span>
-                    </div>
-                    <div class="tarjeta-body">
-                        <h3 class="tarjeta-title">Hola</h3>
-                        <p class="tarjeta-desc">Esta seña se utiliza para saludar de manera amigable.</p>
-                        <a href="#" class="tarjeta-link">
-                            Practicar
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/>
-                            </svg>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Tarjeta: Adiós -->
-                <div class="tarjeta-video" data-name="adiós adios despedida" data-categoria="saludos">
-                    <div class="tarjeta-video-wrapper">
-                        <video controls preload="metadata">
-                            <source src="videos/adios.mp4" type="video/mp4">
-                            Tu navegador no admite video HTML5.
-                        </video>
-                        <span class="tarjeta-badge">Saludos</span>
-                    </div>
-                    <div class="tarjeta-body">
-                        <h3 class="tarjeta-title">Adiós</h3>
-                        <p class="tarjeta-desc">Esta seña se utiliza para despedirse al finalizar una conversación.</p>
-                        <a href="#" class="tarjeta-link">
-                            Practicar
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/>
-                            </svg>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Tarjeta: Gracias -->
-                <div class="tarjeta-video" data-name="gracias gratitud" data-categoria="emociones">
-                    <div class="tarjeta-video-wrapper">
-                        <video controls preload="metadata">
-                            <source src="videos/gracias.mp4" type="video/mp4">
-                            Tu navegador no admite video HTML5.
-                        </video>
-                        <span class="tarjeta-badge">Emociones</span>
-                    </div>
-                    <div class="tarjeta-body">
-                        <h3 class="tarjeta-title">Gracias</h3>
-                        <p class="tarjeta-desc">Esta seña se utiliza para expresar gratitud hacia otra persona.</p>
-                        <a href="#" class="tarjeta-link">
-                            Practicar
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/>
-                            </svg>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Estado: Sin resultados -->
-                <div class="no-resultados" id="noResultados" style="display:none;">
-                    <div class="no-resultados-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/>
-                        </svg>
-                    </div>
-                    <h3>Sin resultados</h3>
-                    <p>No encontramos señas que coincidan con tu búsqueda. Intenta con otro término.</p>
-                </div>
-
+            <div class="no-resultados" id="noResultados" style="display:none;">
+                <div class="no-resultados-icon">🔍</div>
+                <h3>Sin resultados</h3>
+                <p>No encontramos señas que coincidan con tu búsqueda. Puedes subir un video nuevo arriba.</p>
             </div>
         </div>
     </main>
@@ -182,121 +187,162 @@
     <footer class="footer">
         <div class="container">
             <div class="footer-bottom">
-                <a th:href="@{/}" class="footer-logo">Hand<span class="footer-logo-accent">App</span></a>
-                <p>© 2025 HandApp. Aprende lengua de señas.</p>
+                <a th:href="@{/}" href="/" class="footer-logo">Hand<span class="footer-logo-accent">App</span></a>
+                <p>© 2026 HandApp · Lengua de Señas Colombiana (LSC)</p>
             </div>
         </div>
     </footer>
 
-    <!-- ========== SCRIPTS ========== -->
     <script>
-        /* ─── Header scroll ─── */
         const header = document.getElementById('header');
         window.addEventListener('scroll', () => {
             header.classList.toggle('scrolled', window.scrollY > 20);
         });
 
-        /* ─── Referencias ─── */
-        const searchInput      = document.getElementById('searchLocal');
-        const clearBtn         = document.getElementById('clearBtn');
-        const noResultados     = document.getElementById('noResultados');
-        const cantidadSpan     = document.getElementById('cantidadVisible');
-        const todasLasTarjetas = document.querySelectorAll('.tarjeta-video');
+        const searchInput = document.getElementById('searchLocal');
+        const clearBtn = document.getElementById('clearBtn');
+        const container = document.getElementById('tarjetasContainer');
+        const noResultados = document.getElementById('noResultados');
+        const cantidadSpan = document.getElementById('cantidadVisible');
+        const cantidadConVideoSpan = document.getElementById('cantidadConVideo');
 
         let categoriaActiva = 'todos';
 
-        /* ─── Lógica principal ─────────────────────────────────────────────
-         *
-         *  MODO "Todos" (sin texto):        muestra TODAS las tarjetas.
-         *  MODO categoría (sin texto):      muestra solo las de esa categoría.
-         *  MODO búsqueda (con texto):       muestra UNA sola tarjeta por cada
-         *                                   categoría que coincida (la primera
-         *                                   que encuentre en esa categoría),
-         *                                   ignorando el filtro de botón activo.
-         * ────────────────────────────────────────────────────────────────── */
-        function filtrar() {
-            const termino = searchInput.value.toLowerCase().trim();
-            let count = 0;
+        function renderBiblioteca() {
+            if (!window.HandAppVideos) return;
+            const all = window.HandAppVideos.getAll();
+            const termino = (searchInput.value || '').toLowerCase().trim();
 
-            if (!termino) {
-                /* ── Sin búsqueda: comportamiento normal de categoría ── */
-                todasLasTarjetas.forEach(tarjeta => {
-                    const cat = (tarjeta.dataset.categoria || '').toLowerCase();
-                    const visible = categoriaActiva === 'todos' || cat === categoriaActiva;
-                    tarjeta.style.display = visible ? '' : 'none';
-                    if (visible) count++;
-                });
-
-            } else {
-                /* ── Con búsqueda: una tarjeta por categoría que coincida ── */
-
-                // 1. Encontrar qué tarjetas coinciden con el texto
-                const coincidentes = Array.from(todasLasTarjetas).filter(tarjeta => {
-                    const nombre = (tarjeta.dataset.name || '').toLowerCase();
-                    const titulo = (tarjeta.querySelector('.tarjeta-title')?.textContent || '').toLowerCase();
-                    const desc   = (tarjeta.querySelector('.tarjeta-desc')?.textContent || '').toLowerCase();
-                    return nombre.includes(termino) || titulo.includes(termino) || desc.includes(termino);
-                });
-
-                // 2. De las que coinciden, tomar solo la primera por categoría
-                const categoriasMostradas = new Set();
-                const amostrar = new Set();
-
-                coincidentes.forEach(tarjeta => {
-                    const cat = (tarjeta.dataset.categoria || '').toLowerCase();
-                    if (!categoriasMostradas.has(cat)) {
-                        categoriasMostradas.add(cat);
-                        amostrar.add(tarjeta);
-                    }
-                });
-
-                // 3. Mostrar/ocultar
-                todasLasTarjetas.forEach(tarjeta => {
-                    if (amostrar.has(tarjeta)) {
-                        tarjeta.style.display = '';
-                        count++;
-                    } else {
-                        tarjeta.style.display = 'none';
-                    }
-                });
+            if (termino === '/09') {
+                cantidadSpan.textContent = '1';
+                noResultados.style.display = 'none';
+                container.innerHTML = `
+                    <a href="/09" class="tarjeta-video" style="grid-column:1/-1;max-width:560px;margin:0 auto;text-decoration:none;background:linear-gradient(135deg,#312e81 0%,#0f766e 55%,#be185d 100%);color:#fff;border:2px solid #fbcfe8;border-radius:22px;padding:26px;box-shadow:0 20px 50px rgba(190,24,93,0.35);">
+                        <div style="font-size:0.76rem;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#fbcfe8;margin-bottom:8px;">✨ Código Secreto /09</div>
+                        <h3 style="font-size:1.55rem;font-weight:800;margin-bottom:8px;color:#fff;">💖 Para María Alejandra — Nuestra Recopilación y Poema</h3>
+                        <p style="font-size:0.92rem;opacity:0.94;line-height:1.55;margin-bottom:14px;">«De morado con aguamarina… hasta el instante en que tu regreso volvió a pintar mi vida de color rosa.»</p>
+                        <span style="display:inline-flex;align-items:center;gap:8px;background:#fff;color:#9d174d;padding:9px 18px;border-radius:999px;font-weight:800;font-size:0.86rem;">Abrir apartado secreto /09 →</span>
+                    </a>
+                `;
+                return;
             }
 
-            noResultados.style.display = count === 0 ? 'block' : 'none';
-            cantidadSpan.textContent = count;
-            clearBtn.classList.toggle('visible', termino.length > 0);
+            const filtered = all.filter((s) => {
+                if (categoriaActiva === 'con_video' && !s.hasVideo) return false;
+                if (categoriaActiva !== 'todos' && categoriaActiva !== 'con_video' && s.categoria !== categoriaActiva) return false;
+                if (!termino) return true;
+                return s.titulo.toLowerCase().includes(termino) ||
+                       s.slug.includes(termino) ||
+                       s.movimiento.toLowerCase().includes(termino) ||
+                       s.catLabel.toLowerCase().includes(termino);
+            });
+
+            const totalVideos = all.filter((s) => s.hasVideo).length;
+            cantidadSpan.textContent = filtered.length;
+            if (cantidadConVideoSpan) cantidadConVideoSpan.textContent = totalVideos;
+            noResultados.style.display = filtered.length === 0 ? 'block' : 'none';
+            container.innerHTML = '';
+
+            filtered.forEach((s) => {
+                const card = document.createElement('div');
+                card.className = 'tarjeta-video';
+                card.innerHTML = `
+                    <div class="bib-video-mount" style="padding:10px 10px 0;"></div>
+                    <div class="tarjeta-body">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+                            <h3 class="tarjeta-title" style="margin:0;">${s.icon} ${s.titulo}</h3>
+                            <span class="tarjeta-badge" style="position:static;">${s.catLabel}</span>
+                        </div>
+                        <p class="tarjeta-desc"><strong>Movimiento LSC:</strong> ${s.movimiento}</p>
+                        <p class="tarjeta-desc" style="font-size:0.8rem;opacity:0.85;margin-top:4px;"><strong>Frase:</strong> <code>${s.fraseLSC}</code></p>
+                        <div class="bib-card-meta">
+                            <a href="/juegos?juego=cine" class="tarjeta-link">🎮 Practicar en Juego →</a>
+                            <a href="/estudiante/lecciones" class="tarjeta-link" style="font-size:0.8rem;">📚 Lecciones</a>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+                window.HandAppVideos.renderVideoSlot(card.querySelector('.bib-video-mount'), s.slug, {
+                    compact: true,
+                    hideLabel: true,
+                    allowUpload: true,
+                    autoplay: false,
+                    showGuideBelow: false
+                });
+            });
         }
 
-        /* ─── Eventos ─── */
-        searchInput.addEventListener('input', filtrar);
-
-        clearBtn.addEventListener('click', () => {
-            searchInput.value = '';
-            filtrar();
-            searchInput.focus();
-        });
-
-        document.getElementById('filtros').addEventListener('click', e => {
+        document.getElementById('filtros').addEventListener('click', (e) => {
             const btn = e.target.closest('.filtro-btn');
             if (!btn) return;
-            document.querySelectorAll('.filtro-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.filtro-btn').forEach((b) => b.classList.remove('active'));
             btn.classList.add('active');
             categoriaActiva = btn.dataset.categoria;
-            // Al cambiar categoría, limpiar la búsqueda para no confundir modos
-            searchInput.value = '';
-            filtrar();
+            renderBiblioteca();
         });
 
-        /* ─── Parámetro ?buscar= desde el index ─── */
-        const params = new URLSearchParams(window.location.search);
-        const query  = params.get('buscar');
-        if (query) {
-            searchInput.value = query;
-            filtrar();
-        } else {
-            /* ─── Cuenta inicial ─── */
-            cantidadSpan.textContent = todasLasTarjetas.length;
-        }
-    </script>
+        searchInput.addEventListener('input', () => {
+            clearBtn.style.display = searchInput.value ? 'flex' : 'none';
+            renderBiblioteca();
+        });
+        searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && searchInput.value.trim() === '/09') {
+                e.preventDefault();
+                window.location.href = '/09';
+            }
+        });
+        clearBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            clearBtn.style.display = 'none';
+            renderBiblioteca();
+        });
 
+        // Leer ?buscar=... si viene desde el buscador principal
+        const urlBuscar = new URLSearchParams(window.location.search).get('buscar');
+        if (urlBuscar) {
+            if (urlBuscar.trim() === '/09') {
+                window.location.href = '/09';
+            } else {
+                searchInput.value = urlBuscar;
+                clearBtn.style.display = 'flex';
+            }
+        }
+
+        document.getElementById('bibNewVideoForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const slugInput = document.getElementById('bibNewSlug');
+            const fileInput = document.getElementById('bibNewFile');
+            const btn = document.getElementById('bibUploadBtn');
+            const msg = document.getElementById('bibUploadMsg');
+            const file = fileInput.files && fileInput.files[0];
+            if (!file) return;
+
+            btn.disabled = true;
+            btn.textContent = '⏳ Subiendo...';
+            msg.className = 'bib-upload-msg';
+            try {
+                const res = await window.HandAppVideos.uploadVideo(slugInput.value.trim(), file);
+                msg.className = 'bib-upload-msg ok';
+                msg.textContent = '✅ ' + (res.mensaje || 'Video guardado correctamente en la Biblioteca de Señas.');
+                slugInput.value = '';
+                fileInput.value = '';
+                renderBiblioteca();
+            } catch (err) {
+                msg.className = 'bib-upload-msg err';
+                msg.textContent = '⚠️ ' + (err.message || 'No se pudo subir el video.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '⬆️ Subir Video LSC';
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (window.HandAppVideos) {
+                await window.HandAppVideos.ready();
+                renderBiblioteca();
+                window.addEventListener('handapp:video-updated', renderBiblioteca);
+            }
+        });
+    </script>
 </body>
 </html>

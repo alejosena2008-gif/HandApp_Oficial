@@ -1,0 +1,20 @@
+CARPETA OFICIAL DE VIDEOS DE SEÑAS LSC — HANDAPP
+=================================================
+Coloca aquí tus videos reales en Lengua de Señas Colombiana (.mp4 o .webm)
+o súbelos directamente desde http://localhost:8081/biblioteca
+
+¡En cuanto guardes un video aquí, aparecerá AUTOMÁTICAMENTE en:
+  1. La Biblioteca de Señas (/biblioteca)
+  2. Todas las Lecciones Interactivas (/estudiante/lecciones/1..6)
+  3. Todos los Juegos LSC (/juegos)
+
+Nombres recomendados por categoría:
+- Saludos:   hola.mp4, adios.mp4, buenos_dias.mp4, buenas_tardes.mp4, buenas_noches.mp4, gracias.mp4, por_favor.mp4, como_estas.mp4, con_mucho_gusto.mp4
+- Números:   uno.mp4, dos.mp4, tres.mp4, cuatro.mp4, cinco.mp4, seis.mp4, siete.mp4, ocho.mp4, nueve.mp4, diez.mp4
+- Colores:   rojo.mp4, azul.mp4, amarillo.mp4, verde.mp4, negro.mp4, blanco.mp4
+- Familia:   familia.mp4, mama.mp4, papa.mp4, hermano.mp4, hijo.mp4, abuelo.mp4
+- Emociones: feliz.mp4, triste.mp4, enojado.mp4, amor.mp4, sorpresa.mp4
+- Cotidiana: casa.mp4, aprender.mp4, ayudar.mp4, comer.mp4, agua.mp4, escuela.mp4
+
+Nota: También puedes agregar videos con CUALQUIER otro nombre (ej: perro.mp4, bogota.mp4)
+y HandApp los detectará automáticamente en la Biblioteca y en los Juegos.

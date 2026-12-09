@@ -189,12 +189,20 @@ class Navigation {
     
     openSearch() {
         this.searchContainer.classList.add('active');
-        this.searchInput?.focus();
+        if (this.searchInput) {
+            this.searchInput.removeAttribute('readonly');
+            this.searchInput.focus();
+        }
     }
     
     closeSearch() {
         this.searchContainer?.classList.remove('active');
-        if (this.searchInput) this.searchInput.value = '';
+        if (this.searchInput) {
+            this.searchInput.value = '';
+            this.searchInput.setAttribute('readonly', 'readonly');
+        }
+        const drop = document.getElementById('handappSearchDropdown');
+        if (drop) drop.style.display = 'none';
     }
     
     initMobileAccordions() {
@@ -608,22 +616,146 @@ class TextReveal {
 class SearchFunctionality {
     constructor() {
         this.searchInput = document.getElementById('searchInput');
+        this.searchContainer = document.getElementById('searchContainer');
 
         if (!this.searchInput) return;
+
+        // Catálogo público de sugerencias reales de HandApp (NUNCA incluye códigos secretos)
+        this.publicItems = [
+            { icon: '🎬', title: 'Biblioteca de Señas en Video', desc: 'Videos reales de señas LSC por categoría', url: '/biblioteca', keys: 'biblioteca videos senas hola gracias adios' },
+            { icon: '📚', title: 'Todas las Lecciones LSC', desc: 'Ruta completa de aprendizaje interactivo', url: '/estudiante/lecciones', keys: 'lecciones cursos aprender estudiar' },
+            { icon: '👋', title: 'Lección 1 · Saludos y Cortesía', desc: 'Hola, Buenos días, Gracias, Por favor', url: '/estudiante/lecciones/1', keys: 'saludos hola buenos dias gracias cortesia' },
+            { icon: '🔢', title: 'Lección 2 · Números del 1 al 10', desc: 'Configuraciones numéricas en LSC', url: '/estudiante/lecciones/2', keys: 'numeros contar uno dos tres cinco diez' },
+            { icon: '🎨', title: 'Lección 3 · Colores en LSC', desc: 'Rojo, azul, amarillo, verde, negro, blanco', url: '/estudiante/lecciones/3', keys: 'colores rojo azul amarillo verde negro blanco' },
+            { icon: '👨‍👩‍👧‍👦', title: 'Lección 4 · Mi Familia', desc: 'Mamá, papá, hermanos, familia', url: '/estudiante/lecciones/4', keys: 'familia mama papa hermano hijo abuelo' },
+            { icon: '😄', title: 'Lección 5 · Emociones', desc: 'Feliz, triste, enojado, amor, sorpresa', url: '/estudiante/lecciones/5', keys: 'emociones feliz triste enojado amor sorpresa' },
+            { icon: '🏡', title: 'Lección 6 · Vida Cotidiana', desc: 'Casa, aprender, ayudar, comer, agua', url: '/estudiante/lecciones/6', keys: 'cotidiana frases casa aprender ayudar comer agua' },
+            { icon: '🎮', title: 'Arcade HandApp (5 Juegos LSC)', desc: 'Cine Señas, Relámpago, Lluvia, Memorama y Frases', url: '/juegos', keys: 'juegos arcade cine lluvia relampago memorama frases jugar' },
+            { icon: '🔤', title: 'Abecedario Dactilológico LSC', desc: 'Todas las letras de la A a la Z en LSC', url: '/abecedario', keys: 'abecedario letras deletreo dactilologico' },
+            { icon: '🤖', title: 'Traductor IA en Tiempo Real', desc: 'Reconocimiento de señas con cámara e IA', url: '/traductor', keys: 'traductor camara ia inteligencia artificial' }
+        ];
 
         this.init();
     }
 
     init() {
-        // Al presionar Enter redirige a la biblioteca con ?buscar=
+        // Bloquear autocompletado de contraseñas del navegador (Chrome/Opera/Edge)
+        this.searchInput.setAttribute('autocomplete', 'new-password');
+        this.searchInput.setAttribute('data-lpignore', 'true');
+        this.searchInput.addEventListener('pointerdown', () => {
+            if (!this.searchInput.disabled) this.searchInput.removeAttribute('readonly');
+        });
+        this.searchInput.addEventListener('focus', () => {
+            if (!this.searchInput.disabled) {
+                this.searchInput.removeAttribute('readonly');
+                this.renderSuggestions();
+            }
+        });
+
+        // Contenedor de sugerencias reales de HandApp
+        let dropdown = document.getElementById('handappSearchDropdown');
+        if (!dropdown && this.searchContainer) {
+            dropdown = document.createElement('div');
+            dropdown.id = 'handappSearchDropdown';
+            dropdown.style.cssText = `
+                display: none;
+                position: absolute;
+                top: calc(100% + 10px);
+                right: 0;
+                width: min(350px, 88vw);
+                max-height: 360px;
+                overflow-y: auto;
+                padding: 8px;
+                border-radius: 18px;
+                background: var(--theme-surface, #171627);
+                border: 1.5px solid rgba(99, 102, 241, 0.35);
+                box-shadow: 0 20px 50px rgba(0, 0, 0, 0.38);
+                z-index: 99999;
+                font-family: 'Inter', sans-serif;
+            `;
+            this.searchContainer.style.position = 'relative';
+            this.searchContainer.appendChild(dropdown);
+        }
+        this.dropdown = dropdown;
+
+        this.searchInput.addEventListener('input', () => this.renderSuggestions());
+
+        // Cerrar sugerencias al hacer clic fuera
+        document.addEventListener('click', (e) => {
+            if (this.dropdown && this.searchContainer && !this.searchContainer.contains(e.target)) {
+                this.dropdown.style.display = 'none';
+            }
+        });
+
+        // Enter: código secreto /09 o búsqueda en biblioteca
         this.searchInput.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {
                 const query = this.searchInput.value.trim();
+                if (query === '/09') {
+                    e.preventDefault();
+                    window.location.href = '/09';
+                    return;
+                }
                 if (query) {
                     window.location.href = `/biblioteca?buscar=${encodeURIComponent(query)}`;
                 }
             }
         });
+    }
+
+    renderSuggestions() {
+        if (!this.dropdown) return;
+        const raw = this.searchInput.value.trim();
+
+        // Código secreto: SOLO visible si escribe exactamente /09 (nunca en sugerencias públicas)
+        if (raw === '/09') {
+            this.dropdown.innerHTML = `
+                <a href="/09" style="display:block;padding:13px 15px;border-radius:13px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#4f46e5 0%,#0d9488 55%,#ec4899 100%);border:1px solid rgba(251,207,232,0.75);">
+                    <div style="font-size:0.68rem;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:#fbcfe8;">✨ Código Secreto</div>
+                    <div style="font-size:0.95rem;font-weight:800;margin-top:2px;">/09 · Para María Alejandra 💖</div>
+                    <div style="font-size:0.74rem;opacity:0.92;margin-top:2px;">Haz clic o presiona Enter para abrir →</div>
+                </a>
+            `;
+            this.dropdown.style.display = 'block';
+            return;
+        }
+
+        // Si empieza por "/" (escribiendo un código secreto), no revelar ningún código ni sugerencia
+        if (raw.startsWith('/')) {
+            this.dropdown.style.display = 'none';
+            return;
+        }
+
+        const q = raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const matches = q
+            ? this.publicItems.filter((it) => {
+                const hay = (it.title + ' ' + it.desc + ' ' + it.keys).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                return hay.includes(q);
+            })
+            : this.publicItems.slice(0, 5);
+
+        if (!matches.length) {
+            this.dropdown.innerHTML = `
+                <a href="/biblioteca?buscar=${encodeURIComponent(raw)}" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;text-decoration:none;color:var(--theme-text,#f8fafc);font-size:0.84rem;font-weight:600;">
+                    <span>🔍</span>
+                    <span>Buscar «${raw.replace(/</g, '&lt;')}» en la Biblioteca de Señas →</span>
+                </a>
+            `;
+            this.dropdown.style.display = 'block';
+            return;
+        }
+
+        this.dropdown.innerHTML = matches.slice(0, 6).map((it) => `
+            <a href="${it.url}" style="display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:12px;text-decoration:none;color:var(--theme-text,#f8fafc);transition:background 0.15s;"
+               onmouseover="this.style.background='rgba(99,102,241,0.16)'" onmouseout="this.style.background='transparent'">
+                <span style="font-size:1.2rem;flex-shrink:0;">${it.icon}</span>
+                <span style="display:flex;flex-direction:column;line-height:1.28;">
+                    <strong style="font-size:0.84rem;">${it.title}</strong>
+                    <span style="font-size:0.72rem;color:var(--theme-muted,#94a3b8);">${it.desc}</span>
+                </span>
+            </a>
+        `).join('');
+        this.dropdown.style.display = 'block';
     }
 }
 

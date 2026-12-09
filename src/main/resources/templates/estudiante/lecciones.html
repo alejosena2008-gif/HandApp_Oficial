@@ -3,387 +3,551 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ruta de Lecciones y Juegos LSC — HandApp</title>
+  <title>Caminito de Lecciones LSC — HandApp</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" th:href="@{/IMG/manos.png}">
-  <link rel="stylesheet" th:href="@{/CSS/lecciones_interactivas.css}">
   <th:block th:replace="~{fragments/tema :: assets}"></th:block>
   <style>
-    .hub-hero {
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(20, 184, 166, 0.12));
-      border: 1px solid var(--li-border);
-      border-radius: 24px;
-      padding: 1.75rem 2rem;
-      margin-bottom: 1.5rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1.5rem;
-      flex-wrap: wrap;
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --cm-bg: #eef7f6;
+      --cm-card: #ffffff;
+      --cm-surface: #f5f3ff;
+      --cm-border: rgba(99, 102, 241, 0.22);
+      --cm-text: #1e293b;
+      --cm-heading: #1e1b4b;
+      --cm-muted: #475569;
+      --cm-purple: #6366f1;
+      --cm-purple-dark: #4f46e5;
+      --cm-aqua: #2eddcf;
+      --cm-aqua-dark: #0d9488;
+      --cm-lock-bg: #e2e8f0;
+      --cm-lock-text: #64748b;
+      --cm-shadow: 0 14px 36px rgba(79, 70, 229, 0.10);
     }
-    .hub-hero-text { flex: 1; min-width: 260px; }
-    .hub-hero-title { font-size: 1.75rem; font-weight: 900; margin-bottom: 0.45rem; line-height: 1.25; }
-    .hub-hero-sub { font-size: 0.94rem; color: var(--li-muted); line-height: 1.55; }
-    .hub-formats-strip {
-      display: flex;
-      gap: 0.45rem;
-      flex-wrap: wrap;
-      margin-top: 0.9rem;
+    html[data-theme="dark"] {
+      --cm-bg: #0f111c;
+      --cm-card: #171a2b;
+      --cm-surface: #1f2338;
+      --cm-border: rgba(139, 132, 255, 0.28);
+      --cm-text: #e2e8f0;
+      --cm-heading: #f8fafc;
+      --cm-muted: #94a3b8;
+      --cm-lock-bg: #242840;
+      --cm-lock-text: #94a3b8;
+      --cm-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
-    .hub-fmt-chip {
-      font-size: 0.73rem;
-      font-weight: 700;
-      padding: 0.28rem 0.65rem;
-      border-radius: 999px;
-      background: var(--li-card);
-      border: 1px solid var(--li-border);
-      color: var(--li-text);
+    body {
+      font-family: 'Inter', sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(99, 102, 241, 0.14), transparent 40%),
+        radial-gradient(circle at 88% 12%, rgba(46, 221, 207, 0.16), transparent 42%),
+        var(--cm-bg);
+      color: var(--cm-text);
+      min-height: 100vh;
+      padding: 20px 16px 72px;
     }
-    .hub-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
-      gap: 1.15rem;
-      margin-bottom: 2rem;
+    .cm-shell { max-width: 980px; margin: 0 auto; }
+
+    /* Topbar con avatar y racha */
+    .cm-topbar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      background: var(--cm-card); border: 1px solid var(--cm-border);
+      border-radius: 20px; padding: 12px 18px; margin-bottom: 20px;
+      box-shadow: var(--cm-shadow);
     }
-    .hub-lesson-card {
-      background: var(--li-card);
-      border: 2px solid var(--li-border);
-      border-radius: 20px;
-      padding: 1.35rem;
+    .cm-top-left { display: flex; align-items: center; gap: 12px; }
+    .cm-brand-img { height: 34px; width: auto; object-fit: contain; }
+    .cm-hud { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .cm-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px;
+      border-radius: 12px; text-decoration: none; font-size: 0.82rem; font-weight: 800;
+      color: var(--cm-text); background: var(--cm-surface); border: 1px solid var(--cm-border);
+      transition: all 0.2s;
+    }
+    .cm-pill:hover {
+      background: linear-gradient(135deg, var(--cm-purple), var(--cm-aqua-dark));
+      color: #fff; border-color: transparent; transform: translateY(-2px);
+    }
+    .cm-streak-pill {
+      background: rgba(249, 115, 22, 0.14); border: 1px solid rgba(249, 115, 22, 0.4);
+      color: #ea580c;
+    }
+    html[data-theme="dark"] .cm-streak-pill { color: #fb923c; }
+    .cm-avatar-btn {
+      display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+      padding: 4px 12px 4px 5px; border-radius: 999px;
+      background: var(--cm-surface); border: 1px solid var(--cm-border);
+      color: var(--cm-heading); font-weight: 800; font-size: 0.82rem;
+    }
+    .cm-avatar-circle {
+      width: 32px; height: 32px; border-radius: 50%; overflow: hidden;
+      background: linear-gradient(135deg, var(--cm-purple), var(--cm-aqua-dark));
+      color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 0.85rem;
+    }
+    .cm-avatar-circle img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* Flash alerts */
+    .cm-alert {
+      padding: 13px 18px; border-radius: 14px; margin-bottom: 16px;
+      font-weight: 700; font-size: 0.9rem; text-align: center;
+    }
+    .cm-alert-ok { background: rgba(13, 148, 136, 0.15); border: 1px solid rgba(46, 221, 207, 0.55); color: var(--cm-aqua-dark); }
+    html[data-theme="dark"] .cm-alert-ok { color: #5eead4; }
+    .cm-alert-err { background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.45); color: #dc2626; }
+    html[data-theme="dark"] .cm-alert-err { color: #fca5a5; }
+
+    /* Hero banner de la Ruta */
+    .cm-hero {
+      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 55%, #0d9488 100%);
+      color: #fff; border-radius: 26px; padding: 24px 28px; margin-bottom: 28px;
+      display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+      box-shadow: 0 18px 42px rgba(79, 70, 229, 0.28);
+    }
+    .cm-hero h1 { font-size: 1.65rem; font-weight: 900; line-height: 1.2; margin: 4px 0 6px; }
+    .cm-hero p { font-size: 0.9rem; opacity: 0.92; max-width: 560px; line-height: 1.45; }
+    .cm-hero-bar {
+      margin-top: 14px; max-width: 440px;
+    }
+    .cm-hero-bar-lbl { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 800; margin-bottom: 6px; }
+    .cm-hero-track { height: 10px; background: rgba(255,255,255,0.22); border-radius: 999px; overflow: hidden; }
+    .cm-hero-fill { height: 100%; background: linear-gradient(90deg, #5eead4, #fef08a); border-radius: 999px; }
+
+    /* ══ CAMINITO PROGRESIVO (Estilo Duolingo LSC) ══ */
+    .camino-stage {
+      position: relative;
+      background: var(--cm-card);
+      border: 1px solid var(--cm-border);
+      border-radius: 30px;
+      padding: 44px 24px 56px;
+      box-shadow: var(--cm-shadow);
+      overflow: hidden;
+      margin-bottom: 26px;
+    }
+    .camino-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .camino-list {
+      position: relative;
+      z-index: 2;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 1rem;
-      transition: all 0.22s ease;
-      text-decoration: none;
-      color: var(--li-text);
-      box-shadow: var(--li-shadow);
-    }
-    .hub-lesson-card:hover {
-      border-color: var(--li-accent);
-      transform: translateY(-4px);
-    }
-    .hub-card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-    }
-    .hub-num-badge {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--li-accent), var(--li-accent-2));
-      color: #fff;
-      font-weight: 900;
-      font-size: 0.92rem;
-      display: grid;
-      place-items: center;
-    }
-    .hub-status-pill {
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 0.25rem 0.65rem;
-      border-radius: 999px;
-      background: rgba(99, 102, 241, 0.12);
-      color: var(--li-accent);
-    }
-    .hub-status-pill.done {
-      background: var(--li-good-bg);
-      color: var(--li-good);
-    }
-    .hub-card-title { font-size: 1.15rem; font-weight: 800; margin: 0.5rem 0 0.3rem; }
-    .hub-card-desc { font-size: 0.84rem; color: var(--li-muted); line-height: 1.45; }
-    .hub-mini-formats {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      margin-top: 0.65rem;
-    }
-    .hub-mini-tag {
-      font-size: 0.68rem;
-      font-weight: 700;
-      background: var(--li-surface);
-      border: 1px solid var(--li-border);
-      padding: 0.18rem 0.5rem;
-      border-radius: 6px;
-      color: var(--li-muted);
+      gap: 48px;
+      max-width: 720px;
+      margin: 0 auto;
     }
 
-    /* Arcade de Juegos Rápidos (Memoria y Contrarreloj) */
-    .arcade-section {
-      background: var(--li-card);
-      border: 1px solid var(--li-border);
-      border-radius: 22px;
-      padding: 1.5rem;
-      box-shadow: var(--li-shadow);
-    }
-    .arcade-tabs {
+    /* Fila de cada nivel en zigzag */
+    .camino-row {
       display: flex;
-      gap: 0.65rem;
-      margin-bottom: 1.2rem;
-      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      position: relative;
+    }
+    .camino-row.pos-0 { transform: translateX(0px); }
+    .camino-row.pos-1 { transform: translateX(95px); }
+    .camino-row.pos-2 { transform: translateX(0px); }
+    .camino-row.pos-3 { transform: translateX(-95px); }
+    @media (max-width: 720px) {
+      .camino-row.pos-0, .camino-row.pos-1, .camino-row.pos-2, .camino-row.pos-3 {
+        transform: none;
+        flex-direction: column;
+        text-align: center;
+        gap: 12px;
+      }
+    }
+
+    /* Botón circular del nodo */
+    .nodo-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .nodo-start-tag {
+      position: absolute;
+      top: -38px;
+      white-space: nowrap;
+      background: linear-gradient(135deg, var(--cm-purple), var(--cm-aqua-dark));
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      padding: 6px 12px;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
+      animation: floatTag 1.8s infinite ease-in-out;
+    }
+    .nodo-start-tag::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-top: 6px solid var(--cm-aqua-dark);
+    }
+    @keyframes floatTag {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .nodo-btn {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      border: 4px solid transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+      position: relative;
+    }
+    .nodo-btn .nodo-ico { font-size: 1.9rem; line-height: 1; }
+    .nodo-btn .nodo-lvl { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; margin-top: 3px; opacity: 0.92; }
+
+    /* Estado: COMPLETADA */
+    .nodo-btn.completada {
+      background: linear-gradient(135deg, #14b8a6, #2eddcf);
+      color: #0f172a;
+      border-color: #ffffff;
+      box-shadow: 0 8px 0 #0f766e, 0 14px 30px rgba(46, 221, 207, 0.42);
+    }
+    .nodo-btn.completada:hover { transform: translateY(-4px) scale(1.04); }
+
+    /* Estado: ACTUAL (siguiente a realizar) */
+    .nodo-btn.actual {
+      background: linear-gradient(135deg, #4f46e5, #6366f1 60%, #2eddcf);
+      color: #ffffff;
+      border-color: #ffffff;
+      box-shadow: 0 8px 0 #312e81, 0 0 0 10px rgba(99, 102, 241, 0.22), 0 18px 36px rgba(99, 102, 241, 0.45);
+      animation: nodePulse 2s infinite ease-in-out;
+    }
+    .nodo-btn.actual:hover { transform: translateY(-4px) scale(1.06); }
+    @keyframes nodePulse {
+      0%, 100% { box-shadow: 0 8px 0 #312e81, 0 0 0 8px rgba(99, 102, 241, 0.22), 0 18px 36px rgba(99, 102, 241, 0.45); }
+      50% { box-shadow: 0 8px 0 #312e81, 0 0 0 16px rgba(46, 221, 207, 0.28), 0 18px 42px rgba(46, 221, 207, 0.45); }
+    }
+
+    /* Estado: DESBLOQUEADA (por ejemplo Admin/Editor) */
+    .nodo-btn.desbloqueada {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: #ffffff;
+      border-color: #ffffff;
+      box-shadow: 0 8px 0 #4338ca, 0 14px 28px rgba(99, 102, 241, 0.35);
+    }
+    .nodo-btn.desbloqueada:hover { transform: translateY(-4px) scale(1.04); }
+
+    /* Estado: BLOQUEADA */
+    .nodo-btn.bloqueada {
+      background: var(--cm-lock-bg);
+      color: var(--cm-lock-text);
+      border-color: var(--cm-border);
+      box-shadow: 0 7px 0 rgba(100, 116, 139, 0.35);
+      cursor: not-allowed;
+      opacity: 0.85;
+    }
+    .nodo-btn.bloqueada.shake { animation: lockShake 0.4s ease; }
+    @keyframes lockShake {
+      0%,100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* Tarjeta informativa junto al nodo */
+    .nodo-info-card {
+      background: var(--cm-surface);
+      border: 1.5px solid var(--cm-border);
+      border-radius: 18px;
+      padding: 14px 18px;
+      width: 310px;
+      max-width: 100%;
+      transition: all 0.2s ease;
+    }
+    .nodo-info-card.actual {
+      border-color: var(--cm-purple);
+      box-shadow: 0 10px 26px rgba(99, 102, 241, 0.16);
+    }
+    .nodo-info-card.completada {
+      border-color: var(--cm-aqua-dark);
+    }
+    .nodo-info-card.bloqueada { opacity: 0.72; }
+    .nodo-title { font-size: 1rem; font-weight: 900; color: var(--cm-heading); margin-bottom: 4px; }
+    .nodo-desc { font-size: 0.8rem; color: var(--cm-muted); line-height: 1.4; margin-bottom: 10px; }
+    .nodo-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .nodo-badge {
+      font-size: 0.72rem; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+    }
+    .badge-done { background: rgba(13, 148, 136, 0.16); color: var(--cm-aqua-dark); }
+    html[data-theme="dark"] .badge-done { color: var(--cm-aqua); }
+    .badge-now { background: linear-gradient(135deg, var(--cm-purple), var(--cm-aqua-dark)); color: #fff; }
+    .badge-lock { background: rgba(100, 116, 139, 0.16); color: var(--cm-muted); }
+
+    .nodo-mascot {
+      width: 72px; height: 72px; object-fit: contain;
+      filter: drop-shadow(0 8px 14px rgba(0,0,0,0.18));
+      animation: floatTag 2.4s infinite ease-in-out;
+    }
+
+    /* Toast de bloqueo */
+    #lock-toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(90px);
+      background: #1e1b4b; color: #fff; border: 1px solid #2eddcf;
+      padding: 12px 20px; border-radius: 14px; font-weight: 700; font-size: 0.86rem;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.35); z-index: 999;
+      opacity: 0; transition: all 0.28s ease; pointer-events: none;
+    }
+    #lock-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    /* Banner inferior hacia Juegos y Biblioteca */
+    .cm-bottom-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    @media (max-width: 640px) { .cm-bottom-grid { grid-template-columns: 1fr; } }
+    .cm-extra-card {
+      background: var(--cm-card); border: 1px solid var(--cm-border);
+      border-radius: 20px; padding: 18px 20px; text-decoration: none; color: var(--cm-heading);
+      display: flex; align-items: center; gap: 14px; box-shadow: var(--cm-shadow);
+      transition: all 0.2s;
+    }
+    .cm-extra-card:hover { border-color: var(--cm-aqua); transform: translateY(-3px); }
+    .cm-extra-ico {
+      width: 48px; height: 48px; border-radius: 14px; flex-shrink: 0;
+      background: linear-gradient(135deg, rgba(99,102,241,0.16), rgba(46,221,207,0.24));
+      display: grid; place-items: center; font-size: 1.5rem;
     }
   </style>
 </head>
-<body class="li-body">
-
-<canvas id="particles-canvas"></canvas>
-
-<main class="li-shell">
-  <header class="li-topbar">
-    <div style="display:flex;align-items:center;gap:0.85rem;">
-      <a th:href="@{/}" href="/" class="li-back-btn">← Volver al Inicio</a>
-      <div class="li-title-wrap">
-        <span class="li-eyebrow">Academia Interactiva LSC</span>
-        <h1 class="li-main-title">Ruta de Aprendizaje y Mini-Juegos</h1>
+<body>
+  <main class="cm-shell">
+    <!-- Barra Superior -->
+    <header class="cm-topbar">
+      <div class="cm-top-left">
+        <a th:href="@{/}" href="/" style="display:flex;align-items:center;">
+          <img th:src="@{/IMG/logo_handapp.png}" src="/IMG/logo_handapp.png" alt="HandApp" class="cm-brand-img">
+        </a>
+        <a th:href="@{/}" href="/" class="cm-pill">← Inicio</a>
       </div>
-    </div>
-    <div class="li-hud">
-      <a href="/abecedario" class="li-back-btn">🔤 Abecedario</a>
-      <a href="/traductor" class="li-back-btn">📷 Traductor IA</a>
-    </div>
-  </header>
-
-  <section class="hub-hero">
-    <div class="hub-hero-text">
-      <span class="li-eyebrow">8 Formatos Interactivos por Lección</span>
-      <h2 class="hub-hero-title">Aprende Lengua de Señas Colombiana jugando y practicando</h2>
-      <p class="hub-hero-sub">
-        Cada lección combina tarjetas 3D con voz, deletreo con señas reales, emparejamiento, secuencias de movimiento, decodificador visual, memoria, espejo de cámara y retos situacionales.
-      </p>
-      <div class="hub-formats-strip">
-        <span class="hub-fmt-chip">🃏 Tarjetas 3D</span>
-        <span class="hub-fmt-chip">🤟 Deletreo LSC</span>
-        <span class="hub-fmt-chip">🔗 Emparejar</span>
-        <span class="hub-fmt-chip">🧩 Secuencias</span>
-        <span class="hub-fmt-chip">🔍 Decodificador</span>
-        <span class="hub-fmt-chip">🧠 Memoria Visual</span>
-        <span class="hub-fmt-chip">📷 Práctica en Cámara</span>
-        <span class="hub-fmt-chip">🎯 Reto Situacional</span>
+      <div class="cm-hud">
+        <a th:href="@{/estudiante/progreso}" href="/estudiante/progreso" class="cm-pill cm-streak-pill" title="Ver progreso en rachas">
+          🔥 <span th:text="${rachaActual}">0</span> días
+        </a>
+        <a th:href="@{/estudiante/progreso}" href="/estudiante/progreso" class="cm-pill">
+          ⭐ <span th:text="${xpTotal}">0</span> XP
+        </a>
+        <a th:href="@{/estudiante/panel}" href="/estudiante/panel" class="cm-avatar-btn" title="Ir a mi Panel de Estudiante">
+          <span class="cm-avatar-circle">
+            <img th:if="${fotoEstudiante != null and !#strings.isEmpty(fotoEstudiante)}" th:src="${fotoEstudiante}" alt="Avatar">
+            <span th:unless="${fotoEstudiante != null and !#strings.isEmpty(fotoEstudiante)}" th:text="${inicialEstudiante}">E</span>
+          </span>
+          <span th:text="${nombreEstudiante}">Estudiante</span>
+        </a>
       </div>
-    </div>
-    <div style="display:flex;gap:0.6rem;align-items:center;">
-      <img src="/IMG/mascotas3d/mili_front.png" alt="Mili" style="width:82px;height:82px;object-fit:contain;">
-      <img src="/IMG/mascotas3d/lulu_front.png" alt="Lulú" style="width:82px;height:82px;object-fit:contain;">
-    </div>
-  </section>
+    </header>
 
-  <!-- Catálogo de las 6 Lecciones Multi-Formato -->
-  <section class="hub-grid" id="hub-lessons-grid">
-    <a th:each="lec : ${lecciones}" th:href="@{/estudiante/lecciones/{id}(id=${lec.id})}" class="hub-lesson-card">
-      <div>
-        <div class="hub-card-top">
-          <span class="hub-num-badge" th:text="${lec.orden}">1</span>
-          <span class="hub-status-pill">8 actividades interactivas</span>
-        </div>
-        <h3 class="hub-card-title" th:text="${lec.titulo}">Título de Lección</h3>
-        <p class="hub-card-desc" th:text="${lec.descripcion}">Descripción de la lección</p>
-        <div class="hub-mini-formats">
-          <span class="hub-mini-tag">🃏 3D</span>
-          <span class="hub-mini-tag">🤟 Deletreo</span>
-          <span class="hub-mini-tag">🔗 Parejas</span>
-          <span class="hub-mini-tag">🧩 Pasos</span>
-          <span class="hub-mini-tag">🧠 Memoria</span>
-          <span class="hub-mini-tag">📷 Cámara</span>
+    <div th:if="${mensaje}" class="cm-alert cm-alert-ok" th:text="${mensaje}"></div>
+    <div th:if="${error}" class="cm-alert cm-alert-err" th:text="${error}"></div>
+
+    <!-- Hero del Caminito -->
+    <section class="cm-hero">
+      <div style="flex:1;min-width:250px;">
+        <span style="font-size:0.75rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#5eead4;">
+          🗺️ Ruta Progresiva de Aprendizaje LSC
+        </span>
+        <h1>Tu Caminito de Lecciones HandApp</h1>
+        <p>Avanza nivel por nivel completando cada lección interactiva con videos reales en LSC. Cada vez que terminas un nivel, desbloqueas el siguiente y sumas días a tu racha.</p>
+        <div class="cm-hero-bar">
+          <div class="cm-hero-bar-lbl">
+            <span th:text="${completadas} + ' de ' + ${totalLecciones} + ' niveles completados'">0 de 6 niveles completados</span>
+            <span th:text="${porcentajeGlobal} + '%'">0%</span>
+          </div>
+          <div class="cm-hero-track">
+            <div class="cm-hero-fill" th:style="'width:' + ${porcentajeGlobal} + '%;'"></div>
+          </div>
         </div>
       </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;padding-top:0.65rem;border-top:1px solid var(--li-border);font-size:0.84rem;font-weight:800;color:var(--li-accent);">
-        <span>Iniciar laboratorio interactivo</span>
-        <span>→</span>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <img src="/IMG/mascotas3d/mili_front.png" alt="Mili" style="width:76px;height:76px;object-fit:contain;">
+        <img src="/IMG/mascotas3d/lulu_front.png" alt="Lulú" style="width:76px;height:76px;object-fit:contain;">
       </div>
-    </a>
-  </section>
+    </section>
 
-  <!-- Arcade Interactivo: Memoria y Contrarreloj -->
-  <section class="arcade-section" id="arcade-section">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem;">
-      <div>
-        <span class="li-eyebrow">Modo Arcade LSC</span>
-        <h2 style="font-size:1.3rem;font-weight:900;">🎮 Juegos Rápidos: Memoria y Contrarreloj</h2>
-      </div>
-      <div class="arcade-tabs">
-        <button type="button" class="li-btn li-btn-primary" id="btn-arcade-memoria" style="padding:0.55rem 1.1rem;font-size:0.84rem;">🧠 Juego de Memoria LSC</button>
-        <button type="button" class="li-btn li-btn-secondary" id="btn-arcade-reloj" style="padding:0.55rem 1.1rem;font-size:0.84rem;">⏱️ Reto Contrarreloj (45s)</button>
-      </div>
-    </div>
-    <div id="arcade-host"></div>
-  </section>
-</main>
+    <!-- ══ CAMINITO PROGRESIVO INTERACTIVO ══ -->
+    <section class="camino-stage" id="camino-stage">
+      <svg class="camino-svg" id="camino-svg" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="gradCaminoActivo" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#6366f1" />
+            <stop offset="100%" stop-color="#2eddcf" />
+          </linearGradient>
+        </defs>
+        <g id="camino-paths"></g>
+      </svg>
 
-<script>
-  (function () {
-    const host = document.getElementById('arcade-host');
-    const btnMem = document.getElementById('btn-arcade-memoria');
-    const btnReloj = document.getElementById('btn-arcade-reloj');
-    let timerId = null;
+      <div class="camino-list" id="camino-list">
+        <div th:each="nodo, stat : ${nodosCamino}"
+             class="camino-row"
+             th:classappend="' pos-' + ${nodo['posicion']}"
+             th:attr="data-desbloqueada=${nodo['desbloqueada']}, data-completada=${nodo['completada']}">
 
-    function clearTimer() {
-      if (timerId) { clearInterval(timerId); timerId = null; }
-    }
+          <!-- Mascota acompañando el nivel actual -->
+          <img th:if="${nodo['estado'] == 'actual'}"
+               src="/IMG/mascotas3d/mili_front.png"
+               alt="Mili te guía"
+               class="nodo-mascot" />
 
-    // 1. MODO MEMORIA CON FOTOS REALES DEL ABECEDARIO LSC
-    function loadMemoriaArcade() {
-      clearTimer();
-      btnMem.className = 'li-btn li-btn-primary';
-      btnReloj.className = 'li-btn li-btn-secondary';
-      const letters = ['A', 'B', 'C', 'E', 'H', 'L', 'M', 'S'].sort(() => Math.random() - 0.5).slice(0, 4);
-      const deck = [];
-      letters.forEach((l, idx) => {
-        deck.push({ pairId: idx, type: 'img', letter: l });
-        deck.push({ pairId: idx, type: 'txt', letter: l });
-      });
-      deck.sort(() => Math.random() - 0.5);
+          <!-- Botón circular del Caminito -->
+          <div class="nodo-wrap">
+            <span class="nodo-start-tag" th:if="${nodo['estado'] == 'actual'}">▶ ¡CONTINÚA AQUÍ!</span>
 
-      let flipped = [];
-      let matched = new Set();
-      let lock = false;
+            <!-- Nodo Desbloqueado / Completado / Actual -->
+            <a th:if="${nodo['desbloqueada']}"
+               th:href="@{/estudiante/lecciones/{id}(id=${nodo['id']})}"
+               class="nodo-btn"
+               th:classappend="' ' + ${nodo['estado']}"
+               th:title="${nodo['titulo']}">
+              <span class="nodo-ico" th:text="${nodo['completada']} ? '✓' : (${nodo['estado'] == 'actual'} ? '🤟' : '▶')">🤟</span>
+              <span class="nodo-lvl" th:text="'Nivel ' + ${nodo['orden']}">Nivel 1</span>
+            </a>
 
-      host.innerHTML = `
-        <p style="font-size:0.86rem;color:var(--li-muted);margin-bottom:0.9rem;">
-          Empareja cada <strong>fotografía de seña LSC</strong> con su <strong>letra correspondiente</strong>:
-        </p>
-        <div class="mem-grid">
-          ${deck.map((c, i) => `
-            <div class="mem-card" data-idx="${i}">
-              <div class="mem-inner">
-                <div class="mem-front">🤟</div>
-                <div class="mem-back">
-                  ${c.type === 'img'
-                    ? `<img src="/IMG/abecedario/${c.letter.toLowerCase()}.jpg" alt="Seña ${c.letter}" style="width:100%;height:92px;object-fit:cover;border-radius:10px;">`
-                    : `<span style="font-size:2rem;font-weight:900;color:var(--li-accent);">Letra ${c.letter}</span>`
-                  }
-                </div>
-              </div>
+            <!-- Nodo Bloqueado -->
+            <button th:unless="${nodo['desbloqueada']}"
+                    type="button"
+                    class="nodo-btn bloqueada"
+                    th:attr="data-titulo=${nodo['titulo']}"
+                    onclick="notificarBloqueo(this)">
+              <span class="nodo-ico">🔒</span>
+              <span class="nodo-lvl" th:text="'Nivel ' + ${nodo['orden']}">Nivel 2</span>
+            </button>
+          </div>
+
+          <!-- Tarjeta lateral con detalle del nivel -->
+          <div class="nodo-info-card" th:classappend="' ' + ${nodo['estado']}">
+            <div class="nodo-title" th:text="${nodo['orden']} + '. ' + ${nodo['titulo']}">1. Saludos y Cortesía</div>
+            <div class="nodo-desc" th:text="${nodo['descripcion']}">Descripción de la lección</div>
+            <div class="nodo-footer">
+              <span class="nodo-badge badge-done" th:if="${nodo['completada']}"
+                    th:text="'🏆 Completada · ' + (${nodo['puntaje'] != null} ? ${nodo['puntaje']} + ' pts' : '100 pts')">🏆 Completada</span>
+              <span class="nodo-badge badge-now" th:if="${nodo['estado'] == 'actual'}">✨ Nivel Actual</span>
+              <span class="nodo-badge badge-done" th:if="${nodo['estado'] == 'desbloqueada'}">🔓 Disponible</span>
+              <span class="nodo-badge badge-lock" th:if="${!nodo['desbloqueada']}">🔒 Bloqueada</span>
+
+              <a th:if="${nodo['desbloqueada']}"
+                 th:href="@{/estudiante/lecciones/{id}(id=${nodo['id']})}"
+                 style="font-size:0.8rem;font-weight:800;color:var(--cm-purple);text-decoration:none;"
+                 th:text="${nodo['completada']} ? 'Repasar →' : 'Iniciar →'">Iniciar →</a>
             </div>
-          `).join('')}
+          </div>
         </div>
-        <div id="arcade-mem-msg" style="text-align:center;font-weight:800;color:var(--li-good);margin-top:0.5rem;"></div>
-      `;
+      </div>
 
-      const cards = host.querySelectorAll('.mem-card');
-      cards.forEach(el => {
-        el.addEventListener('click', () => {
-          if (lock) return;
-          const idx = Number(el.dataset.idx);
-          const item = deck[idx];
-          if (matched.has(item.pairId) || flipped.includes(idx)) return;
-          el.classList.add('flipped');
-          flipped.push(idx);
-          if (flipped.length === 2) {
-            lock = true;
-            const [i1, i2] = flipped;
-            if (deck[i1].pairId === deck[i2].pairId) {
-              matched.add(deck[i1].pairId);
-              cards[i1].classList.add('matched');
-              cards[i2].classList.add('matched');
-              flipped = [];
-              lock = false;
-              if (matched.size === letters.length) {
-                document.getElementById('arcade-mem-msg').innerHTML = '🎉 ¡Excelente memoria visual! <button type="button" class="li-btn li-btn-secondary" id="mem-again" style="margin-left:10px;padding:0.35rem 0.85rem;font-size:0.78rem;">Jugar otra partida</button>';
-                document.getElementById('mem-again').addEventListener('click', loadMemoriaArcade);
-              }
-            } else {
-              setTimeout(() => {
-                cards[i1].classList.remove('flipped');
-                cards[i2].classList.remove('flipped');
-                flipped = [];
-                lock = false;
-              }, 700);
-            }
-          }
-        });
-      });
+      <!-- Meta final del caminito -->
+      <div style="position:relative;z-index:2;text-align:center;margin-top:42px;padding-top:20px;border-top:1px dashed var(--cm-border);">
+        <div style="font-size:2.2rem;">🏆</div>
+        <div style="font-weight:900;font-size:1.05rem;color:var(--cm-heading);margin-top:4px;">
+          <span th:if="${totalLecciones > 0 and completadas >= totalLecciones}">🎉 ¡Felicidades! Completaste todo el Caminito LSC de HandApp</span>
+          <span th:unless="${totalLecciones > 0 and completadas >= totalLecciones}">Meta del Caminito: Completa los <span th:text="${totalLecciones}">6</span> niveles LSC</span>
+        </div>
+        <p style="font-size:0.82rem;color:var(--cm-muted);margin-top:4px;">Tu progreso, puntajes y racha se guardan automáticamente en la base de datos.</p>
+      </div>
+    </section>
+
+    <!-- Accesos complementarios -->
+    <section class="cm-bottom-grid">
+      <a th:href="@{/juegos}" href="/juegos" class="cm-extra-card">
+        <div class="cm-extra-ico">🎮</div>
+        <div>
+          <div style="font-weight:900;font-size:0.95rem;">Arcade de 5 Juegos LSC</div>
+          <div style="font-size:0.8rem;color:var(--cm-muted);margin-top:2px;">Refuerza vocabulario y videos reales jugando</div>
+        </div>
+      </a>
+      <a th:href="@{/biblioteca}" href="/biblioteca" class="cm-extra-card">
+        <div class="cm-extra-ico">🎬</div>
+        <div>
+          <div style="font-weight:900;font-size:0.95rem;">Biblioteca de Videos LSC</div>
+          <div style="font-size:0.8rem;color:var(--cm-muted);margin-top:2px;">Consulta señas reales con cámara lenta 0.5x</div>
+        </div>
+      </a>
+    </section>
+  </main>
+
+  <div id="lock-toast">🔒 Completa la lección anterior para desbloquear este nivel.</div>
+
+  <script>
+    function notificarBloqueo(btn) {
+      btn.classList.remove('shake');
+      void btn.offsetWidth;
+      btn.classList.add('shake');
+      const titulo = btn.getAttribute('data-titulo') || 'este nivel';
+      const toast = document.getElementById('lock-toast');
+      toast.textContent = '🔒 Completa la lección anterior para desbloquear «' + titulo + '».';
+      toast.classList.add('show');
+      clearTimeout(window.__lockToastTimer);
+      window.__lockToastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
     }
 
-    // 2. MODO CONTRARRELOJ (IDENTIFICA LA SEÑA EN 45 SEGUNDOS)
-    function loadContrarrelojArcade() {
-      clearTimer();
-      btnReloj.className = 'li-btn li-btn-primary';
-      btnMem.className = 'li-btn li-btn-secondary';
+    // Dibuja el caminito curvo SVG conectando exactamente el centro de cada nodo circular
+    function dibujarCaminito() {
+      const stage = document.getElementById('camino-stage');
+      const svg = document.getElementById('camino-svg');
+      const group = document.getElementById('camino-paths');
+      if (!stage || !svg || !group) return;
 
-      const alphabet = 'ABCDEFGHIJKLMNÑOPQRSTUVWUV'.split('');
-      let timeLeft = 45;
-      let score = 0;
-      let active = true;
+      const stageRect = stage.getBoundingClientRect();
+      svg.setAttribute('viewBox', `0 0 ${stageRect.width} ${stageRect.height}`);
+      group.innerHTML = '';
 
-      function nextRound() {
-        if (!active) return;
-        const target = alphabet[Math.floor(Math.random() * 20)];
-        const opts = new Set([target]);
-        while (opts.size < 4) {
-          opts.add(alphabet[Math.floor(Math.random() * 20)]);
+      const nodos = Array.from(document.querySelectorAll('.camino-row .nodo-btn'));
+      if (nodos.length < 2) return;
+
+      for (let i = 0; i < nodos.length - 1; i++) {
+        const r1 = nodos[i].getBoundingClientRect();
+        const r2 = nodos[i + 1].getBoundingClientRect();
+
+        const x1 = r1.left - stageRect.left + r1.width / 2;
+        const y1 = r1.top - stageRect.top + r1.height / 2;
+        const x2 = r2.left - stageRect.left + r2.width / 2;
+        const y2 = r2.top - stageRect.top + r2.height / 2;
+
+        const midY = (y1 + y2) / 2;
+        const d = `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`;
+
+        const nextUnlocked = nodos[i + 1].closest('.camino-row').getAttribute('data-desbloqueada') === 'true';
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', d);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke-linecap', 'round');
+
+        if (nextUnlocked) {
+          path.setAttribute('stroke', 'url(#gradCaminoActivo)');
+          path.setAttribute('stroke-width', '10');
+          path.setAttribute('opacity', '0.88');
+        } else {
+          path.setAttribute('stroke', '#94a3b8');
+          path.setAttribute('stroke-width', '7');
+          path.setAttribute('stroke-dasharray', '12 12');
+          path.setAttribute('opacity', '0.45');
         }
-        const shuffled = Array.from(opts).sort(() => Math.random() - 0.5);
-
-        host.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.9rem;font-weight:800;">
-            <span>⏱️ Tiempo restante: <strong id="cr-time" style="color:var(--li-accent);">${timeLeft}s</strong></span>
-            <span>🏆 Aciertos: <strong style="color:var(--li-good);">${score}</strong></span>
-          </div>
-          <div style="display:flex;flex-direction:column;align-items:center;gap:1rem;">
-            <div style="width:130px;height:130px;border-radius:18px;overflow:hidden;border:3px solid var(--li-accent);box-shadow:0 10px 25px rgba(0,0,0,0.15);">
-              <img src="/IMG/abecedario/${target.toLowerCase()}.jpg" alt="Seña LSC" style="width:100%;height:100%;object-fit:cover;">
-            </div>
-            <p style="font-size:0.9rem;font-weight:700;">¿A qué letra corresponde esta seña en LSC?</p>
-            <div style="display:flex;gap:0.75rem;flex-wrap:wrap;justify-content:center;">
-              ${shuffled.map(l => `
-                <button type="button" class="li-btn li-btn-secondary cr-opt" data-l="${l}" style="min-width:72px;font-size:1.1rem;">${l}</button>
-              `).join('')}
-            </div>
-          </div>
-        `;
-
-        host.querySelectorAll('.cr-opt').forEach(b => {
-          b.addEventListener('click', () => {
-            if (!active) return;
-            if (b.dataset.l === target) {
-              score++;
-              nextRound();
-            } else {
-              b.style.borderColor = 'var(--li-bad)';
-              b.style.color = 'var(--li-bad)';
-            }
-          });
-        });
+        group.appendChild(path);
       }
-
-      nextRound();
-      timerId = setInterval(() => {
-        timeLeft--;
-        const tEl = document.getElementById('cr-time');
-        if (tEl) tEl.textContent = timeLeft + 's';
-        if (timeLeft <= 0) {
-          active = false;
-          clearTimer();
-          host.innerHTML = `
-            <div style="text-align:center;padding:1.25rem;">
-              <h3 style="font-size:1.4rem;font-weight:900;margin-bottom:0.4rem;">⏱️ ¡Tiempo terminado!</h3>
-              <p style="font-size:1rem;margin-bottom:1rem;">Identificaste <strong>${score} señas correctamente</strong> en 45 segundos.</p>
-              <button type="button" class="li-btn li-btn-primary" id="cr-retry">🔄 Jugar de nuevo</button>
-            </div>
-          `;
-          document.getElementById('cr-retry').addEventListener('click', loadContrarrelojArcade);
-        }
-      }, 1000);
     }
 
-    btnMem.addEventListener('click', loadMemoriaArcade);
-    btnReloj.addEventListener('click', loadContrarrelojArcade);
-
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('modo') === 'contrarreloj') {
-      loadContrarrelojArcade();
-      document.getElementById('arcade-section').scrollIntoView({ behavior: 'smooth' });
-    } else if (params.get('modo') === 'memoria') {
-      loadMemoriaArcade();
-      document.getElementById('arcade-section').scrollIntoView({ behavior: 'smooth' });
-    } else {
-      loadMemoriaArcade();
-    }
-  })();
-</script>
+    window.addEventListener('load', dibujarCaminito);
+    window.addEventListener('resize', dibujarCaminito);
+    setTimeout(dibujarCaminito, 150);
+  </script>
 </body>
 </html>

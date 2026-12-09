@@ -1,6 +1,7 @@
 package com.handapp.HandApp.model;
 
 import jakarta.persistence.*;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "usuarios")
@@ -23,6 +24,21 @@ public class Usuario {
     @Column(nullable = false)
     private Rol rol;
 
+    @Column(name = "foto_url")
+    private String fotoUrl;
+
+    @Column(name = "racha_actual", nullable = false)
+    private Integer rachaActual = 0;
+
+    @Column(name = "racha_maxima", nullable = false)
+    private Integer rachaMaxima = 0;
+
+    @Column(name = "ultima_fecha_racha")
+    private LocalDate ultimaFechaRacha;
+
+    @Column(name = "xp_total", nullable = false)
+    private Integer xpTotal = 0;
+
     public enum Rol {
         ESTUDIANTE, EDITOR, ADMINISTRADOR
     }
@@ -42,4 +58,19 @@ public class Usuario {
 
     public Rol getRol() { return rol; }
     public void setRol(Rol rol) { this.rol = rol; }
+
+    public String getFotoUrl() { return fotoUrl; }
+    public void setFotoUrl(String fotoUrl) { this.fotoUrl = fotoUrl; }
+
+    public Integer getRachaActual() { return rachaActual != null ? rachaActual : 0; }
+    public void setRachaActual(Integer rachaActual) { this.rachaActual = rachaActual != null ? rachaActual : 0; }
+
+    public Integer getRachaMaxima() { return rachaMaxima != null ? rachaMaxima : 0; }
+    public void setRachaMaxima(Integer rachaMaxima) { this.rachaMaxima = rachaMaxima != null ? rachaMaxima : 0; }
+
+    public LocalDate getUltimaFechaRacha() { return ultimaFechaRacha; }
+    public void setUltimaFechaRacha(LocalDate ultimaFechaRacha) { this.ultimaFechaRacha = ultimaFechaRacha; }
+
+    public Integer getXpTotal() { return xpTotal != null ? xpTotal : 0; }
+    public void setXpTotal(Integer xpTotal) { this.xpTotal = xpTotal != null ? xpTotal : 0; }
 }

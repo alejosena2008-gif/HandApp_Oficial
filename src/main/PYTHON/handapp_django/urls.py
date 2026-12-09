@@ -69,11 +69,19 @@ def serve_root_static(request, rel_path: str):
 
 urlpatterns = [
     path('', views.inicio, name='inicio'),
+    path('09', views.secreto_09, name='secreto_09'),
+    path('api/09/foto-final', views.api_secreto09_foto_final, name='api_secreto09_foto_final'),
     path('abecedario', views.abecedario, name='abecedario'),
     path('biblioteca', views.biblioteca, name='biblioteca'),
+    path('juegos', views.juegos_arcade, name='juegos_arcade'),
     path('traductor', views.traductor, name='traductor'),
     path('video', views.video_page_or_stream, name='video'),
     path('letra', views.letra_api, name='letra'),
+    path('ia/modo', views.ia_modo_api, name='ia_modo_api'),
+    path('ia/entrenar/iniciar', views.ia_entrenar_iniciar_api, name='ia_entrenar_iniciar_api'),
+    path('ia/entrenar/cancelar', views.ia_entrenar_cancelar_api, name='ia_entrenar_cancelar_api'),
+    path('ia/palabras', views.ia_palabras_api, name='ia_palabras_api'),
+    path('ia/palabras/eliminar', views.ia_palabras_eliminar_api, name='ia_palabras_eliminar_api'),
     path('login', views.login_view, name='login'),
     path('registro', views.registro_view, name='registro'),
     path('recuperar-cuenta', views.recuperar_cuenta_view, name='recuperar_cuenta'),
@@ -108,7 +116,11 @@ urlpatterns = [
     path('api/chatbot', views.chatbot_lsc_api, name='chatbot_lsc_api'),
     path('api/chatbot/status', views.chatbot_lsc_status, name='chatbot_lsc_status'),
 
-    # Archivos estáticos en las mismas rutas exactas que usa Spring Boot (/styles.css, /tema.css, /CSS/*, /JS/*, /IMG/*)
-    re_path(r'^(?P<rel_path>(?:CSS|JS|IMG|MODELS)/.+)$', serve_root_static),
+    # API Biblioteca de Videos de Señas LSC (Compartida con Lecciones y Juegos)
+    path('api/biblioteca/videos', views.api_biblioteca_videos, name='api_biblioteca_videos'),
+    path('api/biblioteca/videos/subir', views.api_biblioteca_subir_video, name='api_biblioteca_subir_video'),
+
+    # Archivos estáticos en las mismas rutas exactas que usa Spring Boot (/styles.css, /tema.css, /CSS/*, /JS/*, /IMG/*, /VIDEOS/*)
+    re_path(r'^(?P<rel_path>(?:CSS|JS|IMG|MODELS|VIDEOS)/.+)$', serve_root_static),
     re_path(r'^(?P<rel_path>[^/]+\.(?:css|js|png|jpg|jpeg|svg|ico|glb|gltf|mp4|webm))$', serve_root_static),
 ]

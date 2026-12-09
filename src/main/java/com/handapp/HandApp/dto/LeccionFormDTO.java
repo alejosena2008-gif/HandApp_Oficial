@@ -8,6 +8,7 @@ public class LeccionFormDTO {
     private Integer orden;
     private boolean publicada;
     private String vista;
+    private String configJson;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -29,4 +30,7 @@ public class LeccionFormDTO {
 
     public String getVista() { return vista; }
     public void setVista(String vista) { this.vista = vista; }
+
+    public String getConfigJson() { return configJson; }
+    public void setConfigJson(String configJson) { this.configJson = configJson; }
 }

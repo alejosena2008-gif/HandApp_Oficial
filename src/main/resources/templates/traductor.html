@@ -3,18 +3,243 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Traductor LSC — HandApp</title>
+    <title>Traductor IA LSC (Palabras y Letras) — HandApp</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" th:href="@{/IMG/manos.png}">
     <link rel="stylesheet" th:href="@{/CSS/traductor.css}">
     <th:block th:replace="~{fragments/tema :: assets}"></th:block>
+    <style>
+        .modo-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 16px;
+        }
+        .modo-btn {
+            padding: 8px 16px;
+            border-radius: 999px;
+            border: 1.5px solid rgba(165, 180, 252, 0.4);
+            background: rgba(255, 255, 255, 0.10);
+            color: #f8fafc;
+            font-weight: 700;
+            font-size: 0.83rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .modo-btn.active, .modo-btn:hover {
+            background: linear-gradient(135deg, #6366f1, #0d9488);
+            color: #ffffff;
+            border-color: transparent;
+            box-shadow: 0 6px 18px rgba(46, 221, 207, 0.35);
+        }
+
+        .tipo-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            background: rgba(46, 221, 207, 0.16);
+            border: 1px solid rgba(46, 221, 207, 0.45);
+            color: #0d9488;
+            margin-bottom: 8px;
+        }
+        html[data-theme="dark"] .tipo-badge { color: #2eddcf; }
+
+        .letra-grande.es-palabra {
+            font-size: clamp(1.7rem, 3.6vw, 2.55rem) !important;
+            line-height: 1.15;
+            padding: 14px 16px;
+            word-break: break-word;
+            text-align: center;
+            min-height: 92px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hold-bar-wrap {
+            width: 100%;
+            margin-top: 10px;
+        }
+        .hold-bar-track {
+            width: 100%;
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(99, 102, 241, 0.16);
+            overflow: hidden;
+        }
+        .hold-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #6366f1, #2eddcf);
+            transition: width 0.1s linear;
+        }
+
+        /* ── Panel Entrenador de Palabras LSC en Vivo ── */
+        .trainer-card {
+            grid-column: 1 / -1;
+            background: var(--theme-surface, #ffffff);
+            border: 1.5px solid rgba(46, 221, 207, 0.42);
+            border-radius: 22px;
+            padding: 24px;
+            box-shadow: 0 14px 36px rgba(99, 102, 241, 0.10);
+        }
+        .trainer-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .trainer-head h3 {
+            font-size: 1.18rem;
+            font-weight: 800;
+            color: var(--theme-text, #1e293b);
+        }
+        .trainer-sub {
+            font-size: 0.85rem;
+            color: var(--theme-muted, #64748b);
+            margin-top: 3px;
+        }
+        .trainer-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-bottom: 16px;
+        }
+        .word-chip {
+            padding: 6px 13px;
+            border-radius: 999px;
+            border: 1px solid rgba(99, 102, 241, 0.32);
+            background: rgba(99, 102, 241, 0.08);
+            color: var(--theme-text, #1e293b);
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+        .word-chip:hover {
+            background: linear-gradient(135deg, #6366f1, #0d9488);
+            color: #fff;
+            border-color: transparent;
+        }
+        .trainer-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .trainer-input {
+            flex: 1;
+            min-width: 220px;
+            padding: 11px 15px;
+            border-radius: 12px;
+            border: 1.5px solid rgba(99, 102, 241, 0.35);
+            background: var(--theme-bg, #f8fafc);
+            color: var(--theme-text, #1e293b);
+            font-size: 0.92rem;
+            font-weight: 700;
+            outline: none;
+        }
+        .trainer-input:focus {
+            border-color: #2eddcf;
+            box-shadow: 0 0 0 3px rgba(46, 221, 207, 0.18);
+        }
+        .btn-record {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 20px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, #6366f1, #0d9488);
+            color: #fff;
+            font-weight: 800;
+            font-size: 0.88rem;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.28);
+            transition: transform 0.18s;
+        }
+        .btn-record:hover { transform: translateY(-1px); }
+        .btn-record.recording {
+            background: linear-gradient(135deg, #ef4444, #ec4899);
+            animation: pulseRec 1s infinite alternate;
+        }
+        @keyframes pulseRec {
+            from { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
+            to { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+        }
+        .rec-progress-box {
+            display: none;
+            padding: 12px 16px;
+            border-radius: 14px;
+            background: rgba(99, 102, 241, 0.10);
+            border: 1px solid rgba(46, 221, 207, 0.45);
+            margin-bottom: 14px;
+        }
+        .rec-progress-box.show { display: block; }
+        .trained-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .trained-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 12px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(46, 221, 207, 0.18));
+            border: 1px solid rgba(46, 221, 207, 0.42);
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--theme-text, #1e293b);
+        }
+        .trained-pill small {
+            font-weight: 600;
+            opacity: 0.75;
+        }
+        .trained-del {
+            background: rgba(239, 68, 68, 0.16);
+            color: #ef4444;
+            border: none;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            font-weight: 900;
+            font-size: 0.72rem;
+            display: grid;
+            place-items: center;
+        }
+        .fps-tag {
+            font-size: 0.74rem;
+            font-weight: 800;
+            color: #0d9488;
+            background: rgba(46, 221, 207, 0.14);
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(46, 221, 207, 0.35);
+        }
+        html[data-theme="dark"] .fps-tag { color: #2eddcf; }
+    </style>
 </head>
 <body>
 
 <header class="header" id="header">
     <div class="header-container">
-        <a th:href="@{/}" class="logo">
+        <a th:href="@{/}" href="/" class="logo">
             <div class="logo-hands">
                 <svg class="hand-left" viewBox="0 0 64 64" fill="none">
                     <path d="M32 4C28.686 4 26 6.686 26 10V30H22V16C22 12.686 19.314 10 16 10C12.686 10 10 12.686 10 16V38C10 50.15 19.85 60 32 60C44.15 60 54 50.15 54 38V22C54 18.686 51.314 16 48 16C44.686 16 42 18.686 42 22V30H38V10C38 6.686 35.314 4 32 4Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -28,41 +253,17 @@
 
         <nav class="main-nav">
             <ul class="nav-list">
-                <li><a th:href="@{/}" class="nav-link">
-                    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><polyline points="9,22 9,12 15,12 15,22"/></svg></span>
-                    Inicio
-                </a></li>
-                <li><a th:href="@{/abecedario}" class="nav-link">
-                    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg></span>
-                    Abecedario
-                </a></li>
-                <li><a href="#" class="nav-link">
-                    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></span>
-                    Lecciones
-                </a></li>
-                <li><a href="#" class="nav-link">
-                    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="17" cy="10" r="1"/><circle cx="15" cy="13" r="1"/></svg></span>
-                    Juegos
-                </a></li>
-                <li><a th:href="@{/traductor}" class="nav-link active">
-                    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0014.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></svg></span>
-                    Traductor
-                </a></li>
+                <li><a th:href="@{/}" href="/" class="nav-link">Inicio</a></li>
+                <li><a th:href="@{/abecedario}" href="/abecedario" class="nav-link">Abecedario</a></li>
+                <li><a th:href="@{/biblioteca}" href="/biblioteca" class="nav-link">Biblioteca</a></li>
+                <li><a th:href="@{/estudiante/lecciones}" href="/estudiante/lecciones" class="nav-link">Lecciones</a></li>
+                <li><a th:href="@{/juegos}" href="/juegos" class="nav-link">Juegos</a></li>
+                <li><a th:href="@{/traductor}" href="/traductor" class="nav-link active">Traductor IA</a></li>
             </ul>
         </nav>
 
         <div class="header-actions">
-            <div th:if="${!logueado}" style="display:contents">
-                <a th:href="@{/login}" class="btn btn-ghost">Iniciar Sesión</a>
-                <a th:href="@{/registro}" class="btn btn-primary">Comenzar Gratis</a>
-            </div>
-            <div th:if="${logueado}" style="display:flex;align-items:center;gap:12px;">
-                <span style="font-weight:700;font-size:0.9rem;" th:text="${nombreUsuario}">Estudiante</span>
-                <a th:href="@{/}" class="btn btn-ghost">Volver al Inicio</a>
-            </div>
-            <button class="mobile-menu-toggle" aria-label="Menú">
-                <span class="hamburger"><span></span><span></span><span></span></span>
-            </button>
+            <a th:href="@{/}" href="/" class="btn btn-ghost">Volver al Inicio</a>
         </div>
     </div>
 </header>
@@ -70,9 +271,14 @@
 <div class="page-wrapper">
 
     <section class="traductor-hero">
-        <div class="hero-tag"><span></span>IA en tiempo real</div>
+        <div class="hero-tag"><span></span>IA Baja Latencia · Palabras y Letras LSC</div>
         <h1>Traductor de <span>Señas LSC</span></h1>
-        <p>Muestra una seña frente a la cámara y el modelo de IA reconocerá la letra al instante</p>
+        <p>Detección ultra-rápida con esqueleto HandApp (Morado &amp; Aguamarina), palabras LSC integradas y entrenador de palabras en vivo.</p>
+        <div class="modo-tabs" id="modoTabs">
+            <button type="button" class="modo-btn active" data-modo="auto">🧠 Auto (Palabras + Letras)</button>
+            <button type="button" class="modo-btn" data-modo="palabras">💬 Solo Palabras LSC</button>
+            <button type="button" class="modo-btn" data-modo="letras">🔤 Solo Letras</button>
+        </div>
     </section>
 
     <div class="traductor-main">
@@ -81,11 +287,14 @@
             <div class="camara-card-header">
                 <h2>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
-                    Cámara en vivo
+                    Cámara IA en vivo
                 </h2>
-                <div class="status-pill" id="statusPill">
-                    <span class="dot"></span>
-                    <span id="statusText">Cargando...</span>
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <span class="fps-tag" id="fpsTag">0 FPS</span>
+                    <div class="status-pill" id="statusPill">
+                        <span class="dot"></span>
+                        <span id="statusText">Cargando...</span>
+                    </div>
                 </div>
             </div>
 
@@ -93,7 +302,7 @@
                 <img id="video" alt="Cámara en vivo" style="width:100%;height:100%;object-fit:cover;display:block;">
                 <div class="camara-placeholder" id="placeholder">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
-                    <p id="placeholderText">Conectando con el servidor…</p>
+                    <p id="placeholderText">Conectando con el motor de visión IA…</p>
                 </div>
             </div>
 
@@ -113,11 +322,12 @@
             <div class="resultado-card-header">
                 <h2>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                    Letra detectada
+                    Seña detectada
                 </h2>
             </div>
 
             <div class="letra-display">
+                <span class="tipo-badge" id="tipoBadge">🤟 Esperando mano...</span>
                 <div class="letra-grande vacia" id="letra">—</div>
                 <div class="confianza-bar-wrap">
                     <div class="confianza-label">
@@ -128,134 +338,312 @@
                         <div class="confianza-fill" id="confianzaFill"></div>
                     </div>
                 </div>
+                <div class="hold-bar-wrap" title="Progreso para confirmar la seña en la frase">
+                    <div class="confianza-label" style="font-size:0.72rem;">
+                        <span>Confirmación automática (0.7s)</span>
+                        <span id="holdPct">0%</span>
+                    </div>
+                    <div class="hold-bar-track"><div class="hold-bar-fill" id="holdFill"></div></div>
+                </div>
             </div>
 
             <div class="texto-section">
-                <div class="texto-label">Texto acumulado</div>
-                <div class="texto-box vacio" id="textoBox">Las letras que formes aparecerán aquí…</div>
+                <div class="texto-label">Frase / Texto traducido</div>
+                <div class="texto-box vacio" id="textoBox">Las palabras y letras que señes aparecerán aquí…</div>
                 <div class="texto-actions">
-                    <button class="btn-accion" onclick="agregarEspacio()">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
-                        Espacio
-                    </button>
-                    <button class="btn-accion" onclick="borrarUltima()">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 4H8l-7 8 7 8h13a2 2 0 002-2V6a2 2 0 00-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>
-                        Borrar última
-                    </button>
-                    <button class="btn-accion" onclick="copiarTexto()">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
-                        Copiar
-                    </button>
-                    <button class="btn-accion danger" onclick="limpiar()">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3,6 5,6 21,6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
-                        Limpiar
-                    </button>
+                    <button class="btn-accion" onclick="hablarTexto()">🔊 Hablar</button>
+                    <button class="btn-accion" onclick="agregarEspacio()">␣ Espacio</button>
+                    <button class="btn-accion" onclick="borrarUltima()">⌫ Borrar</button>
+                    <button class="btn-accion" onclick="copiarTexto()">📋 Copiar</button>
+                    <button class="btn-accion danger" onclick="limpiar()">🗑️ Limpiar</button>
                 </div>
             </div>
         </div>
 
-        <div class="instrucciones">
-            <h3>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                ¿Cómo usar el traductor?
-            </h3>
-            <div class="pasos">
-                <div class="paso"><div class="paso-num">1</div><div class="paso-text"><strong>Abre la página</strong>La cámara se activa automáticamente al entrar.</div></div>
-                <div class="paso"><div class="paso-num">2</div><div class="paso-text"><strong>Espera la conexión</strong>Tu servidor de Python debe estar corriendo (lo enciende Spring Boot solo).</div></div>
-                <div class="paso"><div class="paso-num">3</div><div class="paso-text"><strong>Haz la seña</strong>Coloca tu mano frente a la cámara con buena iluminación.</div></div>
-                <div class="paso"><div class="paso-num">4</div><div class="paso-text"><strong>Mantén la posición</strong>Sostén la seña 2 segundos para que se añada al texto.</div></div>
+        <!-- ========== ENTRENADOR DE PALABRAS LSC EN VIVO ========== -->
+        <section class="trainer-card">
+            <div class="trainer-head">
+                <div>
+                    <h3>🎓 Entrenador de Palabras LSC en Tiempo Real</h3>
+                    <p class="trainer-sub">
+                        El traductor ya reconoce palabras integradas (<strong>HOLA, TE AMO, BIEN/SÍ, MAL/NO, PERFECTO, ALTO/CINCO, PAZ/DOS, UNO, LLAMAR</strong>) y además puedes <strong>enseñarle tus propias palabras en 2 segundos</strong> frente a la cámara.
+                    </p>
+                </div>
             </div>
-        </div>
+
+            <div style="font-size:0.75rem;font-weight:800;text-transform:uppercase;color:#6366f1;margin-bottom:8px;">
+                Palabras sugeridas (clic para llenar):
+            </div>
+            <div class="trainer-chips" id="suggestedChips">
+                <button type="button" class="word-chip" data-w="HOLA">👋 HOLA</button>
+                <button type="button" class="word-chip" data-w="GRACIAS">🙏 GRACIAS</button>
+                <button type="button" class="word-chip" data-w="POR FAVOR">🤲 POR FAVOR</button>
+                <button type="button" class="word-chip" data-w="BUENOS DÍAS">🌅 BUENOS DÍAS</button>
+                <button type="button" class="word-chip" data-w="ADIÓS">🙋 ADIÓS</button>
+                <button type="button" class="word-chip" data-w="MAMÁ">👩 MAMÁ</button>
+                <button type="button" class="word-chip" data-w="PAPÁ">👨 PAPÁ</button>
+                <button type="button" class="word-chip" data-w="FAMILIA">👨‍👩‍👧‍👦 FAMILIA</button>
+                <button type="button" class="word-chip" data-w="FELIZ">😄 FELIZ</button>
+                <button type="button" class="word-chip" data-w="AYUDA">🤝 AYUDA</button>
+                <button type="button" class="word-chip" data-w="CASA">🏡 CASA</button>
+                <button type="button" class="word-chip" data-w="AGUA">💧 AGUA</button>
+            </div>
+
+            <div class="trainer-form">
+                <input type="text" id="trainWordInput" class="trainer-input" placeholder="Escribe la palabra a entrenar (ej: GRACIAS, BUENOS DÍAS, AYUDA)..." maxlength="30">
+                <button type="button" class="btn-record" id="btnStartRecord">🔴 Grabar seña ahora (35 muestras)</button>
+                <button type="button" class="btn-accion" id="btnCancelRecord" style="display:none;">✖ Cancelar</button>
+            </div>
+
+            <div class="rec-progress-box" id="recProgressBox">
+                <div style="display:flex;justify-content:space-between;font-size:0.84rem;font-weight:800;margin-bottom:6px;">
+                    <span id="recProgressLabel">🔴 Haz la seña frente a la cámara...</span>
+                    <span id="recProgressCount">0 / 35</span>
+                </div>
+                <div class="hold-bar-track"><div class="hold-bar-fill" id="recProgressBar"></div></div>
+            </div>
+
+            <div>
+                <div style="font-size:0.75rem;font-weight:800;text-transform:uppercase;color:#0d9488;">
+                    💾 Palabras entrenadas guardadas en tu modelo IA (<span id="trainedCount">0</span>):
+                </div>
+                <div class="trained-list" id="trainedList">
+                    <span style="font-size:0.82rem;opacity:0.75;">Todavía no has grabado palabras personalizadas. ¡Elige una arriba y haz clic en «Grabar seña ahora»!</span>
+                </div>
+            </div>
+        </section>
 
     </div>
 </div>
 
-<div class="toast" id="toast">¡Copiado al portapapeles!</div>
+<div class="toast" id="toast">¡Listo!</div>
 
 <script th:inline="javascript">
     const header = document.getElementById('header');
-    window.addEventListener('scroll', () => {
-        header.classList.toggle('scrolled', window.scrollY > 20);
-    });
+    window.addEventListener('scroll', () => header.classList.toggle('scrolled', window.scrollY > 20));
 
-    const SERVIDOR_PYTHON = window.HANDAPP_AI_SERVER || window.location.origin;
-    const INTERVALO_MS = 500;
+    // Conectar automáticamente con el servidor IA Python en puerto 5000 si se abre desde Spring Boot (8081)
+    const SERVIDOR_PYTHON = window.HANDAPP_AI_SERVER ||
+        (window.location.port === '8081' ? 'http://localhost:5000' : window.location.origin);
 
-    let ultimaLetra = "";
-    let contadorLetra = 0;
+    const INTERVALO_MS = 120; // Consulta ultra-rápida (8+ veces/seg, sin delay)
+    const HOLD_TICKS_NECESARIOS = 6; // ~0.72s estable para agregar a la frase
+
+    let ultimaSena = "";
+    let contadorEstable = 0;
+    let yaConfirmada = false;
     let textoAcumulado = "";
     let intervaloConsulta = null;
     let fallosConexion = 0;
-    const MAX_FALLOS_VISIBLES = 10;
+    let grabandoAntes = false;
+    let ultimaListaJson = "";
 
-    function setLetra(letra, confianza) {
+    function mostrarToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function setDeteccion(sena, tipo, confianza) {
         const el = document.getElementById('letra');
+        const badge = document.getElementById('tipoBadge');
         const fill = document.getElementById('confianzaFill');
         const num = document.getElementById('confianzaNum');
-        if (letra) {
-            if (el.textContent !== letra) {
-                el.textContent = letra;
+        const holdFill = document.getElementById('holdFill');
+        const holdPct = document.getElementById('holdPct');
+
+        if (sena) {
+            const esPalabra = tipo === 'palabra' || sena.length > 1;
+            el.classList.toggle('es-palabra', esPalabra);
+            badge.textContent = esPalabra ? '💬 Palabra LSC detectada' : '🔤 Letra LSC detectada';
+
+            if (el.textContent !== sena) {
+                el.textContent = sena;
                 el.classList.remove('vacia', 'letra-pop');
                 void el.offsetWidth;
                 el.classList.add('letra-pop');
             }
-            fill.style.width = confianza + '%';
+            fill.style.width = Math.min(100, confianza) + '%';
             num.textContent = confianza.toFixed(1) + '%';
-            if (letra === ultimaLetra) {
-                contadorLetra++;
-                if (contadorLetra === 4) {
-                    textoAcumulado += letra;
-                    actualizarTexto();
+
+            if (sena === ultimaSena) {
+                if (!yaConfirmada) {
+                    contadorEstable++;
+                    const pct = Math.min(100, Math.round((contadorEstable / HOLD_TICKS_NECESARIOS) * 100));
+                    holdFill.style.width = pct + '%';
+                    holdPct.textContent = pct + '%';
+
+                    if (contadorEstable >= HOLD_TICKS_NECESARIOS) {
+                        yaConfirmada = true;
+                        if (esPalabra) {
+                            const sep = (textoAcumulado && !textoAcumulado.endsWith(' ')) ? ' ' : '';
+                            textoAcumulado += sep + sena + ' ';
+                        } else {
+                            textoAcumulado += sena;
+                        }
+                        actualizarTexto();
+                        mostrarToast(`✅ Agregado: ${sena}`);
+                    }
                 }
             } else {
-                ultimaLetra = letra;
-                contadorLetra = 0;
+                ultimaSena = sena;
+                contadorEstable = 1;
+                yaConfirmada = false;
+                holdFill.style.width = '15%';
+                holdPct.textContent = '15%';
             }
         } else {
             el.textContent = '—';
             el.classList.add('vacia');
+            el.classList.remove('es-palabra');
+            badge.textContent = '🤟 Muestra tu mano frente a la cámara';
             fill.style.width = '0%';
             num.textContent = '—';
-            ultimaLetra = '';
-            contadorLetra = 0;
+            holdFill.style.width = '0%';
+            holdPct.textContent = '0%';
+            ultimaSena = '';
+            contadorEstable = 0;
+            yaConfirmada = false;
         }
     }
 
     function actualizarTexto() {
         const box = document.getElementById('textoBox');
-        if (textoAcumulado) {
+        if (textoAcumulado.trim()) {
             box.textContent = textoAcumulado;
             box.classList.remove('vacio');
         } else {
-            box.textContent = 'Las letras que formes aparecerán aquí…';
+            box.textContent = 'Las palabras y letras que señes aparecerán aquí…';
             box.classList.add('vacio');
         }
     }
 
     function agregarEspacio() { textoAcumulado += ' '; actualizarTexto(); }
-    function borrarUltima()   { textoAcumulado = textoAcumulado.slice(0, -1); actualizarTexto(); }
-    function limpiar()        { textoAcumulado = ''; ultimaLetra = ''; contadorLetra = 0; actualizarTexto(); }
+    function borrarUltima() {
+        textoAcumulado = textoAcumulado.trimEnd();
+        const parts = textoAcumulado.split(' ');
+        if (parts.length > 1 && parts[parts.length - 1].length > 1) {
+            parts.pop();
+            textoAcumulado = parts.join(' ') + ' ';
+        } else {
+            textoAcumulado = textoAcumulado.slice(0, -1);
+        }
+        actualizarTexto();
+    }
+    function limpiar() { textoAcumulado = ''; ultimaSena = ''; contadorEstable = 0; yaConfirmada = false; actualizarTexto(); }
+
+    function hablarTexto() {
+        const txt = textoAcumulado.trim();
+        if (!txt) return;
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(txt.toLowerCase());
+            u.lang = 'es-CO';
+            u.rate = 0.96;
+            window.speechSynthesis.speak(u);
+        }
+    }
 
     function copiarTexto() {
-        if (!textoAcumulado) return;
-        navigator.clipboard.writeText(textoAcumulado).then(() => {
-            const toast = document.getElementById('toast');
-            toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 2000);
+        if (!textoAcumulado.trim()) return;
+        navigator.clipboard.writeText(textoAcumulado.trim()).then(() => mostrarToast('📋 ¡Frase copiada al portapapeles!'));
+    }
+
+    function renderPalabrasEntrenadas(lista) {
+        const key = JSON.stringify(lista || []);
+        if (key === ultimaListaJson) return;
+        ultimaListaJson = key;
+
+        const host = document.getElementById('trainedList');
+        const countEl = document.getElementById('trainedCount');
+        countEl.textContent = (lista || []).length;
+
+        if (!lista || !lista.length) {
+            host.innerHTML = '<span style="font-size:0.82rem;opacity:0.75;">Todavía no has grabado palabras personalizadas. ¡Elige una arriba y haz clic en «Grabar seña ahora»!</span>';
+            return;
+        }
+
+        host.innerHTML = lista.map((item) => `
+            <span class="trained-pill">
+                <span>💬 ${item.palabra}</span>
+                <small>(${item.muestras} muestras)</small>
+                <button type="button" class="trained-del" data-del="${item.palabra}" title="Eliminar palabra">×</button>
+            </span>
+        `).join('');
+
+        host.querySelectorAll('[data-del]').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+                const pal = btn.dataset.del;
+                try {
+                    const r = await fetch(`${SERVIDOR_PYTHON}/ia/palabras/eliminar`, {
+                        method: 'POST',
+                        body: new URLSearchParams({ palabra: pal })
+                    });
+                    const d = await r.json();
+                    renderPalabrasEntrenadas(d.palabras || []);
+                    mostrarToast(`🗑️ Palabra «${pal}» eliminada`);
+                } catch (e) {}
+            });
         });
     }
 
-    async function consultarLetra() {
+    function actualizarUIGrabacion(datos) {
+        const box = document.getElementById('recProgressBox');
+        const bar = document.getElementById('recProgressBar');
+        const count = document.getElementById('recProgressCount');
+        const lbl = document.getElementById('recProgressLabel');
+        const btnRec = document.getElementById('btnStartRecord');
+        const btnCancel = document.getElementById('btnCancelRecord');
+
+        if (datos.grabando) {
+            grabandoAntes = true;
+            const prog = datos.progreso_grabacion || 0;
+            const meta = datos.meta_grabacion || 35;
+            const pct = Math.min(100, Math.round((prog / meta) * 100));
+            box.classList.add('show');
+            bar.style.width = pct + '%';
+            count.textContent = `${prog} / ${meta}`;
+            lbl.textContent = `🔴 Grabando «${datos.grabando_palabra}» — mantén o repite la seña frente a la cámara...`;
+            btnRec.classList.add('recording');
+            btnRec.disabled = true;
+            btnRec.textContent = `🔴 Grabando (${pct}%)...`;
+            btnCancel.style.display = 'inline-flex';
+        } else {
+            if (grabandoAntes) {
+                grabandoAntes = false;
+                mostrarToast('🎉 ¡Palabra entrenada y guardada! Ya puedes hacer la seña.');
+            }
+            box.classList.remove('show');
+            btnRec.classList.remove('recording');
+            btnRec.disabled = false;
+            btnRec.textContent = '🔴 Grabar seña ahora (35 muestras)';
+            btnCancel.style.display = 'none';
+        }
+    }
+
+    async function consultarIA() {
         const pill = document.getElementById('statusPill');
         const pillText = document.getElementById('statusText');
         const placeholder = document.getElementById('placeholder');
         const placeholderText = document.getElementById('placeholderText');
+        const fpsTag = document.getElementById('fpsTag');
+
         try {
             const resp = await fetch(`${SERVIDOR_PYTHON}/letra`, { cache: 'no-store' });
             if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
             const datos = await resp.json();
             fallosConexion = 0;
-            setLetra(datos.letra, datos.confianza);
+
+            if (fpsTag) fpsTag.textContent = Math.round(datos.fps || 0) + ' FPS';
+            actualizarUIGrabacion(datos);
+            if (!datos.grabando) {
+                setDeteccion(datos.letra, datos.tipo, datos.confianza || 0);
+            }
+            if (datos.palabras_entrenadas) {
+                renderPalabrasEntrenadas(datos.palabras_entrenadas);
+            }
+
             pill.classList.add('active');
             pillText.textContent = 'Activa';
             placeholder.classList.add('hidden');
@@ -263,38 +651,84 @@
             fallosConexion++;
             pill.classList.remove('active');
             pillText.textContent = 'Sin conexión';
-            if (fallosConexion >= MAX_FALLOS_VISIBLES) {
-                placeholder.classList.remove('hidden');
-                placeholderText.textContent = 'No se pudo conectar con el servidor de Python (¿sigue corriendo?)';
-            } else {
-                placeholder.classList.remove('hidden');
-                placeholderText.textContent = 'Conectando con el servidor…';
-            }
+            placeholder.classList.remove('hidden');
+            placeholderText.textContent = fallosConexion >= 8
+                ? 'Esperando al servidor IA Python (http://localhost:5000)…'
+                : 'Conectando con el motor de visión IA…';
         }
     }
 
     function iniciar() {
-        document.getElementById('video').src = `${SERVIDOR_PYTHON}/video`;
+        document.getElementById('video').src = `${SERVIDOR_PYTHON}/video?stream=1&t=${Date.now()}`;
         fallosConexion = 0;
-        document.getElementById('placeholderText').textContent = 'Conectando con el servidor…';
+        document.getElementById('placeholderText').textContent = 'Conectando con el motor de visión IA…';
         if (intervaloConsulta) clearInterval(intervaloConsulta);
-        intervaloConsulta = setInterval(consultarLetra, INTERVALO_MS);
-        consultarLetra();
+        intervaloConsulta = setInterval(consultarIA, INTERVALO_MS);
+        consultarIA();
     }
 
     function detener() {
         document.getElementById('video').src = '';
         if (intervaloConsulta) clearInterval(intervaloConsulta);
-        const pill = document.getElementById('statusPill');
-        pill.classList.remove('active');
+        document.getElementById('statusPill').classList.remove('active');
         document.getElementById('statusText').textContent = 'Apagada';
         document.getElementById('placeholder').classList.remove('hidden');
         document.getElementById('placeholderText').textContent = 'Presiona Reiniciar para activar';
-        setLetra('', 0);
+        setDeteccion('', '', 0);
     }
 
+    // Selector de modo (Auto / Solo Palabras / Solo Letras)
+    document.getElementById('modoTabs').addEventListener('click', async (e) => {
+        const btn = e.target.closest('.modo-btn');
+        if (!btn) return;
+        const modo = btn.dataset.modo;
+        document.querySelectorAll('.modo-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        try {
+            await fetch(`${SERVIDOR_PYTHON}/ia/modo`, {
+                method: 'POST',
+                body: new URLSearchParams({ modo })
+            });
+            mostrarToast(`⚙️ Modo cambiado a: ${btn.textContent.trim()}`);
+        } catch (err) {}
+    });
+
+    // Chips rápidos de palabras a entrenar
+    document.getElementById('suggestedChips').addEventListener('click', (e) => {
+        const chip = e.target.closest('.word-chip');
+        if (!chip) return;
+        const inp = document.getElementById('trainWordInput');
+        inp.value = chip.dataset.w;
+        inp.focus();
+    });
+
+    // Iniciar grabación de nueva palabra LSC
+    document.getElementById('btnStartRecord').addEventListener('click', async () => {
+        const palabra = (document.getElementById('trainWordInput').value || '').trim();
+        if (!palabra) {
+            mostrarToast('⚠️ Escribe o elige una palabra primero');
+            document.getElementById('trainWordInput').focus();
+            return;
+        }
+        try {
+            const resp = await fetch(`${SERVIDOR_PYTHON}/ia/entrenar/iniciar`, {
+                method: 'POST',
+                body: new URLSearchParams({ palabra, muestras: '35' })
+            });
+            const data = await resp.json();
+            if (!data.ok) mostrarToast('⚠️ ' + (data.error || 'Error al iniciar grabación'));
+        } catch (err) {
+            mostrarToast('⚠️ No hay conexión con el servidor IA Python');
+        }
+    });
+
+    document.getElementById('btnCancelRecord').addEventListener('click', async () => {
+        try {
+            await fetch(`${SERVIDOR_PYTHON}/ia/entrenar/cancelar`, { method: 'POST' });
+        } catch (e) {}
+    });
+
     window.addEventListener('load', () => {
-        setTimeout(iniciar, 300);
+        setTimeout(iniciar, 250);
     });
 </script>
 

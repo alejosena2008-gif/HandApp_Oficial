@@ -77,10 +77,11 @@ public class AdminController {
 
     @PostMapping("/usuarios/nuevo")
     public String crearUsuario(@ModelAttribute("usuarioForm") UsuarioFormDTO form,
+                                @RequestParam(value = "foto", required = false) org.springframework.web.multipart.MultipartFile foto,
                                 RedirectAttributes redirectAttributes,
                                 Model model) {
         try {
-            usuarioService.crearDesdeAdmin(form);
+            usuarioService.crearDesdeAdmin(form, foto);
             redirectAttributes.addFlashAttribute("mensaje", "Usuario creado correctamente.");
             return "redirect:/admin/panel";
         } catch (IllegalStateException e) {
@@ -92,7 +93,7 @@ public class AdminController {
         }
     }
 
-    // ── Editar usuario ──
+    // ── Editar rol y foto de usuario ──
 
     @GetMapping("/usuarios/{id}/editar")
     public String mostrarFormularioEditar(@PathVariable Long id, Model model) {
@@ -104,6 +105,7 @@ public class AdminController {
         form.setNombre(usuario.getNombre());
         form.setCorreo(usuario.getCorreo());
         form.setRol(usuario.getRol());
+        form.setFotoUrl(usuario.getFotoUrl());
 
         model.addAttribute("usuarioForm", form);
         model.addAttribute("esNuevo", false);
@@ -114,20 +116,45 @@ public class AdminController {
 
     @PostMapping("/usuarios/{id}/editar")
     public String actualizarUsuario(@PathVariable Long id,
-                                     @ModelAttribute("usuarioForm") UsuarioFormDTO form,
+                                     @RequestParam("rol") Usuario.Rol rol,
+                                     @RequestParam(value = "foto", required = false) org.springframework.web.multipart.MultipartFile foto,
                                      RedirectAttributes redirectAttributes,
                                      Model model) {
         try {
-            usuarioService.actualizar(id, form);
-            redirectAttributes.addFlashAttribute("mensaje", "Usuario actualizado correctamente.");
+            usuarioService.actualizarRolYFoto(id, rol, foto);
+            redirectAttributes.addFlashAttribute("mensaje", "✅ Rol y foto del usuario actualizados correctamente.");
             return "redirect:/admin/panel";
         } catch (IllegalStateException | IllegalArgumentException e) {
+            Usuario usuario = usuarioRepository.findById(id).orElse(null);
+            UsuarioFormDTO form = new UsuarioFormDTO();
+            if (usuario != null) {
+                form.setId(usuario.getId());
+                form.setNombre(usuario.getNombre());
+                form.setCorreo(usuario.getCorreo());
+                form.setRol(rol != null ? rol : usuario.getRol());
+                form.setFotoUrl(usuario.getFotoUrl());
+            }
+            model.addAttribute("usuarioForm", form);
             model.addAttribute("error", e.getMessage());
             model.addAttribute("esNuevo", false);
             model.addAttribute("roles", Usuario.Rol.values());
             agregarDatosAdminLogueado(model);
             return "admin/usuario-form";
         }
+    }
+
+    @PostMapping("/perfil/foto")
+    public String actualizarFotoAdmin(@RequestParam("foto") org.springframework.web.multipart.MultipartFile foto,
+                                      RedirectAttributes redirectAttributes) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        Usuario admin = usuarioRepository.findByCorreo(auth.getName()).orElse(null);
+        try {
+            usuarioService.actualizarFotoPropia(admin, foto);
+            redirectAttributes.addFlashAttribute("mensaje", "✅ Tu foto de perfil fue actualizada.");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", "⚠️ " + e.getMessage());
+        }
+        return "redirect:/admin/panel";
     }
 
     // ── Eliminar usuario ──
@@ -247,6 +274,11 @@ public class AdminController {
             fila.setNombre(usuario.getNombre());
             fila.setCorreo(usuario.getCorreo());
             fila.setRol(usuario.getRol());
+            fila.setFotoUrl(usuario.getFotoUrl());
+            fila.setRachaActual(progresoEstudianteService.obtenerRachaVigente(usuario));
+            fila.setRachaMaxima(usuario.getRachaMaxima());
+            fila.setXpTotal(usuario.getXpTotal());
+            fila.setUltimaFechaRacha(usuario.getUltimaFechaRacha());
 
             List<ProgresoLeccionDTO> progresos = new ArrayList<>();
             if (usuario.getRol() == Usuario.Rol.ESTUDIANTE) {
@@ -292,6 +324,7 @@ public class AdminController {
             model.addAttribute("nombreAdmin", admin.getNombre());
             model.addAttribute("inicialAdmin", admin.getNombre().substring(0, 1).toUpperCase());
             model.addAttribute("correoAdmin", admin.getCorreo());
+            model.addAttribute("fotoAdmin", admin.getFotoUrl());
         });
     }
 }

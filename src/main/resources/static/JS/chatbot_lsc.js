@@ -48,8 +48,9 @@
     style.textContent = `
       #ha-gemini-chatbot-root {
         position: fixed;
-        bottom: 84px;
-        right: 22px;
+        bottom: 22px;
+        left: 22px;
+        right: auto;
         z-index: 99995;
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       }
@@ -81,10 +82,11 @@
       }
       .ha-chat-window {
         position: fixed;
-        bottom: 145px;
-        right: 22px;
+        bottom: 84px;
+        left: 22px;
+        right: auto;
         width: min(400px, calc(100vw - 32px));
-        height: min(560px, calc(100vh - 175px));
+        height: min(560px, calc(100vh - 120px));
         background: #131624;
         color: #f1f5f9;
         border: 1px solid rgba(139, 92, 246, 0.4);

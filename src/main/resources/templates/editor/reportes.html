@@ -3,85 +3,185 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HandApp — Reportes del Editor</title>
-    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+    <title>HandApp — Reportes Estadísticos del Editor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
     <link rel="icon" type="image/png" th:href="@{/IMG/manos.png}">
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
         :root {
-            --bg:        #0a0a0f;
-            --bg2:       #12121a;
-            --bg3:       #1a1a26;
-            --border:    rgba(255,255,255,0.07);
-            --accent:    #34d399;
-            --accent2:   #6ee7b7;
-            --accent-glow: rgba(52,211,153,0.25);
-            --track:     #22222f;
-            --text:      #f0eeff;
-            --text-muted:#8b87a8;
-            --radius:    16px;
-            --radius-sm: 8px;
+            --bg:          #dff4f0;
+            --bg2:         #ffffff;
+            --bg3:         #f0fdfa;
+            --border:      rgba(99, 102, 241, 0.22);
+            --accent:      #6366f1;
+            --accent2:     #2eddcf;
+            --accent-glow: rgba(46, 221, 207, 0.25);
+            --track:       #cbd5e1;
+            --text:        #1e293b;
+            --text-muted:  #475569;
+            --radius:      18px;
+            --radius-sm:   10px;
+
+            /* Variables adaptativas para Modo Claro */
+            --rep-banner-bg: linear-gradient(135deg, rgba(99, 102, 241, 0.14) 0%, #ffffff 55%, rgba(46, 221, 207, 0.22) 100%);
+            --rep-banner-shadow: 0 14px 36px rgba(79, 70, 229, 0.12), 0 0 20px rgba(46, 221, 207, 0.14);
+            --rep-title-grad: linear-gradient(90deg, #312e81, #4f46e5, #0f766e);
+            --rep-heading: #1e1b4b;
+            --rep-aqua-text: #0f766e;
+            --rep-purple-text: #4338ca;
+            --rep-back-bg: #ffffff;
+            --rep-back-color: #4338ca;
+            --rep-card-shadow: 0 10px 28px rgba(79, 70, 229, 0.08);
+            --rep-divider: rgba(99, 102, 241, 0.14);
+        }
+
+        html[data-theme="dark"] {
+            --track: #22253a;
+            --rep-banner-bg: linear-gradient(135deg, rgba(99, 102, 241, 0.22) 0%, rgba(18, 20, 34, 0.96) 55%, rgba(46, 221, 207, 0.18) 100%);
+            --rep-banner-shadow: 0 18px 45px rgba(0, 0, 0, 0.45), 0 0 28px rgba(99, 102, 241, 0.18);
+            --rep-title-grad: linear-gradient(90deg, #ffffff, #a78bfa, #2eddcf);
+            --rep-heading: #f8fafc;
+            --rep-aqua-text: #2eddcf;
+            --rep-purple-text: #a78bfa;
+            --rep-back-bg: rgba(18, 20, 34, 0.85);
+            --rep-back-color: #2eddcf;
+            --rep-card-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+            --rep-divider: rgba(255, 255, 255, 0.08);
         }
 
         body {
             font-family: 'DM Sans', sans-serif;
-            background: var(--bg);
+            background:
+                radial-gradient(circle at 10% 10%, rgba(99, 102, 241, 0.12), transparent 40%),
+                radial-gradient(circle at 90% 15%, rgba(46, 221, 207, 0.14), transparent 42%),
+                var(--bg);
             color: var(--text);
             min-height: 100vh;
-            padding: 32px 28px;
+            padding: 32px 28px 60px;
         }
 
-        .top {
+        .brand-banner {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 28px;
-            gap: 16px;
             flex-wrap: wrap;
+            gap: 18px;
+            background: var(--rep-banner-bg);
+            border: 1px solid rgba(46, 221, 207, 0.45);
+            box-shadow: var(--rep-banner-shadow);
+            border-radius: 22px;
+            padding: 20px 26px;
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+        .brand-banner::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent), #8b5cf6, var(--accent2));
+        }
+        .brand-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .brand-logo-box {
+            height: 54px;
+            border-radius: 16px;
+            background: transparent;
+            padding: 0;
+            box-shadow: 0 8px 22px rgba(46, 221, 207, 0.25);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+        }
+        .brand-logo-inner {
+            height: 100%;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .brand-logo-inner img {
+            height: 54px;
+            width: auto;
+            display: block;
+            object-fit: contain;
+        }
+        .brand-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--rep-aqua-text);
+            background: rgba(13, 148, 136, 0.14);
+            border: 1px solid rgba(13, 148, 136, 0.32);
+            padding: 3px 10px;
+            border-radius: 999px;
+            margin-bottom: 5px;
         }
         .top-title {
             font-family: 'Syne', sans-serif;
             font-weight: 800;
-            font-size: 1.4rem;
+            font-size: 1.5rem;
+            background: var(--rep-title-grad);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
         .top-sub {
             color: var(--text-muted);
-            font-size: .85rem;
-            margin-top: 4px;
+            font-size: .86rem;
+            margin-top: 3px;
+            font-weight: 500;
         }
         .back-link {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            padding: 8px 16px;
+            gap: 8px;
+            padding: 10px 18px;
             border-radius: var(--radius-sm);
-            border: 1px solid var(--border);
-            background: var(--bg2);
-            color: var(--text-muted);
-            font-size: .82rem;
+            border: 1px solid rgba(13, 148, 136, 0.35);
+            background: var(--rep-back-bg);
+            color: var(--rep-back-color);
+            font-weight: 700;
+            font-size: .84rem;
             text-decoration: none;
             transition: all .2s;
         }
-        .back-link:hover { color: var(--text); border-color: var(--accent); }
+        .back-link:hover {
+            background: linear-gradient(135deg, var(--accent), #14b8a6);
+            color: #fff;
+            border-color: transparent;
+            transform: translateY(-2px);
+        }
 
         .privacy-note {
             display: flex;
             align-items: center;
             gap: 10px;
-            background: rgba(52,211,153,.08);
-            border: 1px solid rgba(52,211,153,.25);
-            color: var(--accent2);
-            padding: 12px 16px;
+            background: linear-gradient(90deg, rgba(99, 102, 241, 0.12), rgba(46, 221, 207, 0.16));
+            border: 1px solid rgba(13, 148, 136, 0.32);
+            color: var(--rep-aqua-text);
+            padding: 13px 18px;
             border-radius: var(--radius-sm);
-            font-size: .8rem;
-            margin-bottom: 28px;
+            font-size: .83rem;
+            font-weight: 700;
+            margin-bottom: 26px;
         }
 
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-            gap: 20px;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 22px;
         }
 
         .card {
@@ -93,45 +193,65 @@
             flex-direction: column;
             align-items: center;
             gap: 16px;
-            transition: border-color .2s, transform .2s;
+            transition: border-color .2s, transform .2s, box-shadow .2s;
+            box-shadow: var(--rep-card-shadow);
+            position: relative;
+            overflow: hidden;
         }
-        .card:hover { border-color: var(--accent); transform: translateY(-3px); }
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+        }
+        .card:hover {
+            border-color: var(--accent2);
+            transform: translateY(-4px);
+            box-shadow: 0 18px 40px rgba(46, 221, 207, 0.18);
+        }
 
         .card-title {
             font-family: 'Syne', sans-serif;
-            font-weight: 700;
-            font-size: .95rem;
+            font-weight: 800;
+            font-size: 1rem;
             text-align: center;
+            color: var(--rep-heading);
         }
 
-        /* ── Donut ── */
+        /* ── Donut Morado & Aguamarina ── */
         .donut {
             position: relative;
-            width: 128px;
-            height: 128px;
+            width: 132px;
+            height: 132px;
             border-radius: 50%;
             display: grid;
             place-items: center;
+            box-shadow: 0 0 24px rgba(99, 102, 241, 0.22);
         }
         .donut-hole {
-            width: 96px;
-            height: 96px;
+            width: 98px;
+            height: 98px;
             background: var(--bg2);
             border-radius: 50%;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
+            border: 1px solid rgba(46, 221, 207, 0.25);
         }
         .donut-pct {
             font-family: 'Syne', sans-serif;
-            font-size: 1.3rem;
+            font-size: 1.35rem;
             font-weight: 800;
-            color: var(--accent2);
+            color: var(--rep-aqua-text);
         }
         .donut-label {
-            font-size: .62rem;
-            color: var(--text-muted);
+            font-size: .64rem;
+            color: var(--rep-purple-text);
+            font-weight: 800;
             text-transform: uppercase;
             letter-spacing: .05em;
             margin-top: 2px;
@@ -142,8 +262,9 @@
         .score-head {
             display: flex;
             justify-content: space-between;
-            font-size: .72rem;
+            font-size: .75rem;
             color: var(--text-muted);
+            font-weight: 600;
             margin-bottom: 6px;
         }
         .score-track {
@@ -161,32 +282,43 @@
             transition: width .8s ease;
         }
         .score-empty {
-            font-size: .72rem;
+            font-size: .75rem;
             color: var(--text-muted);
             font-style: italic;
         }
 
         .card-footer {
-            font-size: .72rem;
+            font-size: .76rem;
             color: var(--text-muted);
             text-align: center;
+            padding-top: 8px;
+            border-top: 1px solid var(--rep-divider);
+            width: 100%;
         }
-        .card-footer strong { color: var(--text); }
+        .card-footer strong { color: var(--rep-aqua-text); }
     </style>
     <th:block th:replace="~{fragments/tema :: assets}"></th:block>
 </head>
 <body>
 
-    <div class="top">
-        <div>
-            <div class="top-title">Reportes de rendimiento</div>
-            <div class="top-sub">Datos agregados por lección — sin nombres ni correos de estudiantes</div>
+    <header class="brand-banner">
+        <div class="brand-left">
+            <div class="brand-logo-box">
+                <div class="brand-logo-inner">
+                    <img th:src="@{/IMG/logo_handapp.png}" src="/IMG/logo_handapp.png" alt="Logo HandApp">
+                </div>
+            </div>
+            <div>
+                <span class="brand-tag">🤟 HandApp · Analítica Pedagógica LSC</span>
+                <div class="top-title">Reportes de Rendimiento por Lección</div>
+                <div class="top-sub">Porcentaje de completado y calificación promedio agregada en cada módulo LSC</div>
+            </div>
         </div>
-        <a th:href="@{/editor/panel}" class="back-link">← Volver al panel</a>
-    </div>
+        <a th:href="@{/editor/panel}" href="/editor/panel" class="back-link">← Volver al Panel Editor</a>
+    </header>
 
     <div class="privacy-note">
-        🔒 Este reporte solo muestra porcentajes y promedios agregados. Nunca incluye información personal de los estudiantes.
+        🔒 Este reporte muestra indicadores estadísticos agregados por lección (porcentaje de completado y promedio de puntaje) protegiendo la privacidad de los estudiantes.
     </div>
 
     <div class="grid">
@@ -194,7 +326,7 @@
             <div class="card-title" th:text="${item.titulo}">Lección</div>
 
             <div class="donut"
-                 th:style="'background: conic-gradient(var(--accent) ' + ${item.pctCompletado} + '%, var(--track) 0)'">
+                 th:style="'background: conic-gradient(var(--accent2) ' + ${item.pctCompletado} + '%, var(--track) 0)'">
                 <div class="donut-hole">
                     <span class="donut-pct" th:text="${item.pctCompletado} + '%'">0%</span>
                     <span class="donut-label">Completado</span>

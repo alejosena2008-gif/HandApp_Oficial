@@ -3,106 +3,473 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HandApp — Reportes de Usuarios</title>
-    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+    <title>HandApp — Reportes Estadísticos de Usuarios</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
     <link rel="icon" type="image/png" th:href="@{/IMG/manos.png}">
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         :root {
-            --bg: #0a0a0f; --bg2: #12121a; --bg3: #1a1a26;
-            --border: rgba(255,255,255,0.07);
-            --accent: #7c6cfc; --accent2: #a78bfa;
-            --text: #f0eeff; --text-muted: #8b87a8;
-            --success: #34d399; --warning: #fbbf24;
-            --radius: 16px; --radius-sm: 8px;
+            --bg: #dff4f0;
+            --bg2: #ffffff;
+            --bg3: #f0fdfa;
+            --border: rgba(99, 102, 241, 0.22);
+            --purple: #6366f1;
+            --purple-bright: #8b5cf6;
+            --purple-light: #4338ca;
+            --aqua: #2eddcf;
+            --aqua-dark: #0d9488;
+            --text: #1e293b;
+            --text-muted: #475569;
+            --success: #0d9488;
+            --warning: #b45309;
+            --radius: 18px;
+            --radius-sm: 10px;
+
+            /* Variables adaptativas para Modo Claro (por defecto) */
+            --rep-banner-bg: linear-gradient(135deg, rgba(99, 102, 241, 0.14) 0%, #ffffff 55%, rgba(46, 221, 207, 0.22) 100%);
+            --rep-banner-shadow: 0 14px 36px rgba(79, 70, 229, 0.12), 0 0 20px rgba(46, 221, 207, 0.14);
+            --rep-title-grad: linear-gradient(90deg, #312e81, #4f46e5, #0f766e);
+            --rep-heading: #1e1b4b;
+            --rep-aqua-text: #0f766e;
+            --rep-purple-text: #4338ca;
+            --rep-back-bg: #ffffff;
+            --rep-back-color: #4338ca;
+            --rep-thead-bg: linear-gradient(90deg, #4f46e5, #6366f1 65%, #0d9488);
+            --rep-thead-color: #ffffff;
+            --rep-row-border: rgba(99, 102, 241, 0.12);
+            --rep-surface-shadow: 0 10px 28px rgba(79, 70, 229, 0.08);
+            --rep-pill-bg: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(46, 221, 207, 0.22));
+            --rep-pill-border: rgba(13, 148, 136, 0.35);
+            --rep-done-bg: rgba(13, 148, 136, 0.14);
         }
-        body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 32px 28px; }
-        .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; gap: 16px; flex-wrap: wrap; }
-        .top-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.4rem; }
-        .top-sub { color: var(--text-muted); font-size: .85rem; margin-top: 4px; }
-        .back-link { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg2); color: var(--text-muted); font-size: .82rem; text-decoration: none; transition: all .2s; }
-        .back-link:hover { color: var(--text); border-color: var(--accent); }
-        .filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 24px; }
+
+        html[data-theme="dark"] {
+            --purple-light: #a78bfa;
+            --warning: #fbbf24;
+            --rep-banner-bg: linear-gradient(135deg, rgba(99, 102, 241, 0.22) 0%, rgba(18, 20, 34, 0.96) 55%, rgba(46, 221, 207, 0.16) 100%);
+            --rep-banner-shadow: 0 18px 45px rgba(0, 0, 0, 0.45), 0 0 28px rgba(99, 102, 241, 0.18);
+            --rep-title-grad: linear-gradient(90deg, #ffffff, #a78bfa, #2eddcf);
+            --rep-heading: #f8fafc;
+            --rep-aqua-text: #2eddcf;
+            --rep-purple-text: #c4b5fd;
+            --rep-back-bg: rgba(18, 20, 34, 0.85);
+            --rep-back-color: #2eddcf;
+            --rep-thead-bg: linear-gradient(90deg, rgba(99, 102, 241, 0.32), rgba(46, 221, 207, 0.20));
+            --rep-thead-color: #2eddcf;
+            --rep-row-border: rgba(255, 255, 255, 0.07);
+            --rep-surface-shadow: 0 18px 45px rgba(0, 0, 0, 0.4);
+            --rep-pill-bg: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(46, 221, 207, 0.2));
+            --rep-pill-border: rgba(46, 221, 207, 0.4);
+            --rep-done-bg: rgba(46, 221, 207, 0.14);
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background:
+                radial-gradient(circle at 12% 10%, rgba(99, 102, 241, 0.12), transparent 40%),
+                radial-gradient(circle at 88% 15%, rgba(46, 221, 207, 0.14), transparent 42%),
+                var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 32px 28px 60px;
+        }
+
+        /* ── Cabecera Institucional con Logo, Morado y Aguamarina ── */
+        .brand-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 18px;
+            background: var(--rep-banner-bg);
+            border: 1px solid rgba(46, 221, 207, 0.45);
+            box-shadow: var(--rep-banner-shadow);
+            border-radius: 22px;
+            padding: 20px 26px;
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+        .brand-banner::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--purple), var(--purple-bright), var(--aqua));
+        }
+        .brand-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .brand-logo-box {
+            height: 54px;
+            border-radius: 16px;
+            background: transparent;
+            padding: 0;
+            box-shadow: 0 8px 22px rgba(46, 221, 207, 0.25);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+        }
+        .brand-logo-inner {
+            height: 100%;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .brand-logo-inner img {
+            height: 54px;
+            width: auto;
+            display: block;
+            object-fit: contain;
+        }
+        .brand-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--rep-aqua-text);
+            background: var(--rep-done-bg);
+            border: 1px solid var(--rep-pill-border);
+            padding: 3px 10px;
+            border-radius: 999px;
+            margin-bottom: 5px;
+        }
+        .top-title {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1.5rem;
+            background: var(--rep-title-grad);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .top-sub {
+            color: var(--text-muted);
+            font-size: 0.86rem;
+            margin-top: 3px;
+            font-weight: 500;
+        }
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--rep-pill-border);
+            background: var(--rep-back-bg);
+            color: var(--rep-back-color);
+            font-weight: 700;
+            font-size: 0.84rem;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .back-link:hover {
+            background: linear-gradient(135deg, var(--purple), var(--aqua-dark));
+            color: #fff;
+            border-color: transparent;
+            transform: translateY(-2px);
+        }
+
+        /* ── Barra de Filtros Multicriterio ── */
+        .filtros {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            gap: 16px;
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px 22px;
+            margin-bottom: 18px;
+            box-shadow: var(--rep-surface-shadow);
+        }
         .filtro-campo { display: flex; flex-direction: column; gap: 6px; }
-        .filtro-campo label { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); font-weight: 600; }
-        .filtro-campo select, .filtro-campo input { background: var(--bg3); border: 1px solid var(--border); color: var(--text); padding: 9px 12px; border-radius: var(--radius-sm); font-family: inherit; font-size: .85rem; min-width: 200px; }
-        .filtro-btn { background: var(--accent); color: #fff; border: none; padding: 10px 20px; border-radius: var(--radius-sm); font-weight: 700; font-size: .85rem; cursor: pointer; }
-        .filtro-limpiar { color: var(--text-muted); font-size: .82rem; text-decoration: none; padding: 10px 6px; }
-        .filtro-limpiar:hover { color: var(--text); }
-        .tabla-wrap { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+        .filtro-campo label {
+            font-size: 0.73rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--rep-purple-text);
+            font-weight: 800;
+        }
+        .filtro-campo select, .filtro-campo input {
+            background: var(--bg3);
+            border: 1px solid rgba(124, 108, 252, 0.3);
+            color: var(--text);
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 0.86rem;
+            min-width: 220px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .filtro-campo select:focus, .filtro-campo input:focus {
+            border-color: var(--aqua);
+            box-shadow: 0 0 0 3px rgba(46, 221, 207, 0.15);
+        }
+        .filtro-btn {
+            background: linear-gradient(135deg, var(--purple), var(--aqua-dark));
+            color: #fff;
+            border: none;
+            padding: 10px 22px;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            font-size: 0.86rem;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(99, 102, 241, 0.35);
+            transition: all 0.2s;
+        }
+        .filtro-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 22px rgba(46, 221, 207, 0.4);
+        }
+        .filtro-limpiar {
+            color: var(--text-muted);
+            font-size: 0.83rem;
+            text-decoration: none;
+            padding: 10px 8px;
+            font-weight: 600;
+        }
+        .filtro-limpiar:hover { color: var(--aqua); }
+
+        /* ── Botones de Exportación (PDF, Excel, Word) con Morado y Aguamarina ── */
+        .export-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .export-btns {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn-export {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 12px;
+            border: 1px solid rgba(124, 108, 252, 0.35);
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.16), rgba(46, 221, 207, 0.1));
+            color: var(--text);
+            font-size: 0.84rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .btn-export:hover {
+            border-color: var(--aqua);
+            background: linear-gradient(135deg, var(--purple), var(--aqua-dark));
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(46, 221, 207, 0.25);
+        }
+        .btn-export-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--aqua);
+            box-shadow: 0 0 8px var(--aqua);
+        }
+
+        /* ── Tabla Estilizada Morado & Aguamarina ── */
+        .tabla-wrap {
+            background: var(--bg2);
+            border: 1px solid rgba(99, 102, 241, 0.28);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--rep-surface-shadow);
+        }
         table { width: 100%; border-collapse: collapse; }
-        thead th { text-align: left; font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); padding: 14px 18px; border-bottom: 1px solid var(--border); }
-        tbody td { padding: 16px 18px; border-bottom: 1px solid var(--border); vertical-align: top; }
+        thead {
+            background: var(--rep-thead-bg);
+            border-bottom: 2px solid var(--aqua);
+        }
+        thead th {
+            text-align: left;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--rep-thead-color);
+            font-weight: 800;
+            padding: 15px 18px;
+        }
+        tbody tr {
+            transition: background 0.15s;
+        }
+        tbody tr:nth-child(even) {
+            background: rgba(99, 102, 241, 0.05);
+        }
+        tbody tr:hover {
+            background: rgba(46, 221, 207, 0.10);
+        }
+        tbody td {
+            padding: 16px 18px;
+            border-bottom: 1px solid var(--rep-row-border);
+            vertical-align: top;
+        }
         tbody tr:last-child td { border-bottom: none; }
-        .usuario-nombre { font-weight: 700; }
-        .usuario-correo { color: var(--text-muted); font-size: .82rem; }
-        .rol-pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .7rem; font-weight: 700; text-transform: uppercase; background: rgba(124,108,252,.15); color: var(--accent2); }
-        .resumen-num { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem; }
-        .resumen-label { color: var(--text-muted); font-size: .75rem; }
-        .progreso-lista { display: flex; flex-direction: column; gap: 6px; max-width: 360px; }
-        .progreso-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: .8rem; padding: 6px 10px; background: var(--bg3); border-radius: var(--radius-sm); }
-        .progreso-item .titulo { color: var(--text); }
-        .estado-completado { color: var(--success); font-weight: 700; }
+        .usuario-cell { display: flex; align-items: center; gap: 12px; }
+        .usuario-avatar {
+            width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+            background: linear-gradient(135deg, var(--purple), var(--aqua-dark));
+            color: #fff; font-weight: 800; font-size: 0.92rem;
+            display: grid; place-items: center; overflow: hidden;
+            border: 2px solid var(--rep-pill-border);
+        }
+        .usuario-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .usuario-nombre { font-weight: 700; color: var(--rep-heading); font-size: 0.94rem; }
+        .usuario-correo { color: var(--text-muted); font-size: 0.82rem; margin-top: 2px; }
+        .racha-box { display: flex; flex-direction: column; gap: 4px; }
+        .racha-badge {
+            display: inline-flex; align-items: center; gap: 5px; width: fit-content;
+            padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 800;
+            background: rgba(249, 115, 22, 0.14); color: #ea580c;
+            border: 1px solid rgba(249, 115, 22, 0.35);
+        }
+        html[data-theme="dark"] .racha-badge { color: #fb923c; background: rgba(249, 115, 22, 0.18); }
+        .racha-meta { font-size: 0.76rem; color: var(--text-muted); font-weight: 600; }
+        .xp-pill {
+            display: inline-flex; align-items: center; gap: 4px; width: fit-content;
+            padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 800;
+            background: var(--rep-pill-bg); color: var(--rep-purple-text);
+            border: 1px solid var(--rep-pill-border);
+        }
+        .rol-pill {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            background: var(--rep-pill-bg);
+            border: 1px solid var(--rep-pill-border);
+            color: var(--rep-purple-text);
+        }
+        .resumen-num {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1.12rem;
+            color: var(--rep-aqua-text);
+        }
+        .resumen-label { color: var(--rep-purple-text); font-size: 0.78rem; font-weight: 700; margin-top: 2px; }
+        .progreso-lista { display: flex; flex-direction: column; gap: 6px; max-width: 380px; }
+        .progreso-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 0.8rem;
+            padding: 7px 12px;
+            background: var(--bg3);
+            border-left: 3px solid var(--purple);
+            border-radius: var(--radius-sm);
+        }
+        .progreso-item .titulo { color: var(--text); font-weight: 600; }
+        .estado-completado {
+            color: var(--rep-aqua-text);
+            font-weight: 800;
+            background: var(--rep-done-bg);
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
         .estado-progreso { color: var(--warning); font-weight: 700; }
         .estado-sin { color: var(--text-muted); }
-        .sin-datos { color: var(--text-muted); font-size: .82rem; font-style: italic; }
+        .sin-datos { color: var(--text-muted); font-size: 0.82rem; font-style: italic; }
     </style>
     <th:block th:replace="~{fragments/tema :: assets}"></th:block>
 </head>
 <body>
 
-    <div class="top">
-        <div>
-            <div class="top-title">Reporte de usuarios</div>
-            <div class="top-sub">Nombre, correo y progreso/puntuación en lecciones de cada estudiante</div>
+    <header class="brand-banner">
+        <div class="brand-left">
+            <div class="brand-logo-box">
+                <div class="brand-logo-inner">
+                    <img th:src="@{/IMG/logo_handapp.png}" src="/IMG/logo_handapp.png" alt="Logo HandApp">
+                </div>
+            </div>
+            <div>
+                <span class="brand-tag">🤟 HandApp · Analítica Institucional LSC</span>
+                <div class="top-title">Reporte Estadístico de Usuarios y Progreso</div>
+                <div class="top-sub">Filtros multicriterio configurables y exportación con identidad visual (PDF, Excel y Word)</div>
+            </div>
         </div>
-        <a th:href="@{/admin/panel}" class="back-link">← Volver al panel</a>
-    </div>
+        <a th:href="@{/admin/panel}" href="/admin/panel" class="back-link">← Volver al Panel Admin</a>
+    </header>
 
     <form class="filtros" method="get" th:action="@{/admin/reportes}">
         <div class="filtro-campo">
-            <label for="busqueda">Buscar por nombre o correo</label>
-            <input type="text" id="busqueda" name="busqueda" th:value="${busqueda}" placeholder="ej. Neider o alejo@gmail.com">
+            <label for="busqueda">🔍 Buscar por nombre o correo</label>
+            <input type="text" id="busqueda" name="busqueda" th:value="${busqueda}" placeholder="ej. Juliana o @soy.sena.edu.co">
         </div>
         <div class="filtro-campo">
-            <label for="rol">Rol</label>
+            <label for="rol">🏷️ Filtrar por Rol</label>
             <select id="rol" name="rol">
                 <option value="">Todos</option>
                 <option th:each="r : ${roles}" th:value="${r}" th:text="${r}"
                         th:selected="${rolSeleccionado != null and rolSeleccionado == r}"></option>
             </select>
         </div>
-                <button type="submit" class="filtro-btn">Filtrar</button>
-        <a th:href="@{/admin/reportes}" class="filtro-limpiar">Limpiar filtros</a>
+        <button type="submit" class="filtro-btn">Aplicar Filtro Multicriterio</button>
+        <a th:href="@{/admin/reportes}" href="/admin/reportes" class="filtro-limpiar">Limpiar filtros</a>
     </form>
 
-    <div style="display:flex; gap:10px; margin-bottom: 16px;">
-        <a th:href="@{/admin/reportes/exportar/pdf(busqueda=${busqueda}, rol=${rolSeleccionado})}"
-           style="display:inline-flex; align-items:center; gap:6px; padding:9px 16px; border-radius:8px; border:1px solid var(--border); background:var(--bg2); color:var(--text); font-size:.82rem; text-decoration:none;">
-            Exportar a PDF
-        </a>
-        <a th:href="@{/admin/reportes/exportar/excel(busqueda=${busqueda}, rol=${rolSeleccionado})}"
-           style="display:inline-flex; align-items:center; gap:6px; padding:9px 16px; border-radius:8px; border:1px solid var(--border); background:var(--bg2); color:var(--text); font-size:.82rem; text-decoration:none;">
-            Exportar a Excel
-        </a>
-        <a th:href="@{/admin/reportes/exportar/word(busqueda=${busqueda}, rol=${rolSeleccionado})}"
-           style="display:inline-flex; align-items:center; gap:6px; padding:9px 16px; border-radius:8px; border:1px solid var(--border); background:var(--bg2); color:var(--text); font-size:.82rem; text-decoration:none;">
-            Exportar a Word
-        </a>
+    <div class="export-bar">
+        <div class="export-btns">
+            <a th:href="@{/admin/reportes/exportar/pdf(busqueda=${busqueda}, rol=${rolSeleccionado})}" class="btn-export">
+                <span class="btn-export-dot"></span>
+                📕 Exportar a PDF (con Logo)
+            </a>
+            <a th:href="@{/admin/reportes/exportar/excel(busqueda=${busqueda}, rol=${rolSeleccionado})}" class="btn-export">
+                <span class="btn-export-dot"></span>
+                📗 Exportar a Excel (.xlsx)
+            </a>
+            <a th:href="@{/admin/reportes/exportar/word(busqueda=${busqueda}, rol=${rolSeleccionado})}" class="btn-export">
+                <span class="btn-export-dot"></span>
+                📘 Exportar a Word (.docx)
+            </a>
+        </div>
     </div>
 
     <div class="tabla-wrap">
         <table>
             <thead>
-                <tr><th>Usuario</th><th>Rol</th><th>Resumen</th><th>Progreso por lección</th></tr>
+                <tr><th>Usuario</th><th>Rol en HandApp</th><th>Racha y XP</th><th>Resumen Estadístico</th><th>Progreso por Lección LSC</th></tr>
             </thead>
             <tbody>
                 <tr th:each="fila : ${filas}">
                     <td>
-                        <div class="usuario-nombre" th:text="${fila.nombre}">Nombre</div>
-                        <div class="usuario-correo" th:text="${fila.correo}">correo@ejemplo.com</div>
+                        <div class="usuario-cell">
+                            <div class="usuario-avatar">
+                                <img th:if="${fila.fotoUrl != null and !#strings.isEmpty(fila.fotoUrl)}" th:src="${fila.fotoUrl}" alt="Avatar">
+                                <span th:unless="${fila.fotoUrl != null and !#strings.isEmpty(fila.fotoUrl)}" th:text="${#strings.substring(fila.nombre, 0, 1).toUpperCase()}">A</span>
+                            </div>
+                            <div>
+                                <div class="usuario-nombre" th:text="${fila.nombre}">Nombre</div>
+                                <div class="usuario-correo" th:text="${fila.correo}">correo@ejemplo.com</div>
+                            </div>
+                        </div>
                     </td>
                     <td><span class="rol-pill" th:text="${fila.rol}">ESTUDIANTE</span></td>
+                    <td>
+                        <div class="racha-box" th:if="${fila.rol.name() == 'ESTUDIANTE'}">
+                            <span class="racha-badge" th:text="'🔥 ' + ${fila.rachaActual} + ' días'">🔥 0 días</span>
+                            <span class="racha-meta" th:text="'🏆 Récord: ' + ${fila.rachaMaxima} + ' días'">🏆 Récord: 0 días</span>
+                            <span class="xp-pill" th:text="'⭐ ' + ${fila.xpTotal} + ' XP'">⭐ 0 XP</span>
+                        </div>
+                        <span class="sin-datos" th:unless="${fila.rol.name() == 'ESTUDIANTE'}">—</span>
+                    </td>
                     <td>
                         <div th:if="${fila.rol.name() == 'ESTUDIANTE' and fila.progresos != null and !#lists.isEmpty(fila.progresos)}">
                             <div class="resumen-num" th:text="${fila.leccionesCompletadas} + ' completadas'"></div>
@@ -131,7 +498,7 @@
                     </td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(filas)}">
-                    <td colspan="4" class="sin-datos" style="text-align:center; padding: 32px;">No hay usuarios que coincidan con el filtro.</td>
+                    <td colspan="5" class="sin-datos" style="text-align:center; padding: 32px;">No hay usuarios que coincidan con el filtro aplicado.</td>
                 </tr>
             </tbody>
         </table>

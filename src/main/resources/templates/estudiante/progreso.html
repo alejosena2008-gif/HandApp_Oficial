@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Progreso en Forma de Rachas — HandApp LSC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" th:href="@{/IMG/manos.png}" />
+  <th:block th:replace="~{fragments/tema :: assets}"></th:block>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --pr-bg: #eef7f6;
+      --pr-card: #ffffff;
+      --pr-surface: #f5f3ff;
+      --pr-border: rgba(99, 102, 241, 0.22);
+      --pr-text: #1e293b;
+      --pr-heading: #1e1b4b;
+      --pr-muted: #475569;
+      --pr-purple: #6366f1;
+      --pr-purple-dark: #4f46e5;
+      --pr-aqua: #2eddcf;
+      --pr-aqua-dark: #0d9488;
+      --pr-shadow: 0 14px 36px rgba(79, 70, 229, 0.10);
+    }
+    html[data-theme="dark"] {
+      --pr-bg: #0f111c;
+      --pr-card: #171a2b;
+      --pr-surface: #1f2338;
+      --pr-border: rgba(139, 132, 255, 0.28);
+      --pr-text: #e2e8f0;
+      --pr-heading: #f8fafc;
+      --pr-muted: #94a3b8;
+      --pr-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(99, 102, 241, 0.14), transparent 40%),
+        radial-gradient(circle at 88% 12%, rgba(46, 221, 207, 0.16), transparent 42%),
+        var(--pr-bg);
+      color: var(--pr-text);
+      min-height: 100vh;
+      padding: 24px 18px 64px;
+    }
+    .pr-shell { max-width: 1120px; margin: 0 auto; }
+
+    .pr-topbar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;
+      background: var(--pr-card); border: 1px solid var(--pr-border);
+      border-radius: 20px; padding: 14px 22px; margin-bottom: 24px;
+      box-shadow: var(--pr-shadow);
+    }
+    .pr-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .pr-brand img { height: 38px; width: auto; object-fit: contain; }
+    .pr-nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pr-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 9px 15px;
+      border-radius: 12px; text-decoration: none; font-size: 0.85rem; font-weight: 700;
+      color: var(--pr-text); background: var(--pr-surface); border: 1px solid var(--pr-border);
+      transition: all 0.2s;
+    }
+    .pr-pill:hover, .pr-pill.active {
+      background: linear-gradient(135deg, var(--pr-purple), var(--pr-aqua-dark));
+      color: #fff; border-color: transparent; transform: translateY(-2px);
+    }
+
+    /* Hero de Racha */
+    .racha-hero {
+      background: linear-gradient(135deg, #312e81 0%, #6366f1 52%, #0d9488 100%);
+      color: #fff; border-radius: 26px; padding: 30px; margin-bottom: 24px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 22px;
+      box-shadow: 0 20px 50px rgba(79, 70, 229, 0.30);
+    }
+    .racha-hero-left { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .flame-orb {
+      width: 92px; height: 92px; border-radius: 28px;
+      background: linear-gradient(135deg, rgba(251, 146, 60, 0.35), rgba(249, 115, 22, 0.65));
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      display: grid; place-items: center; font-size: 3rem;
+      box-shadow: 0 12px 32px rgba(249, 115, 22, 0.45);
+      animation: pulseOrb 2s infinite ease-in-out;
+    }
+    @keyframes pulseOrb { 0%,100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+    .racha-hero h1 { font-size: 2rem; font-weight: 900; line-height: 1.15; }
+    .racha-hero p { opacity: 0.92; font-size: 0.94rem; margin-top: 6px; max-width: 520px; }
+    .hero-stats { display: flex; gap: 12px; flex-wrap: wrap; }
+    .hero-stat-pill {
+      background: rgba(15, 23, 42, 0.28); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.22); border-radius: 16px;
+      padding: 12px 18px; text-align: center; min-width: 112px;
+    }
+    .hero-stat-pill strong { display: block; font-size: 1.35rem; font-weight: 900; }
+    .hero-stat-pill span { font-size: 0.74rem; opacity: 0.88; font-weight: 600; }
+
+    .section-card {
+      background: var(--pr-card); border: 1px solid var(--pr-border);
+      border-radius: 24px; padding: 24px; margin-bottom: 22px;
+      box-shadow: var(--pr-shadow);
+    }
+    .section-title {
+      font-size: 1.15rem; font-weight: 900; color: var(--pr-heading);
+      margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+
+    /* Calendario Semanal */
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; }
+    @media (max-width: 680px) { .cal-grid { grid-template-columns: repeat(4, 1fr); } }
+    .cal-day {
+      background: var(--pr-surface); border: 1.5px solid var(--pr-border);
+      border-radius: 18px; padding: 14px 10px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      transition: transform 0.2s;
+    }
+    .cal-day.hoy { border-color: var(--pr-aqua-dark); box-shadow: 0 0 0 3px rgba(46, 221, 207, 0.22); }
+    .cal-day.activo {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.16), rgba(46, 221, 207, 0.22));
+      border-color: var(--pr-aqua);
+    }
+    .cal-day-name { font-size: 0.78rem; font-weight: 800; color: var(--pr-muted); text-transform: uppercase; }
+    .cal-day-circle {
+      width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
+      font-size: 1.35rem; font-weight: 900; background: var(--pr-card);
+      border: 1px solid var(--pr-border); color: var(--pr-muted);
+    }
+    .cal-day.activo .cal-day-circle {
+      background: linear-gradient(135deg, #fb923c, #f97316);
+      color: #fff; border-color: transparent;
+      box-shadow: 0 8px 20px rgba(249, 115, 22, 0.35);
+    }
+    .cal-day-xp { font-size: 0.72rem; font-weight: 800; color: var(--pr-aqua-dark); }
+    html[data-theme="dark"] .cal-day-xp { color: var(--pr-aqua); }
+
+    /* Medallas / Hitos de Racha */
+    .badges-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 14px; }
+    .badge-item {
+      border-radius: 18px; padding: 18px 14px; text-align: center;
+      background: var(--pr-surface); border: 1.5px solid var(--pr-border);
+      opacity: 0.58; filter: grayscale(0.5); transition: all 0.2s;
+    }
+    .badge-item.unlocked {
+      opacity: 1; filter: none;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(46, 221, 207, 0.20));
+      border-color: var(--pr-aqua);
+      box-shadow: 0 10px 24px rgba(46, 221, 207, 0.16);
+    }
+    .badge-ico { font-size: 2rem; margin-bottom: 8px; }
+    .badge-name { font-weight: 800; font-size: 0.9rem; color: var(--pr-heading); }
+    .badge-desc { font-size: 0.76rem; color: var(--pr-muted); margin-top: 4px; }
+    .badge-state {
+      display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 999px;
+      font-size: 0.7rem; font-weight: 800; background: var(--pr-card); color: var(--pr-muted);
+    }
+    .badge-item.unlocked .badge-state {
+      background: linear-gradient(135deg, var(--pr-purple), var(--pr-aqua-dark));
+      color: #fff;
+    }
+
+    /* Progreso por lección + Historial */
+    .two-col { display: grid; grid-template-columns: 1.3fr 1fr; gap: 22px; }
+    @media (max-width: 820px) { .two-col { grid-template-columns: 1fr; } }
+
+    .lesson-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 13px 16px; border-radius: 14px; background: var(--pr-surface);
+      border: 1px solid var(--pr-border); margin-bottom: 10px;
+    }
+    .lesson-row-left { display: flex; align-items: center; gap: 12px; }
+    .lesson-num {
+      width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+      font-weight: 900; font-size: 0.85rem; color: #fff;
+      background: linear-gradient(135deg, var(--pr-purple), var(--pr-aqua-dark));
+    }
+    .lesson-row.locked .lesson-num { background: #64748b; }
+    .status-chip {
+      padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; white-space: nowrap;
+    }
+    .status-done { background: rgba(13, 148, 136, 0.16); color: var(--pr-aqua-dark); }
+    html[data-theme="dark"] .status-done { color: var(--pr-aqua); }
+    .status-next { background: rgba(99, 102, 241, 0.18); color: var(--pr-purple); }
+    .status-lock { background: rgba(100, 116, 139, 0.16); color: var(--pr-muted); }
+
+    .hist-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 14px; border-radius: 12px; background: var(--pr-surface);
+      border-left: 4px solid var(--pr-aqua-dark); margin-bottom: 8px; font-size: 0.84rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="pr-shell">
+    <header class="pr-topbar">
+      <a th:href="@{/}" href="/" class="pr-brand">
+        <img th:src="@{/IMG/logo_handapp.png}" src="/IMG/logo_handapp.png" alt="HandApp">
+      </a>
+      <nav class="pr-nav">
+        <a th:href="@{/}" href="/" class="pr-pill">🏠 Inicio</a>
+        <a th:href="@{/estudiante/panel}" href="/estudiante/panel" class="pr-pill">👤 Mi Panel</a>
+        <a th:href="@{/estudiante/progreso}" href="/estudiante/progreso" class="pr-pill active">🔥 Mis Rachas</a>
+        <a th:href="@{/estudiante/lecciones}" href="/estudiante/lecciones" class="pr-pill">🗺️ Caminito de Lecciones</a>
+      </nav>
+    </header>
+
+    <!-- Hero de Racha -->
+    <section class="racha-hero">
+      <div class="racha-hero-left">
+        <div class="flame-orb">🔥</div>
+        <div>
+          <span style="font-size:0.78rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#5eead4;">
+            Progreso en Forma de Rachas · <span th:text="${nombreEstudiante}">Estudiante</span>
+          </span>
+          <h1><span th:text="${rachaActual}">0</span> días de racha activa</h1>
+          <p>Cada día que completas o avanzas en el caminito de lecciones LSC sumas experiencia (XP), enciendes tu racha y desbloqueas nuevas medallas guardadas en la base de datos.</p>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat-pill">
+          <strong th:text="${rachaMaxima} + 'd'">0d</strong>
+          <span>🏆 Récord</span>
+        </div>
+        <div class="hero-stat-pill">
+          <strong th:text="${xpTotal}">0</strong>
+          <span>⭐ XP Total</span>
+        </div>
+        <div class="hero-stat-pill">
+          <strong th:text="${porcentajeGlobal} + '%'">0%</strong>
+          <span>🗺️ Caminito</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Calendario Semanal de Rachas -->
+    <section class="section-card">
+      <div class="section-title">
+        <span>📅 Tu Semana de Estudio (Lunes a Domingo)</span>
+        <a th:href="@{/estudiante/lecciones}" href="/estudiante/lecciones" class="pr-pill active">▶ Practicar Hoy</a>
+      </div>
+      <div class="cal-grid">
+        <div th:each="d : ${semanaRacha}" class="cal-day"
+             th:classappend="${(d['activo'] ? ' activo' : '') + (d['hoy'] ? ' hoy' : '')}">
+          <span class="cal-day-name" th:text="${d['dia']}">Lun</span>
+          <div class="cal-day-circle">
+            <span th:if="${d['activo']}">🔥</span>
+            <span th:unless="${d['activo']}" th:text="${d['numero']}">1</span>
+          </div>
+          <span class="cal-day-xp" th:if="${d['activo']}" th:text="'+' + ${d['xp']} + ' XP'">+100 XP</span>
+          <span style="font-size:0.72rem;color:var(--pr-muted);" th:if="${!d['activo'] and d['hoy']}">Hoy</span>
+          <span style="font-size:0.72rem;color:var(--pr-muted);" th:if="${!d['activo'] and !d['hoy']}">—</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Medallas de Racha -->
+    <section class="section-card">
+      <div class="section-title">
+        <span>🏅 Hitos y Medallas de Racha LSC</span>
+        <span style="font-size:0.82rem;color:var(--pr-muted);font-weight:600;">Se desbloquean automáticamente con tu constancia</span>
+      </div>
+      <div class="badges-grid">
+        <div class="badge-item" th:classappend="${rachaMaxima >= 1} ? ' unlocked' : ''">
+          <div class="badge-ico">✨</div>
+          <div class="badge-name">Primera Chispa</div>
+          <div class="badge-desc">Alcanza 1 día de racha</div>
+          <span class="badge-state" th:text="${rachaMaxima >= 1} ? 'Desbloqueada' : 'Bloqueada'">Bloqueada</span>
+        </div>
+        <div class="badge-item" th:classappend="${rachaMaxima >= 3} ? ' unlocked' : ''">
+          <div class="badge-ico">🔥</div>
+          <div class="badge-name">Ritmo Constante</div>
+          <div class="badge-desc">Mantén 3 días seguidos</div>
+          <span class="badge-state" th:text="${rachaMaxima >= 3} ? 'Desbloqueada' : 'Bloqueada'">Bloqueada</span>
+        </div>
+        <div class="badge-item" th:classappend="${rachaMaxima >= 7} ? ' unlocked' : ''">
+          <div class="badge-ico">⚡</div>
+          <div class="badge-name">Semana Imparable</div>
+          <div class="badge-desc">7 días seguidos en LSC</div>
+          <span class="badge-state" th:text="${rachaMaxima >= 7} ? 'Desbloqueada' : 'Bloqueada'">Bloqueada</span>
+        </div>
+        <div class="badge-item" th:classappend="${rachaMaxima >= 14} ? ' unlocked' : ''">
+          <div class="badge-ico">👑</div>
+          <div class="badge-name">Leyenda HandApp</div>
+          <div class="badge-desc">14 días de racha récord</div>
+          <span class="badge-state" th:text="${rachaMaxima >= 14} ? 'Desbloqueada' : 'Bloqueada'">Bloqueada</span>
+        </div>
+        <div class="badge-item" th:classappend="${completadas >= 3} ? ' unlocked' : ''">
+          <div class="badge-ico">🤟</div>
+          <div class="badge-name">Medio Caminito</div>
+          <div class="badge-desc">Completa 3 lecciones LSC</div>
+          <span class="badge-state" th:text="${completadas >= 3} ? 'Desbloqueada' : 'Bloqueada'">Bloqueada</span>
+        </div>
+        <div class="badge-item" th:classappend="${totalLecciones > 0 and completadas >= totalLecciones} ? ' unlocked' : ''">
+          <div class="badge-ico">🎓</div>
+          <div class="badge-name">Maestro del Caminito</div>
+          <div class="badge-desc">Completa todas las lecciones</div>
+          <span class="badge-state" th:text="${totalLecciones > 0 and completadas >= totalLecciones} ? 'Desbloqueada' : 'Bloqueada'">Bloqueada</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Progreso por Lección e Historial de Días -->
+    <div class="two-col">
+      <section class="section-card">
+        <div class="section-title">
+          <span>📚 Avance por Nivel del Caminito</span>
+          <span style="font-size:0.84rem;color:var(--pr-aqua-dark);" th:text="${completadas} + '/' + ${totalLecciones} + ' completadas'">0/6</span>
+        </div>
+        <div th:each="n : ${nodosCamino}" class="lesson-row" th:classappend="${!n['desbloqueada']} ? ' locked' : ''">
+          <div class="lesson-row-left">
+            <div class="lesson-num" th:text="${n['completada']} ? '✓' : (${n['desbloqueada']} ? ${n['orden']} : '🔒')">1</div>
+            <div>
+              <div style="font-weight:800;font-size:0.9rem;color:var(--pr-heading);" th:text="${n['titulo']}">Lección</div>
+              <div style="font-size:0.76rem;color:var(--pr-muted);" th:text="'Nivel ' + ${n['orden']}">Nivel 1</div>
+            </div>
+          </div>
+          <span class="status-chip status-done" th:if="${n['completada']}"
+                th:text="'✔ ' + (${n['puntaje'] != null} ? ${n['puntaje']} + ' pts' : 'Completada')">✔ 100 pts</span>
+          <a class="status-chip status-next" style="text-decoration:none;"
+             th:if="${!n['completada'] and n['desbloqueada']}"
+             th:href="@{/estudiante/lecciones/{id}(id=${n['id']})}">▶ Desbloqueada</a>
+          <span class="status-chip status-lock" th:if="${!n['desbloqueada']}">🔒 Bloqueada</span>
+        </div>
+      </section>
+
+      <section class="section-card">
+        <div class="section-title">
+          <span>🗓️ Historial Reciente de Rachas</span>
+        </div>
+        <div th:if="${historialRachas != null and !#lists.isEmpty(historialRachas)}">
+          <div th:each="h : ${historialRachas}" class="hist-item">
+            <div>
+              <strong style="color:var(--pr-heading);" th:text="${h.fecha}">2026-12-09</strong>
+              <div style="font-size:0.74rem;color:var(--pr-muted);" th:text="${h.leccionesDia} + ' actividad(es) LSC'">1 actividad</div>
+            </div>
+            <span style="font-weight:900;color:var(--pr-aqua-dark);" th:text="'🔥 +' + ${h.xpDia} + ' XP'">🔥 +100 XP</span>
+          </div>
+        </div>
+        <div th:if="${historialRachas == null or #lists.isEmpty(historialRachas)}"
+             style="text-align:center;padding:28px 14px;color:var(--pr-muted);font-size:0.88rem;">
+          <div style="font-size:2.2rem;margin-bottom:8px;">🌱</div>
+          Aún no tienes días registrados en tu historial.<br>
+          <a th:href="@{/estudiante/lecciones}" href="/estudiante/lecciones" style="color:var(--pr-purple);font-weight:800;display:inline-block;margin-top:8px;">
+            ¡Empieza tu primera lección hoy! →
+          </a>
+        </div>
+      </section>
+    </div>
+  </div>
+</body>
+</html>

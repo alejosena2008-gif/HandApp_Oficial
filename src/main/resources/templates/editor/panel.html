@@ -39,7 +39,8 @@
 
         .sidebar-footer { padding: 16px 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
         .user-card { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
-        .avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: grid; place-items: center; font-family: 'Syne', sans-serif; font-weight: 700; font-size: .8rem; color: #062; flex-shrink: 0; }
+        .avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: grid; place-items: center; font-family: 'Syne', sans-serif; font-weight: 700; font-size: .8rem; color: #062; flex-shrink: 0; overflow: hidden; cursor: pointer; }
+        .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .user-info { flex: 1; min-width: 0; }
         .user-name { font-size: .8rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .user-role { font-size: .7rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -142,12 +143,21 @@
 
     <div class="sidebar-footer">
         <div class="user-card">
-            <div class="avatar" th:text="${inicialEditor}">E</div>
+            <div class="avatar" title="Clic para cambiar tu foto" onclick="document.getElementById('editorSelfPhotoInput').click()">
+                <img th:if="${fotoEditor != null and !#strings.isEmpty(fotoEditor)}" th:src="${fotoEditor}" alt="Editor">
+                <span th:unless="${fotoEditor != null and !#strings.isEmpty(fotoEditor)}" th:text="${inicialEditor}">E</span>
+            </div>
             <div class="user-info">
                 <div class="user-name" th:text="${nombreEditor}">Editor</div>
                 <div class="user-role" th:text="${correoEditor}">editor@editorhand.com</div>
             </div>
         </div>
+        <form th:action="@{/editor/perfil/foto}" method="post" enctype="multipart/form-data">
+            <input type="file" id="editorSelfPhotoInput" name="foto" accept="image/png,image/jpeg,image/webp,image/gif" hidden onchange="this.form.submit()">
+            <button type="button" class="logout-btn" style="font-size:0.78rem;padding:6px 10px;color:var(--accent2);" onclick="document.getElementById('editorSelfPhotoInput').click()">
+                📷 Cambiar mi foto
+            </button>
+        </form>
         <form th:action="@{/logout}" method="post">
             <button type="submit" class="logout-btn">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -231,7 +241,7 @@
                         <th>#</th>
                         <th>Título</th>
                         <th>Estado</th>
-                        <th>Vista (HTML)</th>
+                        <th>Tipo / Contenido</th>
                         <th>Acciones</th>
                     </tr>
                 </thead>
@@ -249,16 +259,23 @@
                             </span>
                         </td>
                         <td>
-                            <span th:if="${leccion.vista != null and !leccion.vista.isEmpty()}"
+                            <span th:if="${leccion.configJson != null and !leccion.configJson.isEmpty()}"
+                                  class="chip publicada" style="font-size:.72rem;">
+                                🎬 Estudio Interactivo LSC
+                            </span>
+                            <span th:if="${(leccion.configJson == null or leccion.configJson.isEmpty()) and leccion.vista != null and !leccion.vista.isEmpty()}"
                                   style="font-size:.78rem; color:var(--accent);" th:text="${leccion.vista}">archivo</span>
-                            <span th:if="${leccion.vista == null or leccion.vista.isEmpty()}"
+                            <span th:if="${(leccion.configJson == null or leccion.configJson.isEmpty()) and (leccion.vista == null or leccion.vista.isEmpty())}"
                                   class="chip borrador" style="font-size:.7rem;">
                                 <span class="chip-dot"></span> Sin asignar
                             </span>
                         </td>
                         <td>
                             <div class="action-btns">
-                                <a th:href="@{/editor/lecciones/{id}/editar(id=${leccion.id})}" class="action-btn" title="Editar">
+                                <a th:href="@{/estudiante/lecciones/{id}(id=${leccion.id})}" class="action-btn" title="Probar como estudiante">
+                                    👁️
+                                </a>
+                                <a th:href="@{/editor/lecciones/{id}/editar(id=${leccion.id})}" class="action-btn" title="Editar en Estudio LSC">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                                 </a>
                                 <form th:action="@{/editor/lecciones/{id}/eliminar(id=${leccion.id})}" method="post"

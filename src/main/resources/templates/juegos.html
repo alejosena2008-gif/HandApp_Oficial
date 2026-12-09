@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HandApp Arcade — Juegos Interactivos LSC con Videos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" th:href="@{/IMG/manos.png}">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --j-bg: #dff4f0;
+            --j-surface: #ffffff;
+            --j-surface2: #f0fdfa;
+            --j-border: rgba(99, 102, 241, 0.22);
+            --j-text: #1e293b;
+            --j-muted: #475569;
+            --j-purple: #6366f1;
+            --j-purple-deep: #4338ca;
+            --j-aqua: #2eddcf;
+            --j-aqua-deep: #0f766e;
+            --j-title-grad: linear-gradient(90deg, #312e81, #4f46e5, #0f766e);
+            --j-banner-bg: linear-gradient(135deg, rgba(99, 102, 241, 0.14) 0%, #ffffff 55%, rgba(46, 221, 207, 0.22) 100%);
+            --j-shadow: 0 14px 34px rgba(79, 70, 229, 0.10);
+        }
+
+        html[data-theme="dark"] {
+            --j-bg: #110c1c;
+            --j-surface: #1b1529;
+            --j-surface2: #251d38;
+            --j-border: rgba(129, 140, 248, 0.28);
+            --j-text: #f5f3ff;
+            --j-muted: #b8accd;
+            --j-purple-deep: #c4b5fd;
+            --j-aqua-deep: #2eddcf;
+            --j-title-grad: linear-gradient(90deg, #ffffff, #a78bfa, #2eddcf);
+            --j-banner-bg: linear-gradient(135deg, rgba(99, 102, 241, 0.24) 0%, rgba(20, 16, 36, 0.96) 55%, rgba(46, 221, 207, 0.18) 100%);
+            --j-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background:
+                radial-gradient(circle at 12% 8%, rgba(99, 102, 241, 0.14), transparent 38%),
+                radial-gradient(circle at 88% 12%, rgba(46, 221, 207, 0.16), transparent 40%),
+                var(--j-bg);
+            color: var(--j-text);
+            min-height: 100vh;
+            padding: 24px 20px 70px;
+        }
+
+        .wrap { max-width: 1180px; margin: 0 auto; }
+
+        /* ── Cabecera Institucional Arcade ── */
+        .arcade-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            background: var(--j-banner-bg);
+            border: 1.5px solid rgba(46, 221, 207, 0.45);
+            border-radius: 24px;
+            padding: 18px 24px;
+            box-shadow: var(--j-shadow);
+            margin-bottom: 22px;
+            position: relative;
+            overflow: hidden;
+        }
+        .arcade-header::after {
+            content: '';
+            position: absolute;
+            left: 0; right: 0; bottom: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--j-purple), #8b5cf6, var(--j-aqua));
+        }
+        .brand-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+        .brand-logo { height: 50px; width: auto; border-radius: 14px; box-shadow: 0 6px 18px rgba(46, 221, 207, 0.25); }
+        .arcade-title {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1.55rem;
+            background: var(--j-title-grad);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .arcade-sub { font-size: 0.86rem; color: var(--j-muted); font-weight: 500; margin-top: 2px; }
+        .header-nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+        .btn-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 16px;
+            border-radius: 999px;
+            font-size: 0.83rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            border: 1px solid var(--j-border);
+            background: var(--j-surface);
+            color: var(--j-purple-deep);
+            transition: all 0.2s;
+        }
+        .btn-pill:hover {
+            background: linear-gradient(135deg, var(--j-purple), #0d9488);
+            color: #fff;
+            border-color: transparent;
+            transform: translateY(-2px);
+        }
+        .btn-pill.primary {
+            background: linear-gradient(135deg, var(--j-purple), #0d9488);
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.28);
+        }
+
+        /* ── Barra de Estadísticas + Filtros de Videos ── */
+        .control-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: var(--j-surface);
+            border: 1px solid var(--j-border);
+            border-radius: 18px;
+            padding: 14px 18px;
+            margin-bottom: 22px;
+            box-shadow: var(--j-shadow);
+        }
+        .filter-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .cat-chip {
+            padding: 6px 13px;
+            border-radius: 999px;
+            border: 1px solid var(--j-border);
+            background: var(--j-surface2);
+            color: var(--j-text);
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+        .cat-chip.active, .cat-chip:hover {
+            background: linear-gradient(135deg, var(--j-purple), #0d9488);
+            color: #fff;
+            border-color: transparent;
+        }
+        .stats-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .stat-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(99, 102, 241, 0.12);
+            border: 1px solid rgba(46, 221, 207, 0.35);
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--j-aqua-deep);
+        }
+
+        /* ── Selector de los 5 Juegos Divertidos ── */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+            gap: 16px;
+            margin-bottom: 26px;
+        }
+        .game-launcher {
+            background: var(--j-surface);
+            border: 1.5px solid var(--j-border);
+            border-radius: 20px;
+            padding: 20px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            cursor: pointer;
+            text-align: left;
+            color: var(--j-text);
+            box-shadow: var(--j-shadow);
+            transition: all 0.22s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .game-launcher::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--j-purple), var(--j-aqua));
+        }
+        .game-launcher:hover, .game-launcher.active {
+            border-color: var(--j-aqua);
+            transform: translateY(-4px);
+            box-shadow: 0 18px 36px rgba(99, 102, 241, 0.20);
+        }
+        .game-launcher.active {
+            background: linear-gradient(160deg, rgba(99, 102, 241, 0.14), var(--j-surface) 60%, rgba(46, 221, 207, 0.16));
+        }
+        .gl-emoji {
+            width: 50px;
+            height: 50px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(46, 221, 207, 0.22));
+            display: grid;
+            place-items: center;
+            font-size: 1.65rem;
+        }
+        .gl-tag {
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--j-aqua-deep);
+        }
+        .gl-name { font-family: 'Syne', sans-serif; font-size: 1.05rem; font-weight: 800; }
+        .gl-desc { font-size: 0.8rem; color: var(--j-muted); line-height: 1.42; flex: 1; }
+        .gl-cta {
+            margin-top: 4px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--j-purple-deep);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* ── Arena Principal del Juego ── */
+        .arena-card {
+            background: var(--j-surface);
+            border: 1.5px solid rgba(46, 221, 207, 0.42);
+            border-radius: 24px;
+            padding: 26px;
+            box-shadow: var(--j-shadow);
+            min-height: 440px;
+        }
+        .arena-hud {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-bottom: 16px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid var(--j-border);
+        }
+        .hud-title { font-family: 'Syne', sans-serif; font-size: 1.25rem; font-weight: 800; }
+        .hud-metrics { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+        .metric-box {
+            padding: 6px 14px;
+            border-radius: 12px;
+            background: var(--j-surface2);
+            border: 1px solid var(--j-border);
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: var(--j-text);
+        }
+        .metric-box span { color: var(--j-aqua-deep); }
+
+        /* ── Opciones Quiz / Relámpago ── */
+        .opt-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .opt-btn {
+            padding: 15px 18px;
+            border-radius: 16px;
+            border: 1.5px solid var(--j-border);
+            background: var(--j-surface2);
+            color: var(--j-text);
+            font-size: 0.96rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.18s;
+        }
+        .opt-btn:hover:not(:disabled) {
+            border-color: var(--j-purple);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(99, 102, 241, 0.15);
+        }
+        .opt-btn.correct { background: rgba(16, 185, 129, 0.18); border-color: #10b981; color: #059669; }
+        html[data-theme="dark"] .opt-btn.correct { color: #34d399; }
+        .opt-btn.wrong { background: rgba(239, 68, 68, 0.16); border-color: #ef4444; color: #dc2626; }
+        html[data-theme="dark"] .opt-btn.wrong { color: #f87171; }
+
+        /* ── Lluvia de Señas (Rain Canvas) ── */
+        .rain-stage {
+            position: relative;
+            width: 100%;
+            height: 330px;
+            border-radius: 18px;
+            overflow: hidden;
+            background: linear-gradient(180deg, rgba(99, 102, 241, 0.18) 0%, rgba(15, 23, 42, 0.94) 100%);
+            border: 1.5px solid rgba(46, 221, 207, 0.45);
+            margin-top: 14px;
+        }
+        .rain-bubble {
+            position: absolute;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            color: #fff;
+            background: linear-gradient(135deg, #6366f1, #0d9488);
+            border: 2px solid rgba(46, 221, 207, 0.75);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+            transition: transform 0.12s;
+        }
+        .rain-bubble:hover { transform: scale(1.08); }
+        .rain-bubble.hit-good { background: #10b981; transform: scale(1.25); opacity: 0; transition: all 0.25s; }
+        .rain-bubble.hit-bad { background: #ef4444; }
+
+        /* ── Memorama LSC ── */
+        .memo-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 14px;
+        }
+        @media (max-width: 680px) { .memo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        .memo-card {
+            aspect-ratio: 4 / 3;
+            perspective: 900px;
+            cursor: pointer;
+        }
+        .memo-inner {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.42s cubic-bezier(.2,.8,.2,1);
+        }
+        .memo-card.flipped .memo-inner, .memo-card.matched .memo-inner { transform: rotateY(180deg); }
+        .memo-front, .memo-back {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            text-align: center;
+        }
+        .memo-front {
+            background: linear-gradient(135deg, #4f46e5, #0d9488);
+            color: #fff;
+            font-size: 2rem;
+            box-shadow: 0 8px 18px rgba(79, 70, 229, 0.25);
+        }
+        .memo-back {
+            transform: rotateY(180deg);
+            background: var(--j-surface2);
+            border: 2px solid var(--j-purple);
+            color: var(--j-text);
+            font-weight: 800;
+            font-size: 0.88rem;
+            overflow: hidden;
+        }
+        .memo-card.matched .memo-back {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.14);
+        }
+        .memo-back video {
+            width: 100%;
+            height: 72%;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 4px;
+        }
+
+        /* ── Barra de tiempo ── */
+        .timer-bar {
+            width: 100%;
+            height: 10px;
+            background: var(--j-surface2);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 14px;
+            border: 1px solid var(--j-border);
+        }
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, var(--j-purple), var(--j-aqua));
+            transition: width 0.2s linear;
+        }
+
+        .feedback-banner {
+            margin-top: 14px;
+            padding: 12px 16px;
+            border-radius: 14px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            display: none;
+        }
+        .feedback-banner.show { display: block; }
+        .feedback-banner.good { background: rgba(16, 185, 129, 0.16); color: #059669; border: 1px solid rgba(16, 185, 129, 0.4); }
+        html[data-theme="dark"] .feedback-banner.good { color: #34d399; }
+        .feedback-banner.bad { background: rgba(239, 68, 68, 0.14); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.35); }
+        html[data-theme="dark"] .feedback-banner.bad { color: #fca5a5; }
+    </style>
+    <th:block th:replace="~{fragments/tema :: assets}"></th:block>
+</head>
+<body>
+<div class="wrap">
+    <header class="arcade-header">
+        <div class="brand-row">
+            <a th:href="@{/}" href="/">
+                <img th:src="@{/IMG/logo_handapp.png}" src="/IMG/logo_handapp.png" alt="Logo HandApp" class="brand-logo">
+            </a>
+            <div>
+                <h1 class="arcade-title">🎮 HandApp Arcade LSC</h1>
+                <p class="arcade-sub">5 juegos divertidos conectados en vivo con los videos de tu Biblioteca de Señas</p>
+            </div>
+        </div>
+        <div class="header-nav">
+            <a th:href="@{/biblioteca}" href="/biblioteca" class="btn-pill primary">🎬 Biblioteca de Señas</a>
+            <a th:href="@{/estudiante/lecciones}" href="/estudiante/lecciones" class="btn-pill">📚 Lecciones</a>
+            <a th:href="@{/}" href="/" class="btn-pill">🏠 Inicio</a>
+        </div>
+    </header>
+
+    <section class="control-strip">
+        <div class="filter-group" id="catFilters">
+            <span style="font-size:0.76rem;font-weight:800;color:var(--j-muted);text-transform:uppercase;">Categoría:</span>
+            <button type="button" class="cat-chip active" data-cat="todos">Todas</button>
+            <button type="button" class="cat-chip" data-cat="saludos">👋 Saludos</button>
+            <button type="button" class="cat-chip" data-cat="numeros">🔢 Números</button>
+            <button type="button" class="cat-chip" data-cat="colores">🎨 Colores</button>
+            <button type="button" class="cat-chip" data-cat="familia">👨‍👩‍👧‍👦 Familia</button>
+            <button type="button" class="cat-chip" data-cat="emociones">😄 Emociones</button>
+            <button type="button" class="cat-chip" data-cat="cotidiana">🏡 Cotidiana</button>
+        </div>
+        <div class="stats-group">
+            <span class="stat-pill" id="videosCountBadge">🎬 Videos en Biblioteca: 0</span>
+            <span class="stat-pill" id="xpTotalBadge">🏆 Puntos Arcade: 0</span>
+            <button type="button" class="btn-pill" id="arcadeSoundBtn" style="padding:6px 12px;">🔊 Sonido</button>
+        </div>
+    </section>
+
+    <section class="games-grid" id="gamesGrid">
+        <button type="button" class="game-launcher active" data-game="cine">
+            <div class="gl-emoji">🎬</div>
+            <span class="gl-tag">Juego 1 · Video & Combos</span>
+            <div class="gl-name">Cine Señas LSC</div>
+            <p class="gl-desc">Mira el video real de la seña (con cámara lenta 0.5x) y adivina su significado antes del tiempo límite.</p>
+            <span class="gl-cta">▶ Jugar ahora →</span>
+        </button>
+
+        <button type="button" class="game-launcher" data-game="relampago">
+            <div class="gl-emoji">⚡</div>
+            <span class="gl-tag">Juego 2 · Frenético 45s</span>
+            <div class="gl-name">Seña Relámpago</div>
+            <p class="gl-desc">Verdadero o Falso a toda velocidad con video o gesto. ¡Rachas de 5 te regalan +5 segundos extra!</p>
+            <span class="gl-cta">▶ Jugar ahora →</span>
+        </button>
+
+        <button type="button" class="game-launcher" data-game="lluvia">
+            <div class="gl-emoji">🌧️</div>
+            <span class="gl-tag">Juego 3 · Arcade Reflejos</span>
+            <div class="gl-name">Lluvia de Señas</div>
+            <p class="gl-desc">Atrapa la burbuja correcta que cae del cielo según la seña del monitor central. ¡Tienes 3 vidas!</p>
+            <span class="gl-cta">▶ Jugar ahora →</span>
+        </button>
+
+        <button type="button" class="game-launcher" data-game="memorama">
+            <div class="gl-emoji">🃏</div>
+            <span class="gl-tag">Juego 4 · Memoria Visual</span>
+            <div class="gl-name">Memorama LSC</div>
+            <p class="gl-desc">Empareja cartas de videos/señas LSC con su significado en 3 niveles de dificultad.</p>
+            <span class="gl-cta">▶ Jugar ahora →</span>
+        </button>
+
+        <button type="button" class="game-launcher" data-game="frases">
+            <div class="gl-emoji">💬</div>
+            <span class="gl-tag">Juego 5 · Lengua Real</span>
+            <div class="gl-name">Arma la Frase LSC</div>
+            <p class="gl-desc">Construye conversaciones reales en orden gramatical LSC (no deletreo) con vista previa de video.</p>
+            <span class="gl-cta">▶ Jugar ahora →</span>
+        </button>
+    </section>
+
+    <main class="arena-card" id="arcadeArena">
+        <div style="text-align:center;padding:60px 20px;color:var(--j-muted);">
+            ⏳ Cargando Arcade LSC y conectando con los videos de la Biblioteca de Señas...
+        </div>
+    </main>
+</div>
+
+<script th:src="@{/JS/juegos_lsc.js}" src="/JS/juegos_lsc.js" defer></script>
+</body>
+</html>

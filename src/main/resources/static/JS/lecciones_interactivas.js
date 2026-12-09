@@ -714,6 +714,88 @@
     }
   };
 
+  // Mapa de señas en video (Biblioteca de Señas) y frases naturales en LSC por lección
+  const LESSON_LSC_PACKS = {
+    saludos: {
+      showcaseSlugs: ['hola', 'buenos_dias', 'gracias', 'por_favor', 'como_estas', 'adios'],
+      quizSign: 'gracias',
+      quizOptions: ['Gracias', 'Hola', 'Buenas noches', 'Adiós'],
+      phraseGoal: 'Saludar por la mañana y preguntar cómo está tu compañero en LSC:',
+      phraseOrder: [
+        { slug: 'hola', label: '👋 HOLA' },
+        { slug: 'buenos_dias', label: '🌅 BUENOS DÍAS' },
+        { slug: 'como_estas', label: '🤝 ¿CÓMO ESTÁS?' }
+      ],
+      phraseDistractors: [{ slug: 'adios', label: '🙋 ADIÓS' }],
+      practiceSlug: 'hola'
+    },
+    numeros: {
+      showcaseSlugs: ['uno', 'dos', 'tres', 'cinco', 'diez'],
+      quizSign: 'cinco',
+      quizOptions: ['Cinco (5)', 'Uno (1)', 'Dos (2)', 'Diez (10)'],
+      phraseGoal: 'Expresar en orden visual LSC: "Tengo dos hermanos":',
+      phraseOrder: [
+        { slug: 'hermano', label: '👫 HERMANO' },
+        { slug: 'dos', label: '✌️ DOS' },
+        { slug: 'familia', label: '👨‍👩‍👧‍👦 FAMILIA' }
+      ],
+      phraseDistractors: [{ slug: 'diez', label: '🔟 DIEZ' }],
+      practiceSlug: 'cinco'
+    },
+    colores: {
+      showcaseSlugs: ['rojo', 'azul', 'amarillo', 'verde', 'negro', 'blanco'],
+      quizSign: 'rojo',
+      quizOptions: ['Rojo', 'Azul', 'Verde', 'Negro'],
+      phraseGoal: 'Aplicar la gramática LSC (primero el objeto, luego el color): "Casa blanca" y saludo:',
+      phraseOrder: [
+        { slug: 'casa', label: '🏡 CASA' },
+        { slug: 'blanco', label: '⚪ BLANCO' },
+        { slug: 'verde', label: '🟢 VERDE (JARDÍN)' }
+      ],
+      phraseDistractors: [{ slug: 'enojado', label: '😠 ENOJADO' }],
+      practiceSlug: 'rojo'
+    },
+    familia: {
+      showcaseSlugs: ['familia', 'mama', 'papa', 'hermano', 'hijo', 'abuelo'],
+      quizSign: 'familia',
+      quizOptions: ['Familia', 'Mamá', 'Papá', 'Hermano / Hermana'],
+      phraseGoal: 'Presentar con cariño a tu familia en orden LSC: "Mi familia feliz":',
+      phraseOrder: [
+        { slug: 'familia', label: '👨‍👩‍👧‍👦 FAMILIA' },
+        { slug: 'mama', label: '👩 MAMÁ' },
+        { slug: 'feliz', label: '😄 FELIZ' }
+      ],
+      phraseDistractors: [{ slug: 'triste', label: '😢 TRISTE' }],
+      practiceSlug: 'familia'
+    },
+    emociones: {
+      showcaseSlugs: ['feliz', 'triste', 'enojado', 'amor', 'sorpresa'],
+      quizSign: 'feliz',
+      quizOptions: ['Feliz / Alegre', 'Triste', 'Enojado / Bravo', 'Sorpresa'],
+      phraseGoal: 'Expresar cariño en LSC combinando emoción + familia:',
+      phraseOrder: [
+        { slug: 'amor', label: '❤️ AMAR / QUERER' },
+        { slug: 'familia', label: '👨‍👩‍👧‍👦 FAMILIA' },
+        { slug: 'feliz', label: '😄 FELIZ' }
+      ],
+      phraseDistractors: [{ slug: 'enojado', label: '😠 ENOJADO' }],
+      practiceSlug: 'feliz'
+    },
+    cotidiana: {
+      showcaseSlugs: ['casa', 'aprender', 'ayudar', 'comer', 'agua', 'escuela'],
+      quizSign: 'ayudar',
+      quizOptions: ['Ayudar / Ayuda', 'Casa / Hogar', 'Comer', 'Agua'],
+      phraseGoal: 'Armar una frase cotidiana real en LSC: "Por favor, ayúdame a aprender":',
+      phraseOrder: [
+        { slug: 'por_favor', label: '🤲 POR FAVOR' },
+        { slug: 'ayudar', label: '🤝 AYUDAR' },
+        { slug: 'aprender', label: '📚 APRENDER' }
+      ],
+      phraseDistractors: [{ slug: 'adios', label: '🙋 ADIÓS' }],
+      practiceSlug: 'aprender'
+    }
+  };
+
   function resolveLessonKey(leccionId, vista, titulo) {
     const v = (vista || '').toLowerCase();
     const t = (titulo || '').toLowerCase();
@@ -726,18 +808,123 @@
   }
 
   // ══════════════════════════════════════════════════════════════════════════
+  // CONSTRUCTOR DE ETAPAS DESDE EL ESTUDIO DEL EDITOR (configJson)
+  // ══════════════════════════════════════════════════════════════════════════
+  function buildCustomLessonData(customCfg, fallbackTitle) {
+    const titulo = customCfg.titulo || fallbackTitle || 'Lección Interactiva LSC';
+    const senas = Array.isArray(customCfg.senas) ? customCfg.senas.filter(s => s && s.titulo) : [];
+    const preguntas = Array.isArray(customCfg.preguntas) ? customCfg.preguntas.filter(p => p && p.enunciado) : [];
+    const parejas = Array.isArray(customCfg.parejasMemoria) ? customCfg.parejasMemoria.filter(p => p && p.a && p.b) : [];
+    const frase = customCfg.frase || {};
+    const stages = [];
+
+    // 1. Videoteca de señas de la lección
+    if (senas.length > 0 || customCfg.videoPrincipal) {
+      const lista = senas.length > 0 ? senas : [{
+        titulo: titulo,
+        icono: customCfg.icono || '🤟',
+        videoUrl: customCfg.videoPrincipal || '',
+        movimiento: customCfg.descripcion || 'Observa cuidadosamente el movimiento de manos en el video.',
+        expresion: 'Mantén contacto visual y expresión facial natural en LSC.',
+        fraseLSC: titulo.toUpperCase()
+      }];
+      stages.push({
+        type: 'custom_video_showcase',
+        badge: '🎬 Formato 1 · Señas y Videos LSC de la Lección',
+        title: 'Explora cada seña en video real (con cámara lenta 0.5x)',
+        subtitle: 'Revisa todas las señas de esta lección antes de pasar a los retos interactivos.',
+        miliMsg: '¡Activa la cámara lenta 0.5x para ver cada detalle de las manos y la expresión facial!',
+        senas: lista
+      });
+    }
+
+    // 2. Reto de Video / Cine Señas & Preguntas personalizadas del Editor
+    preguntas.forEach((preg, idx) => {
+      const opts = Array.isArray(preg.opciones) ? preg.opciones.filter(Boolean) : [];
+      if (opts.length >= 2) {
+        const correctIdx = Number(preg.correcta || 0);
+        stages.push({
+          type: 'custom_quiz',
+          badge: `🎯 Reto ${idx + 1} · Cine Señas & Quiz LSC`,
+          title: preg.enunciado,
+          subtitle: preg.videoUrl ? 'Observa el video en LSC y selecciona la respuesta correcta.' : 'Selecciona la respuesta correcta en Lengua de Señas Colombiana.',
+          miliMsg: '¡Piensa en el movimiento y la expresión facial para acertar!',
+          videoUrl: preg.videoUrl || '',
+          options: opts.map((txt, oi) => ({
+            icon: ['🤟', '✨', '🎯', '🌟'][oi % 4],
+            text: txt,
+            correct: oi === correctIdx
+          }))
+        });
+      }
+    });
+
+    // 3. Constructor de Frase Natural LSC (estilo Arma la Frase)
+    const ordenFrase = Array.isArray(frase.orden) ? frase.orden.filter(Boolean) : [];
+    if (ordenFrase.length >= 2) {
+      stages.push({
+        type: 'custom_phrase',
+        badge: '💬 Arma la Frase Natural en LSC',
+        title: frase.objetivo || 'Construye la oración en orden visual LSC',
+        subtitle: 'Haz clic en las señas en el orden correcto para formar la frase natural en LSC.',
+        miliMsg: 'En LSC la estructura es visual y directa. ¡Arma la frase paso a paso!',
+        orden: ordenFrase,
+        distractores: Array.isArray(frase.distractores) ? frase.distractores.filter(Boolean) : []
+      });
+    }
+
+    // 4. Emparejar Seña y Descripción (si hay al menos 3 parejas o 3 señas)
+    const matchPairs = parejas.length >= 3
+      ? parejas.slice(0, 4).map(p => ({ left: p.a, right: p.b }))
+      : senas.slice(0, 4).map(s => ({
+          left: (s.icono || '🤟') + ' ' + s.titulo,
+          right: s.movimiento || s.fraseLSC || ('Seña de ' + s.titulo)
+        }));
+    if (matchPairs.length >= 2) {
+      stages.push({
+        type: 'matching',
+        badge: '🔗 Emparejamiento LSC',
+        title: 'Conecta cada seña con su movimiento o significado',
+        subtitle: 'Selecciona una tarjeta a la izquierda y su pareja correspondiente a la derecha.',
+        miliMsg: '¡Relaciona cada seña con su descripción para reforzar tu memoria visual!',
+        pairs: matchPairs
+      });
+    }
+
+    // 5. Memorama Visual LSC
+    const memPairs = parejas.length >= 2
+      ? parejas.slice(0, 4)
+      : senas.slice(0, 4).map(s => ({ a: (s.icono || '🤟') + ' ' + s.titulo, b: s.fraseLSC || s.titulo }));
+    if (memPairs.length >= 2) {
+      stages.push({
+        type: 'memory',
+        badge: '🃏 Memorama Visual LSC',
+        title: 'Encuentra todas las parejas de esta lección',
+        subtitle: 'Voltea dos cartas por turno hasta descubrir todos los pares.',
+        miliMsg: '¡Excelente ejercicio estilo Memorama LSC!',
+        pairs: memPairs
+      });
+    }
+
+    if (stages.length === 0) return null;
+    return { titulo, stages };
+  }
+
+  // ══════════════════════════════════════════════════════════════════════════
   // MOTOR DE RENDERIZADO DE LA LECCIÓN
   // ══════════════════════════════════════════════════════════════════════════
   window.initHandAppInteractiveLesson = function (config) {
     const leccionId = Number(config.leccionId || 1);
     const key = resolveLessonKey(leccionId, config.vista, config.titulo);
-    const lessonData = CURRICULUM[key] || CURRICULUM['saludos'];
+    const customLessonData = config.customConfig ? buildCustomLessonData(config.customConfig, config.titulo) : null;
+    const lessonData = customLessonData || CURRICULUM[key] || CURRICULUM['saludos'];
     const stages = lessonData.stages;
 
     let currentIdx = 0;
     let xp = 0;
     let streak = 0;
     let earnedPoints = 0;
+    let wrongAttempts = 0;
     let activeStream = null;
     let camInterval = null;
 
@@ -794,21 +981,27 @@
         playTone('good');
       } else {
         streak = 0;
+        wrongAttempts++;
         playTone('bad');
       }
       updateHUD();
     }
 
     function animateMascots(mode, customText) {
-      const imgs = document.querySelectorAll('.li-coach-img');
-      imgs.forEach(img => {
-        img.classList.remove('bounce', 'shake');
-        void img.offsetWidth;
-        img.classList.add(mode === 'good' ? 'bounce' : 'shake');
-      });
       const bubble = document.getElementById('li-coach-text');
       if (bubble && customText) {
         bubble.innerHTML = customText;
+      }
+      if (window.HandAppMascots3D) {
+        if (mode === 'good') {
+          window.HandAppMascots3D.setMood('happy', 3200);
+          window.HandAppMascots3D.sayBubble('mili', null, 2600);
+          window.HandAppMascots3D.sayBubble('lulu', null, 2600);
+        } else {
+          window.HandAppMascots3D.setMood('sad', 3400);
+          window.HandAppMascots3D.sayBubble('mili', null, 2400);
+          window.HandAppMascots3D.sayBubble('lulu', null, 2400);
+        }
       }
     }
 
@@ -834,8 +1027,8 @@
       let html = `
         <div class="li-coach-bar">
           <div class="li-coach-avatars">
-            <img src="/IMG/mascotas3d/mili_front.png" alt="Mili" class="li-coach-img">
-            <img src="/IMG/mascotas3d/lulu_front.png" alt="Lulú" class="li-coach-img">
+            <div class="li-m3d-slot seal-wrap" data-mascot3d="mili" aria-label="Mili 3D"></div>
+            <div class="li-m3d-slot duck-wrap" data-mascot3d="lulu" aria-label="Lulú 3D"></div>
           </div>
           <div class="li-coach-bubble" id="li-coach-text">
             <strong>Mili y Lulú:</strong> ${st.miliMsg}
@@ -855,6 +1048,19 @@
       `;
       stageHost.innerHTML = html;
 
+      if (window.HandAppMascots3D) {
+        if (typeof window.HandAppMascots3D.mountIn === 'function') {
+          window.HandAppMascots3D.mountIn(stageHost);
+        } else {
+          window.HandAppMascots3D.refresh();
+        }
+        // Al iniciar etapa: Mili mueve la boca explicando y Lulú mueve sus manitos saludando
+        if (typeof window.HandAppMascots3D.sayBubble === 'function') {
+          window.HandAppMascots3D.sayBubble('mili', null, 2800);
+          window.HandAppMascots3D.sayBubble('lulu', null, 2800);
+        }
+      }
+
       const body = document.getElementById('li-interactive-body');
       const fb = document.getElementById('li-feedback');
       const nextBtn = document.getElementById('li-next-btn');
@@ -867,17 +1073,333 @@
         nextBtn.focus();
       }
 
-      if (st.type === 'flashcards') renderFlashcards(st, body, unlockNext);
-      else if (st.type === 'spelling') renderSpelling(st, body, unlockNext);
+      if (st.type === 'custom_video_showcase') renderCustomVideoShowcase(st, body, unlockNext);
+      else if (st.type === 'custom_quiz') renderCustomQuiz(st, body, unlockNext);
+      else if (st.type === 'custom_phrase') renderCustomPhrase(st, body, unlockNext);
+      else if (st.type === 'flashcards') renderVideoShowcase(st, body, unlockNext, key);
+      else if (st.type === 'spelling') renderVideoRecognitionQuiz(st, body, unlockNext, key);
       else if (st.type === 'matching') renderMatching(st, body, unlockNext);
       else if (st.type === 'sequence') renderSequence(st, body, unlockNext);
-      else if (st.type === 'decoder') renderDecoder(st, body, unlockNext);
+      else if (st.type === 'decoder') renderNaturalPhraseBuilder(st, body, unlockNext, key);
       else if (st.type === 'memory') renderMemory(st, body, unlockNext);
-      else if (st.type === 'camera_practice') renderCameraPractice(st, body, unlockNext);
+      else if (st.type === 'camera_practice') renderCameraPractice(st, body, unlockNext, key);
       else if (st.type === 'scenario_quiz') renderScenarioQuiz(st, body, unlockNext);
     }
 
-    // ── FORMATO 1: FLASHCARDS 3D ──
+    // ── RENDERIZADORES DEL ESTUDIO DEL EDITOR (VIDEOS REALES, QUIZ Y FRASES) ──
+    function renderCustomVideoShowcase(st, body, unlockNext) {
+      const senas = st.senas || [];
+      const seen = new Set();
+      let activeIdx = 0;
+
+      function draw() {
+        const cur = senas[activeIdx] || senas[0];
+        seen.add(activeIdx);
+        const videoHtml = cur.videoUrl
+          ? `<div style="position:relative;border-radius:18px;overflow:hidden;background:#0f111c;border:2px solid rgba(46,221,207,0.45);max-width:540px;margin:0 auto 14px;">
+               <video id="custom-lesson-vid" src="${cur.videoUrl}" autoplay loop muted playsinline controls style="width:100%;max-height:300px;object-fit:contain;display:block;background:#090b12;"></video>
+               <div style="display:flex;justify-content:center;gap:8px;padding:8px;background:rgba(15,17,28,0.92);">
+                 <button type="button" class="li-btn li-btn-secondary" id="btn-slow-05" style="padding:4px 12px;font-size:0.78rem;">🐢 Cámara lenta 0.5x</button>
+                 <button type="button" class="li-btn li-btn-secondary" id="btn-slow-10" style="padding:4px 12px;font-size:0.78rem;">▶ Normal 1.0x</button>
+               </div>
+             </div>`
+          : `<div style="padding:26px;border-radius:18px;background:linear-gradient(135deg,rgba(99,102,241,0.14),rgba(46,221,207,0.16));border:2px dashed rgba(99,102,241,0.4);text-align:center;max-width:540px;margin:0 auto 14px;">
+               <div style="font-size:3rem;margin-bottom:6px;">${cur.icono || '🤟'}</div>
+               <div style="font-weight:800;font-size:1.1rem;">${cur.titulo}</div>
+               <div style="font-size:0.8rem;opacity:0.8;margin-top:4px;">El editor aún no subió un video .mp4 para esta seña.</div>
+             </div>`;
+
+        body.innerHTML = `
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;justify-content:center;">
+            ${senas.map((s, i) => `
+              <button type="button" class="li-btn ${i === activeIdx ? 'li-btn-primary' : 'li-btn-secondary'}" data-ctab="${i}" style="padding:0.48rem 0.95rem;font-size:0.84rem;">
+                <span>${s.icono || '🤟'}</span> <span>${s.titulo}</span> ${s.videoUrl ? '🎬' : ''} ${seen.has(i) ? '✓' : ''}
+              </button>
+            `).join('')}
+          </div>
+          ${videoHtml}
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;">
+            <div style="padding:14px 16px;border-radius:14px;background:rgba(99,102,241,0.10);border:1px solid rgba(99,102,241,0.28);">
+              <div style="font-size:0.72rem;font-weight:800;text-transform:uppercase;color:#6366f1;margin-bottom:4px;">✋ Movimiento en LSC</div>
+              <div style="font-size:0.88rem;line-height:1.45;">${cur.movimiento || 'Realiza el movimiento con claridad frente al pecho.'}</div>
+            </div>
+            <div style="padding:14px 16px;border-radius:14px;background:rgba(46,221,207,0.10);border:1px solid rgba(46,221,207,0.32);">
+              <div style="font-size:0.72rem;font-weight:800;text-transform:uppercase;color:#0d9488;margin-bottom:4px;">😊 Expresión & Frase LSC</div>
+              <div style="font-size:0.86rem;line-height:1.45;">${cur.expresion || 'Acompaña la seña con expresión facial natural.'}<br><strong>Ejemplo:</strong> <code>${cur.fraseLSC || cur.titulo.toUpperCase()}</code></div>
+            </div>
+          </div>
+        `;
+
+        const vid = document.getElementById('custom-lesson-vid');
+        document.getElementById('btn-slow-05')?.addEventListener('click', () => { if (vid) vid.playbackRate = 0.5; });
+        document.getElementById('btn-slow-10')?.addEventListener('click', () => { if (vid) vid.playbackRate = 1.0; });
+        body.querySelectorAll('[data-ctab]').forEach(btn => {
+          btn.addEventListener('click', () => { activeIdx = Number(btn.dataset.ctab); draw(); });
+        });
+
+        if (seen.size >= senas.length) {
+          addReward(20, true);
+          unlockNext('¡Excelente! Ya revisaste todas las señas y videos de esta lección. +20 XP', true);
+        }
+      }
+      draw();
+    }
+
+    function renderCustomQuiz(st, body, unlockNext) {
+      let answered = false;
+      const vidHtml = st.videoUrl
+        ? `<div style="max-width:460px;margin:0 auto 16px;border-radius:16px;overflow:hidden;border:2px solid rgba(46,221,207,0.45);background:#090b12;">
+             <video src="${st.videoUrl}" autoplay loop muted playsinline controls style="width:100%;max-height:250px;object-fit:contain;display:block;"></video>
+           </div>`
+        : '';
+
+      body.innerHTML = `
+        ${vidHtml}
+        <div class="quiz-options-grid">
+          ${st.options.map((opt, idx) => `
+            <button type="button" class="quiz-opt-card" data-idx="${idx}" data-correct="${opt.correct}">
+              <span class="quiz-opt-icon">${opt.icon}</span>
+              <span style="font-size:0.9rem;font-weight:700;line-height:1.4;">${opt.text}</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+
+      const cards = body.querySelectorAll('.quiz-opt-card');
+      cards.forEach(card => {
+        card.addEventListener('click', () => {
+          if (answered) return;
+          answered = true;
+          const ok = card.dataset.correct === 'true';
+          cards.forEach(c => {
+            c.classList.add('disabled');
+            if (c.dataset.correct === 'true') c.classList.add('correct');
+          });
+          if (ok) {
+            card.classList.add('correct');
+            addReward(20, true);
+            animateMascots('good', '<strong>¡Acertaste!</strong> Gran observación visual en LSC.');
+            unlockNext('¡Respuesta correcta! +20 XP', true);
+          } else {
+            card.classList.add('wrong');
+            addReward(0, false);
+            animateMascots('bad', '<strong>¡Casi!</strong> Fíjate en la respuesta correcta marcada en verde.');
+            unlockNext('Revisa la opción correcta y continúa.', false);
+          }
+        });
+      });
+    }
+
+    function renderCustomPhrase(st, body, unlockNext) {
+      const target = st.orden || [];
+      const bank = [...target, ...(st.distractores || [])].sort(() => Math.random() - 0.5);
+      let chosen = [];
+
+      function draw() {
+        body.innerHTML = `
+          <div style="min-height:66px;padding:14px;border-radius:16px;background:rgba(99,102,241,0.10);border:2px dashed rgba(99,102,241,0.38);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-bottom:16px;">
+            ${chosen.length === 0
+              ? '<span style="opacity:0.7;font-size:0.86rem;">Haz clic abajo en las señas en orden para construir tu frase LSC...</span>'
+              : chosen.map((w, i) => `<button type="button" class="li-btn li-btn-primary" data-rem="${i}" style="padding:7px 13px;font-size:0.86rem;">${w} ×</button>`).join('')
+            }
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:16px;">
+            ${bank.map((w, i) => {
+              const used = chosen.includes(w);
+              return `<button type="button" class="li-btn li-btn-secondary" data-add="${i}" ${used ? 'disabled style="opacity:0.4;"' : ''} style="padding:8px 14px;font-size:0.88rem;">${w}</button>`;
+            }).join('')}
+          </div>
+          <div style="text-align:center;">
+            <button type="button" class="li-btn li-btn-primary" id="btn-check-cphrase" ${chosen.length < target.length ? 'disabled' : ''}>✅ Verificar Frase LSC</button>
+          </div>
+        `;
+
+        body.querySelectorAll('[data-add]').forEach(b => {
+          b.addEventListener('click', () => { chosen.push(bank[Number(b.dataset.add)]); draw(); });
+        });
+        body.querySelectorAll('[data-rem]').forEach(b => {
+          b.addEventListener('click', () => { chosen.splice(Number(b.dataset.rem), 1); draw(); });
+        });
+        document.getElementById('btn-check-cphrase')?.addEventListener('click', () => {
+          const ok = chosen.length === target.length && target.every((w, i) => chosen[i] === w);
+          if (ok) {
+            addReward(25, true);
+            animateMascots('good', '<strong>¡Frase perfecta!</strong> Dominas el orden natural en LSC.');
+            unlockNext('¡Construiste la frase LSC correctamente! +25 XP', true);
+          } else {
+            addReward(0, false);
+            chosen = [];
+            animateMascots('bad', '<strong>Intenta de nuevo:</strong> Recuerda el orden lógico de la frase LSC.');
+            draw();
+          }
+        });
+      }
+      draw();
+    }
+
+    // ── FORMATO 1: VIDEOTECA DE SEÑAS REALES EN LSC (CONECTADA A BIBLIOTECA DE SEÑAS) ──
+    function renderVideoShowcase(st, body, unlockNext, lessonKey) {
+      const pack = LESSON_LSC_PACKS[lessonKey] || LESSON_LSC_PACKS.saludos;
+      const slugs = pack.showcaseSlugs;
+      const seenSet = new Set();
+      let activeIdx = 0;
+
+      const badgeEl = document.getElementById('li-format-badge');
+      if (badgeEl) badgeEl.textContent = '🎬 Formato 1 · Videos de Señas Reales (Biblioteca LSC)';
+
+      function drawShowcase() {
+        const hv = window.HandAppVideos;
+        const signs = slugs.map((sl) => (hv ? hv.getSign(sl) : { slug: sl, titulo: sl, icon: '🤟', movimiento: '', expresion: '', fraseLSC: sl }));
+        const current = signs[activeIdx];
+        seenSet.add(current.slug);
+
+        body.innerHTML = `
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;justify-content:center;">
+            ${signs.map((s, i) => `
+              <button type="button" class="li-btn ${i === activeIdx ? 'li-btn-primary' : 'li-btn-secondary'}" data-vtab="${i}"
+                style="padding:0.48rem 0.95rem;font-size:0.84rem;display:inline-flex;align-items:center;gap:6px;">
+                <span>${s.icon}</span>
+                <span>${s.titulo}</span>
+                ${s.hasVideo ? '<span style="font-size:0.68rem;background:rgba(46,221,207,0.22);padding:1px 6px;border-radius:99px;">🎬</span>' : ''}
+                ${seenSet.has(s.slug) ? '<span>✓</span>' : ''}
+              </button>
+            `).join('')}
+          </div>
+
+          <div id="li-main-video-slot" style="margin-bottom:14px;"></div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:12px;">
+            <div style="padding:14px 16px;border-radius:14px;background:rgba(99,102,241,0.10);border:1px solid rgba(99,102,241,0.28);">
+              <div style="font-size:0.72rem;font-weight:800;text-transform:uppercase;color:#6366f1;margin-bottom:4px;">✋ Movimiento Natural en LSC</div>
+              <div style="font-size:0.88rem;line-height:1.45;">${current.movimiento}</div>
+            </div>
+            <div style="padding:14px 16px;border-radius:14px;background:rgba(46,221,207,0.10);border:1px solid rgba(46,221,207,0.32);">
+              <div style="font-size:0.72rem;font-weight:800;text-transform:uppercase;color:#0d9488;margin-bottom:4px;">😊 Expresión Facial & Ejemplo LSC</div>
+              <div style="font-size:0.86rem;line-height:1.45;">${current.expresion}<br><strong>Frase LSC:</strong> <code>${current.fraseLSC}</code></div>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+            <button type="button" class="li-btn li-btn-secondary" id="li-speak-sign-btn" style="padding:0.45rem 0.95rem;font-size:0.82rem;">
+              🔊 Escuchar «${current.titulo}»
+            </button>
+            <a href="/biblioteca" target="_blank" style="font-size:0.8rem;font-weight:700;color:#0d9488;text-decoration:none;">
+              📚 Abrir Biblioteca de Señas completa →
+            </a>
+          </div>
+        `;
+
+        const slot = document.getElementById('li-main-video-slot');
+        if (hv && slot) {
+          hv.renderVideoSlot(slot, current.slug, { allowUpload: true, showGuideBelow: false });
+        }
+
+        const spBtn = document.getElementById('li-speak-sign-btn');
+        if (spBtn) spBtn.addEventListener('click', () => speakText(current.titulo));
+
+        body.querySelectorAll('[data-vtab]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            playTone('flip');
+            activeIdx = Number(btn.dataset.vtab);
+            drawShowcase();
+          });
+        });
+
+        const needed = Math.min(3, slugs.length);
+        if (seenSet.size >= needed && document.getElementById('li-next-btn').disabled) {
+          addReward(15, true);
+          animateMascots('good', '<strong>¡Excelente!</strong> Ya observaste las señas reales en LSC (movimiento + expresión facial). ¡Listo para practicar!');
+          unlockNext('¡Exploraste las señas en video de esta lección! +15 XP ganados.', true);
+        }
+      }
+
+      if (window.HandAppVideos) {
+        window.HandAppVideos.ready().then(drawShowcase);
+      } else {
+        drawShowcase();
+      }
+    }
+
+    // ── FORMATO 2: RECONOCE LA SEÑA REAL EN VIDEO (SIN DEPENDENCIA DE DELETREO) ──
+    function renderVideoRecognitionQuiz(st, body, unlockNext, lessonKey) {
+      const pack = LESSON_LSC_PACKS[lessonKey] || LESSON_LSC_PACKS.saludos;
+      let answered = false;
+
+      const badgeEl = document.getElementById('li-format-badge');
+      if (badgeEl) badgeEl.textContent = '🎬 Formato 2 · Reconoce la Seña en Video LSC';
+      const titleEl = document.querySelector('.li-stage-title');
+      if (titleEl) titleEl.textContent = 'Observa la seña real en LSC y elige su significado';
+      const subEl = document.querySelector('.li-stage-subtitle');
+      if (subEl) subEl.textContent = 'En la Lengua de Señas Colombiana nos comunicamos con señas completas (no deletreando todo). Observa el video/movimiento y responde.';
+
+      const options = [...pack.quizOptions].sort(() => Math.random() - 0.5);
+      const correctSign = window.HandAppVideos ? window.HandAppVideos.getSign(pack.quizSign) : { slug: pack.quizSign, titulo: pack.quizOptions[0], movimiento: '' };
+
+      function drawQuiz() {
+        body.innerHTML = `
+          <div id="li-quiz-video-slot" style="margin-bottom:16px;"></div>
+          <div class="quiz-options-grid">
+            ${options.map((opt) => `
+              <button type="button" class="quiz-opt-card" data-opt="${opt}">
+                <span class="quiz-opt-icon">🤟</span>
+                <span style="font-size:0.95rem;font-weight:700;">${opt}</span>
+              </button>
+            `).join('')}
+          </div>
+          <details style="margin-top:14px;padding:10px 14px;border-radius:12px;background:rgba(99,102,241,0.08);border:1px dashed rgba(99,102,241,0.3);font-size:0.8rem;">
+            <summary style="cursor:pointer;font-weight:700;color:#6366f1;">🔤 Dato lingüístico: ¿Por qué no deletreamos todas las palabras en LSC?</summary>
+            <p style="margin-top:6px;line-height:1.45;opacity:0.9;">
+              La LSC tiene señas propias completas con configuración manual, ubicación, movimiento y expresión facial. El abecedario dactilológico se usa principalmente para nombres propios, lugares específicos o palabras técnicas sin seña asignada.
+            </p>
+          </details>
+        `;
+
+        const slot = document.getElementById('li-quiz-video-slot');
+        if (window.HandAppVideos && slot) {
+          window.HandAppVideos.renderVideoSlot(slot, pack.quizSign, {
+            compact: true,
+            hideLabel: true,
+            allowUpload: true,
+            showGuideBelow: true
+          });
+        }
+
+        const cards = body.querySelectorAll('.quiz-opt-card');
+        cards.forEach((card) => {
+          card.addEventListener('click', () => {
+            if (answered) return;
+            answered = true;
+            const chosen = card.dataset.opt;
+            const isCorrect = chosen.toLowerCase() === pack.quizOptions[0].toLowerCase();
+            cards.forEach((c) => {
+              c.classList.add('disabled');
+              if (c.dataset.opt.toLowerCase() === pack.quizOptions[0].toLowerCase()) c.classList.add('correct');
+            });
+
+            if (isCorrect) {
+              card.classList.add('correct');
+              addReward(20, true);
+              speakText(pack.quizOptions[0]);
+              animateMascots('good', `<strong>¡Seña reconocida!</strong> Identificaste <strong>${pack.quizOptions[0]}</strong> por su movimiento real en LSC.`);
+              unlockNext(`¡Correcto! Esa seña corresponde a "${pack.quizOptions[0]}". +20 XP`, true);
+            } else {
+              card.classList.add('wrong');
+              addReward(0, false);
+              animateMascots('bad', `<strong>Casi:</strong> La seña correcta era <strong>${pack.quizOptions[0]}</strong>. Revisa el movimiento arriba.`);
+              unlockNext(`La respuesta correcta era "${pack.quizOptions[0]}". ¡Sigamos practicando!`, false);
+            }
+          });
+        });
+      }
+
+      if (window.HandAppVideos) {
+        window.HandAppVideos.ready().then(drawQuiz);
+      } else {
+        drawQuiz();
+      }
+    }
+
+    // ── FORMATO 1 (LEGACY CONSERVADO POR COMPATIBILIDAD) ──
     function renderFlashcards(st, body, unlockNext) {
       const seenSet = new Set();
       body.innerHTML = `
@@ -1186,7 +1708,111 @@
       redraw();
     }
 
-    // ── FORMATO 5: DECODIFICADOR VISUAL LSC ──
+    // ── FORMATO 5: CONSTRUCTOR DE FRASES NATURALES EN LSC (CON PREVIEW DE VIDEO) ──
+    function renderNaturalPhraseBuilder(st, body, unlockNext, lessonKey) {
+      const pack = LESSON_LSC_PACKS[lessonKey] || LESSON_LSC_PACKS.saludos;
+      const target = pack.phraseOrder;
+      const pool = [...target, ...(pack.phraseDistractors || [])].sort(() => Math.random() - 0.5);
+      let placed = [];
+      let previewSlug = target[0].slug;
+      let done = false;
+
+      const badgeEl = document.getElementById('li-format-badge');
+      if (badgeEl) badgeEl.textContent = '💬 Formato 5 · Constructor de Frases Naturales LSC';
+      const titleEl = document.querySelector('.li-stage-title');
+      if (titleEl) titleEl.textContent = 'Arma una frase real en Lengua de Señas Colombiana';
+      const subEl = document.querySelector('.li-stage-subtitle');
+      if (subEl) subEl.textContent = pack.phraseGoal;
+
+      function redraw() {
+        body.innerHTML = `
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:start;">
+            <div>
+              <div style="font-size:0.75rem;font-weight:800;text-transform:uppercase;color:#6366f1;margin-bottom:8px;">
+                1. Tu frase en LSC (haz clic en una ficha para quitarla):
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;min-height:58px;padding:12px;border-radius:14px;border:2px dashed rgba(46,221,207,0.55);background:rgba(46,221,207,0.08);margin-bottom:14px;">
+                ${placed.length ? placed.map((item, i) => `
+                  <button type="button" class="li-btn li-btn-primary" data-remove="${i}" style="padding:0.45rem 0.9rem;font-size:0.84rem;">
+                    ${i + 1}. ${item.label} ✕
+                  </button>
+                `).join('') : '<span style="font-size:0.82rem;opacity:0.7;">Selecciona las señas de abajo en el orden natural de la frase...</span>'}
+              </div>
+
+              <div style="font-size:0.75rem;font-weight:800;text-transform:uppercase;color:#0d9488;margin-bottom:8px;">
+                2. Banco de Señas (clic para agregar y ver su video):
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                ${pool.map((item, idx) => {
+                  const used = placed.some((p) => p.slug === item.slug);
+                  return `
+                    <button type="button" class="li-btn li-btn-secondary" data-pick="${idx}" ${used ? 'disabled style="opacity:0.45;"' : ''} style="padding:0.55rem 1rem;font-size:0.86rem;">
+                      ${item.label}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size:0.75rem;font-weight:800;text-transform:uppercase;color:#6366f1;margin-bottom:8px;">
+                🎬 Vista previa de la seña seleccionada:
+              </div>
+              <div id="li-phrase-video-slot"></div>
+            </div>
+          </div>
+        `;
+
+        const slot = document.getElementById('li-phrase-video-slot');
+        if (window.HandAppVideos && slot) {
+          window.HandAppVideos.renderVideoSlot(slot, previewSlug, { compact: true, allowUpload: true });
+        }
+
+        body.querySelectorAll('[data-remove]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (done) return;
+            placed.splice(Number(btn.dataset.remove), 1);
+            playTone('flip');
+            redraw();
+          });
+        });
+
+        body.querySelectorAll('[data-pick]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (done || placed.length >= target.length) return;
+            const item = pool[Number(btn.dataset.pick)];
+            previewSlug = item.slug;
+            placed.push(item);
+            playTone('flip');
+            redraw();
+
+            if (placed.length === target.length) {
+              const ok = placed.every((p, idx) => p.slug === target[idx].slug);
+              if (ok) {
+                done = true;
+                addReward(25, true);
+                animateMascots('good', '<strong>¡Frase natural en LSC dominada!</strong> Así se comunican las ideas completas en Lengua de Señas.');
+                unlockNext('¡Excelente! Construiste la frase real en orden LSC. +25 XP', true);
+              } else {
+                addReward(0, false);
+                animateMascots('bad', '<strong>Revisa el orden:</strong> Quita las fichas arriba y ordénalas para expresar la idea natural en LSC.');
+                const fb = document.getElementById('li-feedback');
+                fb.className = 'li-feedback show bad';
+                fb.innerHTML = '<span>🔄</span><span>El orden no coincide con la frase natural. Haz clic en las fichas colocadas para reordenar.</span>';
+              }
+            }
+          });
+        });
+      }
+
+      if (window.HandAppVideos) {
+        window.HandAppVideos.ready().then(redraw);
+      } else {
+        redraw();
+      }
+    }
+
+    // ── FORMATO 5 (LEGACY DECODER CONSERVADO) ──
     function renderDecoder(st, body, unlockNext) {
       const letters = st.word.toUpperCase().split('');
       body.innerHTML = `
@@ -1311,12 +1937,14 @@
       });
     }
 
-    // ── FORMATO 7: ESTACIÓN DE PRÁCTICA EN CÁMARA O SIMULADOR FÍSICO ──
-    function renderCameraPractice(st, body, unlockNext) {
+    // ── FORMATO 7: ESTACIÓN DE PRÁCTICA EN CÁMARA JUNTO AL VIDEO DE LA BIBLIOTECA ──
+    function renderCameraPractice(st, body, unlockNext, lessonKey) {
       const checkedSteps = new Set();
       let completed = false;
+      const pack = LESSON_LSC_PACKS[lessonKey] || LESSON_LSC_PACKS.saludos;
 
       body.innerHTML = `
+        <div id="li-cam-ref-video" style="margin-bottom:14px;"></div>
         <div class="cam-station">
           <div class="cam-preview-box">
             <video id="li-cam-video" autoplay playsinline muted></video>
@@ -1353,6 +1981,13 @@
       const startCamBtn = document.getElementById('li-start-cam-btn');
       const videoEl = document.getElementById('li-cam-video');
       const placeholderEl = document.getElementById('li-cam-placeholder');
+
+      const refSlot = document.getElementById('li-cam-ref-video');
+      if (window.HandAppVideos && refSlot) {
+        window.HandAppVideos.ready().then(() => {
+          window.HandAppVideos.renderVideoSlot(refSlot, pack.practiceSlug, { compact: true, allowUpload: true });
+        });
+      }
 
       if (startCamBtn) {
         startCamBtn.addEventListener('click', async () => {
@@ -1437,71 +2072,97 @@
     }
 
     // ------------------------------------------------------------------------
-    // PANTALLA DE FINALIZACIÓN Y GUARDADO EN MYSQL
+    // PANTALLA DE FINALIZACIÓN (GANAR = FELICES / PERDER = TRISTES) + MYSQL
     // ------------------------------------------------------------------------
     function renderCompletion() {
       stopCameraIfActive();
-      playTone('win');
-      const finalScore = Math.max(75, Math.min(100, Math.round((earnedPoints / stages.length) * 100)));
-      if (progressFill) progressFill.style.width = '100%';
-      if (progressPct) progressPct.textContent = '¡Lección Completada al 100%!';
-      if (formatBadge) formatBadge.textContent = '🏆 Lección Completada';
+      const totalEval = Math.max(1, earnedPoints + wrongAttempts);
+      const rawAccuracy = Math.round((earnedPoints / totalEval) * 100);
+      const finalScore = Math.max(0, Math.min(100, rawAccuracy));
+      const gano = finalScore >= 60;
 
-      // Guardar puntaje real en la tabla progreso_estudiante de MySQL
-      try {
-        const csrfMeta = document.querySelector('meta[name="_csrf"]');
-        const csrfHeaderMeta = document.querySelector('meta[name="_csrf_header"]');
-        const headers = { 'Content-Type': 'application/x-www-form-urlencoded' };
-        if (csrfMeta && csrfHeaderMeta && csrfMeta.content && csrfHeaderMeta.content) {
-          headers[csrfHeaderMeta.content] = csrfMeta.content;
-        }
-        fetch('/estudiante/lecciones/' + leccionId + '/completar', {
-          method: 'POST',
-          headers: headers,
-          body: 'puntaje=' + encodeURIComponent(finalScore)
-        }).catch(() => {});
-      } catch (e) {}
+      playTone(gano ? 'win' : 'bad');
+      if (progressFill) progressFill.style.width = '100%';
+      if (progressPct) progressPct.textContent = gano ? '¡Lección Ganada al 100%!' : 'Lección terminada · ¡Puedes mejorar!';
+      if (formatBadge) formatBadge.textContent = gano ? '🏆 ¡Lección Ganada!' : '💙 ¡Inténtalo de nuevo!';
+
+      // Guardar puntaje y desbloquear siguiente nivel si ganó
+      if (gano) {
+        try {
+          const csrfMeta = document.querySelector('meta[name="_csrf"]');
+          const csrfHeaderMeta = document.querySelector('meta[name="_csrf_header"]');
+          const headers = { 'Content-Type': 'application/x-www-form-urlencoded' };
+          if (csrfMeta && csrfHeaderMeta && csrfMeta.content && csrfHeaderMeta.content) {
+            headers[csrfHeaderMeta.content] = csrfMeta.content;
+          }
+          fetch('/estudiante/lecciones/' + leccionId + '/completar', {
+            method: 'POST',
+            headers: headers,
+            body: 'puntaje=' + encodeURIComponent(finalScore)
+          }).catch(() => {});
+        } catch (e) {}
+      }
 
       stageHost.innerHTML = `
         <div class="li-complete-view">
-          <div style="display:flex;justify-content:center;gap:1.2rem;margin-bottom:1rem;">
-            <img src="/IMG/mascotas3d/mili_front.png" alt="Mili" class="li-coach-img bounce" style="width:95px;height:95px;">
-            <img src="/IMG/mascotas3d/lulu_front.png" alt="Lulú" class="li-coach-img bounce" style="width:95px;height:95px;">
+          <div style="display:flex;justify-content:center;align-items:center;gap:1.5rem;margin-bottom:0.85rem;flex-wrap:wrap;">
+            <div class="li-m3d-slot li-m3d-slot--big seal-wrap" data-mascot3d="mili" data-initial-mood="${gano ? 'celebrate' : 'sad'}"></div>
+            <div class="li-m3d-slot li-m3d-slot--big duck-wrap" data-mascot3d="lulu" data-initial-mood="${gano ? 'celebrate' : 'sad'}"></div>
           </div>
-          <div style="font-size:2.8rem;margin-bottom:0.35rem;">🏆🎉</div>
-          <h2 style="font-size:1.75rem;font-weight:900;margin-bottom:0.4rem;">¡Felicidades! Completaste ${lessonData.titulo}</h2>
+          <div style="font-size:2.4rem;margin-bottom:0.35rem;">${gano ? '🏆🎉' : '😢💙'}</div>
+          <h2 style="font-size:1.75rem;font-weight:900;margin-bottom:0.4rem;">
+            ${gano ? '¡Felicidades! Ganaste ' + lessonData.titulo : '¡Oh no! Perdiste esta ronda de ' + lessonData.titulo}
+          </h2>
           <p style="color:var(--li-muted);max-width:540px;margin:0 auto 1.25rem;font-size:0.95rem;">
-            Tu progreso y calificación han sido guardados automáticamente en la base de datos MySQL de HandApp.
+            ${gano
+              ? 'Mili y Lulú están súper felices contigo. Tu progreso, tu racha diaria 🔥 y tu puntaje se guardaron en MySQL y ya desbloqueaste el siguiente nivel.'
+              : 'Mili y Lulú se pusieron tristes porque tuviste varios errores (' + finalScore + '/100). ¡No te rindas, repite la lección para superarla con 60+ puntos!'
+            }
           </p>
 
           <div class="li-complete-medals">
             <div class="li-medal-card">
               <div class="li-medal-val">${finalScore}/100</div>
-              <div class="li-medal-lbl">Puntaje MySQL</div>
+              <div class="li-medal-lbl">${gano ? 'Puntaje MySQL' : 'Necesitas 60+'}</div>
             </div>
             <div class="li-medal-card">
               <div class="li-medal-val">${xp} XP</div>
               <div class="li-medal-lbl">Experiencia</div>
             </div>
             <div class="li-medal-card">
-              <div class="li-medal-val">8 Formatos</div>
-              <div class="li-medal-lbl">Dominados</div>
+              <div class="li-medal-val">${gano ? '🔥 +1 Racha' : '💪 Ánimo'}</div>
+              <div class="li-medal-lbl">${gano ? 'Nivel Desbloqueado' : wrongAttempts + ' error(es)'}</div>
             </div>
           </div>
 
           <div style="display:flex;justify-content:center;gap:0.85rem;flex-wrap:wrap;margin-top:1.5rem;">
-            <a href="/estudiante/lecciones" class="li-btn li-btn-primary">📚 Ver todas las lecciones</a>
-            <button type="button" class="li-btn li-btn-secondary" id="li-replay-btn">🔄 Repetir lección</button>
-            <a href="/" class="li-btn li-btn-secondary">🏠 Volver al inicio</a>
+            ${gano
+              ? '<a href="/estudiante/lecciones" class="li-btn li-btn-primary">🗺️ Continuar el Caminito</a><a href="/estudiante/progreso" class="li-btn li-btn-secondary">🔥 Ver mis Rachas</a><button type="button" class="li-btn li-btn-secondary" id="li-replay-btn">🔄 Repetir lección</button>'
+              : '<button type="button" class="li-btn li-btn-primary" id="li-replay-btn">🔄 Reintentar y Ganar</button><a href="/estudiante/lecciones" class="li-btn li-btn-secondary">🗺️ Volver al Caminito</a>'
+            }
           </div>
         </div>
       `;
+
+      if (window.HandAppMascots3D) {
+        if (typeof window.HandAppMascots3D.mountIn === 'function') {
+          window.HandAppMascots3D.mountIn(stageHost);
+        } else {
+          window.HandAppMascots3D.refresh();
+        }
+        window.HandAppMascots3D.setMood(gano ? 'celebrate' : 'sad', 15000);
+        if (typeof window.HandAppMascots3D.announceResult === 'function') {
+          window.HandAppMascots3D.announceResult(gano, lessonData.titulo, finalScore);
+        }
+      }
 
       document.getElementById('li-replay-btn').addEventListener('click', () => {
         currentIdx = 0;
         xp = 0;
         streak = 0;
         earnedPoints = 0;
+        wrongAttempts = 0;
+        if (window.HandAppMascots3D) window.HandAppMascots3D.setMood('wave', 2200);
         renderStage(0);
       });
     }

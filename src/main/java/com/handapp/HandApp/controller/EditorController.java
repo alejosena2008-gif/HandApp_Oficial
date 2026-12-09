@@ -8,21 +8,28 @@ import com.handapp.HandApp.repository.LeccionRepository;
 import com.handapp.HandApp.repository.UsuarioRepository;
 import com.handapp.HandApp.service.LeccionService;
 import com.handapp.HandApp.service.ProgresoEstudianteService;
+import com.handapp.HandApp.service.UsuarioService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.io.IOException;
+import java.nio.file.*;
+import java.util.*;
 
 @Controller
 @RequestMapping("/editor")
 public class EditorController {
+
+    private static final Path SRC_VIDEOS = Paths.get("src", "main", "resources", "static", "VIDEOS");
+    private static final Path TARGET_VIDEOS = Paths.get("target", "classes", "static", "VIDEOS");
+    private static final Set<String> EXT_VIDEO = Set.of(".mp4", ".webm", ".mov", ".m4v");
 
     @Autowired
     private LeccionRepository leccionRepository;
@@ -32,6 +39,9 @@ public class EditorController {
 
     @Autowired
     private UsuarioRepository usuarioRepository;
+
+    @Autowired
+    private UsuarioService usuarioService;
 
     @Autowired
     private ProgresoEstudianteService progresoEstudianteService;
@@ -50,11 +60,16 @@ public class EditorController {
         return "editor/panel";
     }
 
-    // ── Crear lección ──
+    // ── Crear lección (Estudio Completo LSC) ──
 
     @GetMapping("/lecciones/nueva")
     public String mostrarFormularioNueva(Model model) {
-        model.addAttribute("leccionForm", new LeccionFormDTO());
+        int siguienteOrden = (int) leccionRepository.count() + 1;
+        LeccionFormDTO form = new LeccionFormDTO();
+        form.setOrden(siguienteOrden);
+        form.setPublicada(true);
+        form.setVista("leccion-dinamica");
+        model.addAttribute("leccionForm", form);
         model.addAttribute("esNueva", true);
         agregarDatosEditorLogueado(model);
         return "editor/leccion-form";
@@ -64,11 +79,11 @@ public class EditorController {
     public String crearLeccion(@ModelAttribute("leccionForm") LeccionFormDTO form,
                                 RedirectAttributes redirectAttributes) {
         leccionService.crear(form, usuarioLogueado());
-        redirectAttributes.addFlashAttribute("mensaje", "Lección creada correctamente.");
+        redirectAttributes.addFlashAttribute("mensaje", "✅ Lección interactiva creada y lista en el Caminito LSC.");
         return "redirect:/editor/panel";
     }
 
-    // ── Editar lección ──
+    // ── Editar lección (Estudio Completo LSC) ──
 
     @GetMapping("/lecciones/{id}/editar")
     public String mostrarFormularioEditar(@PathVariable Long id, Model model) {
@@ -82,6 +97,8 @@ public class EditorController {
         form.setContenidoUrl(leccion.getContenidoUrl());
         form.setOrden(leccion.getOrden());
         form.setPublicada(leccion.isPublicada());
+        form.setVista(leccion.getVista());
+        form.setConfigJson(leccion.getConfigJson());
 
         model.addAttribute("leccionForm", form);
         model.addAttribute("esNueva", false);
@@ -94,7 +111,91 @@ public class EditorController {
                                      @ModelAttribute("leccionForm") LeccionFormDTO form,
                                      RedirectAttributes redirectAttributes) {
         leccionService.actualizar(id, form);
-        redirectAttributes.addFlashAttribute("mensaje", "Lección actualizada correctamente.");
+        redirectAttributes.addFlashAttribute("mensaje", "✅ Lección actualizada correctamente con sus videos y actividades.");
+        return "redirect:/editor/panel";
+    }
+
+    // ── Biblioteca de Videos desde el Estudio del Editor ──
+
+    @GetMapping("/videos/lista")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> listarVideosEditor() {
+        List<Map<String, String>> videos = new ArrayList<>();
+        try {
+            Files.createDirectories(SRC_VIDEOS);
+            try (DirectoryStream<Path> stream = Files.newDirectoryStream(SRC_VIDEOS)) {
+                for (Path p : stream) {
+                    if (!Files.isRegularFile(p)) continue;
+                    String fn = p.getFileName().toString();
+                    String lower = fn.toLowerCase(Locale.ROOT);
+                    int dot = lower.lastIndexOf('.');
+                    if (dot < 0 || !EXT_VIDEO.contains(lower.substring(dot))) continue;
+                    Map<String, String> item = new LinkedHashMap<>();
+                    item.put("nombre", fn);
+                    item.put("slug", fn.substring(0, dot));
+                    item.put("url", "/VIDEOS/" + fn);
+                    videos.add(item);
+                }
+            }
+            videos.sort(Comparator.comparing(v -> v.get("nombre")));
+        } catch (IOException ignored) {}
+        return ResponseEntity.ok(Map.of("ok", true, "videos", videos));
+    }
+
+    @PostMapping("/videos/subir")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> subirVideoEditor(
+            @RequestParam("video") MultipartFile archivo,
+            @RequestParam(value = "slug", required = false) String slug) {
+        if (archivo == null || archivo.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("ok", false, "error", "Selecciona un archivo de video (.mp4, .webm o .mov)."));
+        }
+        String orig = archivo.getOriginalFilename() != null ? archivo.getOriginalFilename().toLowerCase(Locale.ROOT) : "sena.mp4";
+        String ext = ".mp4";
+        int dot = orig.lastIndexOf('.');
+        if (dot >= 0 && EXT_VIDEO.contains(orig.substring(dot))) {
+            ext = orig.substring(dot);
+        }
+        String base = (slug != null && !slug.isBlank()) ? slug : (dot > 0 ? orig.substring(0, dot) : "sena");
+        base = base.toLowerCase(Locale.ROOT)
+                .replaceAll("[áàä]", "a").replaceAll("[éèë]", "e")
+                .replaceAll("[íìï]", "i").replaceAll("[óòö]", "o")
+                .replaceAll("[úùü]", "u").replace("ñ", "n")
+                .replaceAll("[^a-z0-9_-]+", "_").replaceAll("^_+|_+$", "");
+        if (base.isEmpty()) base = "sena_" + System.currentTimeMillis();
+        String fileName = base + ext;
+
+        try {
+            Files.createDirectories(SRC_VIDEOS);
+            Path dest = SRC_VIDEOS.resolve(fileName);
+            Files.copy(archivo.getInputStream(), dest, StandardCopyOption.REPLACE_EXISTING);
+            try {
+                if (Files.exists(Paths.get("target", "classes", "static"))) {
+                    Files.createDirectories(TARGET_VIDEOS);
+                    Files.copy(dest, TARGET_VIDEOS.resolve(fileName), StandardCopyOption.REPLACE_EXISTING);
+                }
+            } catch (IOException ignored) {}
+
+            return ResponseEntity.ok(Map.of(
+                    "ok", true,
+                    "url", "/VIDEOS/" + fileName,
+                    "slug", base,
+                    "nombre", fileName
+            ));
+        } catch (IOException e) {
+            return ResponseEntity.internalServerError().body(Map.of("ok", false, "error", "Error guardando video: " + e.getMessage()));
+        }
+    }
+
+    @PostMapping("/perfil/foto")
+    public String actualizarFotoEditor(@RequestParam("foto") MultipartFile foto,
+                                       RedirectAttributes redirectAttributes) {
+        try {
+            usuarioService.actualizarFotoPropia(usuarioLogueado(), foto);
+            redirectAttributes.addFlashAttribute("mensaje", "✅ Tu foto de perfil de Editor fue actualizada.");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", "⚠️ " + e.getMessage());
+        }
         return "redirect:/editor/panel";
     }
 
@@ -184,6 +285,7 @@ public class EditorController {
             model.addAttribute("nombreEditor", editor.getNombre());
             model.addAttribute("inicialEditor", editor.getNombre().substring(0, 1).toUpperCase());
             model.addAttribute("correoEditor", editor.getCorreo());
+            model.addAttribute("fotoEditor", editor.getFotoUrl());
         }
     }
 }

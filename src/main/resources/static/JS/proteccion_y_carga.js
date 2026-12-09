@@ -15,9 +15,15 @@
         return window.HANDAPP_AUTHENTICATED === true;
     }
 
+    function isAdminPanelRoute() {
+        const path = window.location.pathname.toLowerCase();
+        return path.startsWith('/admin');
+    }
+
     function getCurrentApartadoName() {
         const path = window.location.pathname.toLowerCase();
-        if (path.includes('/admin/panel')) return 'Panel de Administrador';
+        // Nunca mostrar pantalla de carga en los paneles ni vistas de administrador
+        if (isAdminPanelRoute()) return null;
         if (path.includes('/editor/panel')) return 'Panel de Editor';
         if (path.includes('/abecedario')) return 'Abecedario Interactivo LSC';
         if (path.includes('/traductor')) return 'Traductor IA en Tiempo Real';
@@ -286,6 +292,10 @@
      * @param {Function} [onComplete] - Callback opcional al terminar el video.
      */
     function showVideoLoadingScreen(label, onComplete) {
+        if (isAdminPanelRoute()) {
+            if (typeof onComplete === 'function') onComplete();
+            return;
+        }
         injectStyles();
 
         const existing = document.getElementById('handapp-video-loader');
@@ -412,11 +422,11 @@
             if (txt.includes('juego')) return { type: 'juegos', name: 'el apartado de Juegos' };
         }
 
-        // 3. Tarjetas de juegos (Memoria / Contrarreloj)
+        // 3. Tarjetas de juegos (Cine Señas, Relámpago, Lluvia, Memorama, Frases)
         const gameCard = target.closest('.game-card');
         if (gameCard) {
             const title = gameCard.querySelector('.game-title')?.textContent?.trim() || 'Juegos';
-            return { type: 'juego-item', name: `el juego "${title}"` };
+            return { type: 'juego-item', name: `el juego "${title}"`, href: gameCard.href || '/juegos' };
         }
 
         // 4. Enlaces <a> a cualquiera de los apartados
@@ -490,14 +500,13 @@
                 return;
             }
 
-            // Si SÍ está autenticado y hace clic en Juegos o un apartado dentro de la misma página (#juegos, #lecciones, Memoria, Contrarreloj)
+            // Si SÍ está autenticado y hace clic en Juegos o un apartado dentro de la misma página (#juegos, #lecciones)
             if (section.type === 'juego-item' || (section.href && section.href.includes('#'))) {
+                const targetUrl = (section.href && !section.href.endsWith('#')) ? section.href : '/juegos';
                 e.preventDefault();
                 e.stopPropagation();
                 showVideoLoadingScreen(section.name.replace(/^el |^la |^las /i, ''), () => {
-                    if (section.type === 'juego-item') {
-                        window.location.href = '/estudiante/lecciones/1';
-                    }
+                    window.location.href = targetUrl;
                 });
             }
         }, true);
